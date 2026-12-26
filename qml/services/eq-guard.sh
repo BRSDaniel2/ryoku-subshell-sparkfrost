@@ -10,14 +10,16 @@
 # does nothing if the filter is back within a few seconds (a restart), or if
 # you have picked an output of your own. Once SparkFrost itself is taken out,
 # there is nothing to wait for.
-# Ryoku ends everything its shell has started, so where there is systemd it
-# waits as a small service of your account ("start" asks for that).
+# Ryoku ends everything its shell has started, so there it waits as a small job
+# of its own, which ryoku-host starts on any init ("start" asks for that).
 if [ "$1" = start ]; then
-    if command -v systemd-run >/dev/null 2>&1; then
+    cd / || exit 1
+    if command -v ryoku-host >/dev/null 2>&1; then
         # One left from before an update waits from files that are gone.
-        systemctl --user stop sparkfrost-eq-guard.service 2>/dev/null
-        systemd-run --user --quiet --collect --unit=sparkfrost-eq-guard --description="SparkFrost: gives the sound back" sh "$0" "$2" 2>/dev/null && exit 0
+        ryoku-host transient stop sparkfrost-eq-guard >/dev/null 2>&1
+        ryoku-host transient start sparkfrost-eq-guard -- sh "$0" "$2" >/dev/null 2>&1 && exit 0
     fi
+    command -v setsid >/dev/null 2>&1 && exec setsid sh "$0" "$2"
     exec sh "$0" "$2"
 fi
 f="${XDG_RUNTIME_DIR:-/tmp}/sparkfrost-eq.conf"

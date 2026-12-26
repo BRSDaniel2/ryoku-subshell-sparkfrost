@@ -35,6 +35,14 @@ Singleton {
         [ -n "$id" ] && exec loginctl terminate-session "$id"
         exec loginctl terminate-user "$(id -u)"`
 
+    // Ryoku's own way on any init; elsewhere the login manager's (logind or
+    // elogind answer the same call), which may ask for your password.
+    readonly property string powerScript: `
+        command -v ryoku-host >/dev/null 2>&1 && exec ryoku-host power "$1"
+        case $1 in suspend) m=Suspend ;; reboot) m=Reboot ;; *) m=PowerOff ;; esac
+        gdbus call --system --dest org.freedesktop.login1 --object-path /org/freedesktop/login1 --method "org.freedesktop.login1.Manager.$m" true >/dev/null 2>&1 && exit 0
+        exec loginctl "$1"`
+
     // Before 0.3.1, a Quickshell that comes back after a crash leaves marks in
     // its variables, and any `qs` started from it, even for its version, becomes
     // one more shell. What may start one goes through here.
@@ -73,6 +81,6 @@ Singleton {
         else if (verb === "logout")
             Quickshell.execDetached(["sh", "-c", root.logoutScript, "sh", kind]);
         else if (power)
-            Quickshell.execDetached(["sh", "-c", "command -v systemctl >/dev/null 2>&1 && exec systemctl \"$1\"; exec loginctl \"$1\"", "sh", power]);
+            Quickshell.execDetached(["sh", "-c", root.powerScript, "sh", power]);
     }
 }
