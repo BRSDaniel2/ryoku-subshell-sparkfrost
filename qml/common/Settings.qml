@@ -26,7 +26,7 @@ Singleton {
     // read: reading a file leaves alone whatever the file does not name.
     property var defaults: ({})
     // What is going on now rather than a choice: never taken from a copy.
-    readonly property var live: ["eqEnabled", "eqRestoreSink", "eqGamePreset", "eqBeforeGame", "gameByUs", "dndByStream", "healthTold", "waveMoved", "guide", "updateTold"]
+    readonly property var live: ["eqEnabled", "eqRestoreSink", "eqGamePreset", "eqBeforeGame", "gameByUs", "dndByStream", "healthTold", "waveMoved", "starMoved", "guide", "updateTold"]
     // Yours alone: left out of a file made to be given away.
     readonly property var personal: ["profileName", "avatar", "banner", "avatarFrame", "bannerFrame", "recentPicDirs", "bio", "profileId", "profileRows", "shortcuts", "titleTag", "ribbon", "ribbonTag", "tags", "tagCurrent", "tagExtra", "city", "latitude", "longitude", "wallpaper", "wallMotionPath", "wallPicks", "panelArt", "alarmFile", "weFolder", "hiddenDrives", "programArt", "gameGenres", "launcherPins", "launcherUses", "eqLayers", "volLock", "editionBefore", "themeBefore"]
 
@@ -93,6 +93,13 @@ Singleton {
             adapter.eqPreset = "shooter";
         // Once: the bar's first two reactions gave way to the themed wave
         // (0.8.0). Both can be picked again and then stay.
+        if (!adapter.starMoved) {
+            adapter.starMoved = true;
+            if (adapter.starLook === "gold")
+                adapter.starLook = "auto";
+            else if (adapter.starLook === "ice" && adapter.colorMode !== "theme")
+                adapter.starLook = "accent";
+        }
         if (!adapter.waveMoved) {
             adapter.waveMoved = true;
             if (adapter.reaction === "stardust" || adapter.reaction === "wave")
@@ -127,6 +134,7 @@ Singleton {
         onTriggered: {
             // A new file has nothing to move from.
             adapter.waveMoved = true;
+            adapter.starMoved = true;
             // Someone new: the guide comes up once.
             adapter.guide = "wait";
             root.writeNow();
@@ -281,9 +289,9 @@ Singleton {
             property bool trayPassive: true
 
             // The Terminal star at the left of the bar (Settings → Bar →
-            // Star). Its look: "gold" (the game's), "ice", "silver",
+            // Star). Its look: "auto" (with the colours), "gold", "ice", "silver",
             // "accent" (the theme's colour) or "aurora" (drifting hues).
-            property string starLook: "gold"
+            property string starLook: "auto"
             property int starSize: 40
             property bool starDisc: true
             // "both", "dots" (the ring of fine dots), "line" or "none".
@@ -348,6 +356,8 @@ Singleton {
             property bool barCrystals: true
             property bool barJoin: true
             property bool waveMoved: false
+            // "gold" used to follow the colours; that is "auto" now.
+            property bool starMoved: false
             property real ambience: 60
             property bool lightSweep: true
             property bool wsNumbers: true

@@ -1905,8 +1905,12 @@ Crystal {
                     key: "starLook"
                     desc: I18n.t("starLookDesc")
                     of: "star"
-                    columns: 5
+                    columns: 6
                     options: [
+                        {
+                            label: I18n.t(Theme.colours === "wallpaper" ? "lookWall" : Theme.colours === "mine" ? "lookMine" : "lookAuto"),
+                            value: "auto"
+                        },
                         {
                             label: I18n.t("lookGold"),
                             value: "gold"

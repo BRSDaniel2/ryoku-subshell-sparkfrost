@@ -112,7 +112,7 @@ Item {
                         x: 5
                         anchors.verticalCenter: parent.verticalCenter
                         size: 14
-                        color: card.look.starLook === "gold" ? (card.from !== "theme" ? card.ink : "#F7E3A3") : card.look.starLook === "silver" ? "#dfe6ee" : card.look.starLook === "ice" ? "#bfeefc" : card.accent
+                        color: card.look.starLook === "auto" && card.from !== "theme" ? card.ink : ["auto", "gold"].includes(card.look.starLook) ? "#F7E3A3" : card.look.starLook === "silver" ? "#dfe6ee" : card.look.starLook === "ice" ? "#bfeefc" : card.accent
                         glow: 0.6
                     }
                     Row {

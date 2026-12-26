@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 
 // The colours of the Terminal star and of the workspace in front, by look:
+//   auto    gold, or the metal of the colours picked or of the wallpaper
 //   gold    the game's Terminal star: a white-hot core, gold arms, amber tips
 //   ice     white to pale cyan to glacier blue
 //   silver  white and cool grey, like moonlight
@@ -19,19 +20,19 @@ Singleton {
         return Qt.darker(hex, 1.0);
     }
 
-    // Gold and ice follow the metal and the main colour picked in Settings.
-    readonly property var looks: ["gold", "ice", "silver", "accent", "aurora"]
+    // Gold, ice and silver are what they say in any colours.
+    readonly property var looks: ["auto", "gold", "ice", "silver", "accent", "aurora"]
 
     function of(look) {
         switch (look) {
         case "ice":
             return {
-                core: Theme.asMain("#FFFFFF"),
-                mid: Theme.asMain("#D4F4FF"),
-                deep: Theme.asMain("#8CCBF0"),
-                edge: Theme.asMain("#4E95CC"),
-                ring: Theme.asMain("#A8D9F2"),
-                glow: Theme.asMain("#8CD2FF")
+                core: root.c("#FFFFFF"),
+                mid: root.c("#D4F4FF"),
+                deep: root.c("#8CCBF0"),
+                edge: root.c("#4E95CC"),
+                ring: root.c("#A8D9F2"),
+                glow: root.c("#8CD2FF")
             };
         case "silver":
             return {
@@ -56,6 +57,15 @@ Singleton {
             }
         case "aurora":
             return root.aurora(0);
+        case "gold":
+            return {
+                core: root.c("#FFFBEA"),
+                mid: root.c("#FFE08F"),
+                deep: root.c("#F2B845"),
+                edge: root.c("#C98A22"),
+                ring: root.c("#E9D08F"),
+                glow: root.c("#FFCF5C")
+            };
         default:
             return {
                 core: Theme.asMetal("#FFFBEA"),

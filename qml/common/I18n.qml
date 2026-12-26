@@ -5555,9 +5555,24 @@ Singleton {
                 ja: "色"
             },
             "starLookDesc": {
-                ro: "Aur, ca steaua din joc; gheață; argint; culoarea temei (a wallpaperului, dacă tema îl urmează) sau auroră, cu nuanțe care curg încet.",
-                en: "Gold, like the game's star; ice; silver; the theme's colour (the wallpaper's, when the theme follows it); or aurora, with slowly drifting hues.",
-                ja: "ゲームの星のような金、氷、銀、テーマの色（壁紙に合わせている時は壁紙の色）、またはゆっくり移ろうオーロラ。"
+                ro: "Prima urmează culorile din Aspect: aurie, ale tale sau ale wallpaperului. Aurul, gheața și argintul rămân mereu la fel; accentul e culoarea principală a temei; aurora curge încet.",
+                en: "The first follows the colours in Appearance: gold, your own or the wallpaper's. Gold, ice and silver never change; accent is the theme's main colour; aurora drifts slowly.",
+                ja: "最初のものは「外観」の色に従います（金、自分の色、壁紙の色）。金・氷・銀は常に同じ色、アクセントはテーマの主色、オーロラはゆっくり移ろいます。"
+            },
+            "lookAuto": {
+                ro: "Auto",
+                en: "Auto",
+                ja: "自動"
+            },
+            "lookMine": {
+                ro: "Ale tale",
+                en: "Your own",
+                ja: "自分の色"
+            },
+            "lookWall": {
+                ro: "Wallpaper",
+                en: "Wallpaper",
+                ja: "壁紙"
             },
             "lookGold": {
                 ro: "Aur",

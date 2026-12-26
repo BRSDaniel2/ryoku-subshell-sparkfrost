@@ -4,7 +4,7 @@
 var words = {
     edition: ["sparkfrost", "ryoku"],
     barStyle: ["line", "band", "shards", "engraved"],
-    starLook: ["gold", "ice", "silver", "accent", "aurora"],
+    starLook: ["auto", "gold", "ice", "silver", "accent", "aurora"],
     starRings: ["both", "dots", "line", "none"],
     wsLook: ["auto", "stars", "tabs"],
     wsNumerals: ["arabic", "roman", "kanji", "none"],
@@ -67,7 +67,7 @@ function read(text) {
 // The ones that come with it. Each says all of these, so none leaves traces
 // of the one before: its colours too, unless you keep yours (themeKeep).
 var plain = {
-    edition: "sparkfrost", barStyle: "line", accent: "ice", colorMode: "theme", reaction: "scene", barScene: "sound", transparency: 45, frost: 20, solidPanels: false, starLook: "gold", starTails: true, wsLook: "auto", skySeason: "auto",
+    edition: "sparkfrost", barStyle: "line", accent: "ice", colorMode: "theme", reaction: "scene", barScene: "sound", transparency: 45, frost: 20, solidPanels: false, starLook: "auto", starTails: true, wsLook: "auto", skySeason: "auto",
     waveTheme: "ice", waveColor: "", sweepColor: "", ambience: 60, scenes: true, sceneStars: 100, sceneOrbits: 100, sceneHaze: 100, barSky: 100, barThreads: 100,
     barIce: true, lightSweep: true, plateFlare: true, plateGrow: true, plateRunners: true, launcherStyle: "full", launcherOpening: "flow", launcherSky: true
 };
