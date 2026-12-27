@@ -19,12 +19,11 @@ A bar, launcher and menus of ice, gold and starlight.
 
 ## How you use it
 
-Pick SparkFrost in Ryoku Settings. The star at the left of the bar opens the
-Terminal; the last button at the right opens the control center, and from there
-the settings.
+Pick SparkFrost in Ryoku Settings. The star at the left opens the Terminal; the
+last button at the right opens the control center, and from there the settings.
 
-*Use* puts on the bar, the launcher, the lock screen, the windows page
-(SUPER + Tab) and the settings (SUPER + .). Picking another desktop gives each
+*Use* puts on the bar, launcher, lock screen, power menu, wallpapers, windows
+page (SUPER + Tab) and settings (SUPER + .). Picking another desktop gives each
 back to Ryoku. Each part also installs alone, like the lock screen.
 
 Your choices stay in `~/.config/sparkfrost/settings.json`.
