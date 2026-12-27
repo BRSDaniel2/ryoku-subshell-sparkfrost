@@ -209,12 +209,16 @@ Item {
         anchors.fill: parent
         anchors.leftMargin: -8
         anchors.rightMargin: -8
+        // The half of the star that stands outside at either end.
+        anchors.topMargin: -mouse.over
+        anchors.bottomMargin: -mouse.over
+        readonly property real over: 8
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         preventStealing: true
 
         function valueAt(my) {
-            const r = 1 - Math.max(0, Math.min(1, my / Math.max(1, root.height)));
+            const r = 1 - Math.max(0, Math.min(1, (my - mouse.over) / Math.max(1, root.height)));
             return root.from + r * (root.to - root.from);
         }
 

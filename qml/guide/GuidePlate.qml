@@ -399,7 +399,7 @@ FocusScope {
                 desc: I18n.t("gdScaleDesc")
                 Seg {
                     label: I18n.t("uiScale")
-                    options: [90, 100, 110, 125, 150].map(v => ({
+                    options: [90, 100, 110, 125, 150, 175, 200].filter(v => v <= 100 * Theme.zoomMost).map(v => ({
                                 label: v + "%",
                                 value: v
                             }))

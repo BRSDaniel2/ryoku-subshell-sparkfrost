@@ -54,6 +54,7 @@ singleton Lively 1.0 Lively.qml
 Figure 1.0 Figure.qml
 singleton TagFonts 1.0 TagFonts.qml
 singleton Tags 1.0 Tags.qml
+singleton TagFiles 1.0 TagFiles.qml
 Pulse 1.0 Pulse.qml
 Scaled 1.0 Scaled.qml
 Scene 1.0 Scene.qml

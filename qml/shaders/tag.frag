@@ -710,7 +710,7 @@ vec3 galaxy(vec2 r, float wide, float s, vec3 cold, vec3 dark, vec3 neb) {
     float gas = fbm(q * 1.5 + w * 1.7);
     float gas2 = fbm(q * 2.3 - w * 1.4 + 8.0);
     float vein = ridge(q * 2.1 + w * 1.2);
-    vec3 c = dark * 0.09;
+    vec3 c = dark * 0.30;
     c += neb * smoothstep(0.34, 0.80, gas) * (0.35 + 0.75 * vein * vein) * 0.80;
     c += cold * smoothstep(0.42, 0.85, gas2) * 0.70;
     c += mix(neb, vec3(1.0, 0.86, 0.80), 0.6) * pow(smoothstep(0.52, 0.90, gas * 0.6 + gas2 * 0.5), 2.0) * 0.9;
@@ -809,7 +809,9 @@ vec4 fullMoon(vec2 r, vec3 cold, vec3 moon) {
 // kind 0 a maple leaf, 1 a petal, 2 a flake, 3 an ember.
 vec4 drift(vec2 px, float kind, float s, float amt, vec3 a, vec3 b) {
     vec4 sum = vec4(0.0);
-    float count = 4.0 + 8.0 * amt;
+    // One more comes little by little, and all of them grow clearer.
+    float count = 2.0 + 10.0 * amt;
+    float clear = 0.45 + 0.55 * amt;
     float up = step(2.5, kind);
     for (int i = 0; i < 12; i++) {
         float k = float(i);
@@ -823,7 +825,7 @@ vec4 drift(vec2 px, float kind, float s, float amt, vec3 a, vec3 b) {
         x += (up > 0.5 ? 5.0 : 13.0) * sin(life * 7.0 + h * 9.0) - (1.0 - up) * 12.0 * life;
         float y = mix(-3.0, size.y + 3.0, up > 0.5 ? 1.0 - life : life);
         vec2 q = px - vec2(x, y);
-        float al = smoothstep(0.0, 0.12, life) * smoothstep(1.0, 0.8, life);
+        float al = smoothstep(0.0, 0.12, life) * smoothstep(1.0, 0.8, life) * min(1.0, count - k) * clear;
         // Gone before the item's own edge.
         vec2 rim = min(vec2(x, y), size - vec2(x, y));
         al *= smoothstep(2.5, 8.0, min(rim.x, rim.y));
@@ -1184,6 +1186,11 @@ void main() {
         // Quieter behind the words, darker towards the edges.
         col *= mix(1.0, 0.60, smoothstep(1.35, 1.95, r.x) * smoothstep(0.0, 0.25, r.y) * smoothstep(1.05, 0.8, r.y));
         col *= 0.72 + 0.28 * smoothstep(0.0, 9.0, -d);
+        // Flow over a scene: its colours pass across it as light.
+        if (fxB.x > 0.0) {
+            vec3 fc = cFlow.a > 0.0 ? cFlow.rgb : mix(third.rgb, light.rgb, flowWave);
+            col = 1.0 - (1.0 - clamp(col, 0.0, 1.0)) * (1.0 - fc * 0.62 * fxB.x * flowWave * flowWave);
+        }
     }
     // Stars: a small sky inside, over any fill.
     if (fxE.x > 0.0)

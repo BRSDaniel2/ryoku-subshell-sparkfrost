@@ -188,6 +188,7 @@ var pages = [
             ["tagCentre", "profile visual", "control centre center panou eticheta"],
             ["tagLock", "profile visual", "lock screen blocare eticheta"],
             ["ribbon", "profile visual", ""],
+            ["tagFile", "profile visual", "salveaza incarca fisier export import save load file eticheta tag"],
         ] },
         { key: "secAbout", tags: "profile text", words: "descriere bio", extra: true, rows: [
             ["bio", "profile text", ""],

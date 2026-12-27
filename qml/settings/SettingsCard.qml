@@ -1003,7 +1003,7 @@ Crystal {
                     desc: I18n.t("uiScaleDesc")
                     Seg {
                         label: I18n.t("uiScale")
-                        options: [80, 90, 100, 110, 125, 150].map(n => ({
+                        options: [80, 90, 100, 110, 125, 150, 175, 200].filter(n => n <= 100 * Theme.zoomMost).map(n => ({
                                     label: n + "%",
                                     value: n
                                 }))
@@ -2460,7 +2460,6 @@ Crystal {
                 SettingRow {
                     index: 5
                     baseDelay: win.rowDelay
-                    last: true
                     key: "ribbon"
                     desc: I18n.t("ribbonDesc")
                     Field {
@@ -2470,6 +2469,37 @@ Crystal {
                         live: true
                         onEditingFinished: Settings.o.ribbon = text
                     }
+                }
+                SettingRow {
+                    last: true
+                    index: 5
+                    baseDelay: win.rowDelay
+                    key: "tagFile"
+                    desc: TagFiles.note !== "" ? TagFiles.note : I18n.t("tagFileDesc")
+                    Row {
+                        spacing: Theme.s2
+                        Btn {
+                            visible: TagFiles.before !== null
+                            text: I18n.t("themeUndo")
+                            onClicked: TagFiles.undo()
+                        }
+                        Btn {
+                            text: I18n.t("save")
+                            onClicked: TagFiles.save()
+                        }
+                        Btn {
+                            text: I18n.t("tagFileLoad")
+                            primary: tagShelf.open
+                            onClicked: {
+                                tagShelf.open = !tagShelf.open;
+                                if (tagShelf.open)
+                                    TagFiles.look();
+                            }
+                        }
+                    }
+                }
+                TagShelf {
+                    id: tagShelf
                 }
             }
 

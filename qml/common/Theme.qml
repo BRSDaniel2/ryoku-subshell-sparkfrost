@@ -231,7 +231,11 @@ Singleton {
     readonly property color well: root.tone(Qt.rgba(0.024, 0.067, 0.078, 0.55), "surfaceContainerLowest")
 
     // The interface's size (Scaled.qml).
-    readonly property real zoom: Math.max(0.7, Math.min(2, (Settings.o.uiScale || 100) / 100))
+    // Past one and a half only where the lowest screen has the room for it, or
+    // the settings themselves would no longer fit.
+    readonly property real lowest: Array.from(Quickshell.screens ?? []).reduce((h, s) => Math.min(h, s.height > 0 ? s.height : h), 100000)
+    readonly property real zoomMost: root.lowest === 100000 || root.lowest < 1225 ? 1.5 : root.lowest < 1400 ? 1.75 : 2
+    readonly property real zoom: Math.max(0.7, Math.min(root.zoomMost, (Settings.o.uiScale || 100) / 100))
 
     // Status colors carry state only, always next to an icon and a word.
     readonly property color warning: root.light ? "#9A6200" : "#fbb315"

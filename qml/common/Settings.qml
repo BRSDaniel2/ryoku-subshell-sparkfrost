@@ -143,6 +143,9 @@ Singleton {
 
     // Our own write comes back as a change of the file. It is not read
     // again: that would hand every setting to the whole shell once more.
+    // Written by a view of its own (`out`): one with the adapter reads back
+    // what it wrote once it is on the disk, and a choice made in those few
+    // milliseconds went back to what it was.
     property real lastWrite: 0
     function writeNow() {
         saveLater.stop();
@@ -150,7 +153,10 @@ Singleton {
         if (ShellState.retired)
             return;
         root.lastWrite = Date.now();
-        file.writeAdapter();
+        const all = root.snapshot(), sorted = {};
+        for (const k of Object.keys(all).sort())
+            sorted[k] = all[k];
+        out.setText(JSON.stringify(sorted, null, 4) + "\n");
     }
     // Before the shell restarts on purpose, so the last change is kept.
     function flush() {
@@ -191,6 +197,25 @@ Singleton {
         file.watchChanges = false;
         file.watchChanges = true;
     }
+    // Somebody else's change. `file` passes over a file that is again as it
+    // last read it (a copy put back by hand), so each value is looked at.
+    function adopt(text) {
+        let from = null;
+        try {
+            from = JSON.parse(text);
+        } catch (e) {}
+        if (!from || typeof from !== "object" || Array.isArray(from))
+            return;
+        for (const k of Object.keys(root.defaults))
+            if (Object.prototype.hasOwnProperty.call(from, k) && root.fits(k, from[k]) && JSON.stringify(adapter[k]) !== JSON.stringify(from[k]))
+                adapter[k] = from[k];
+    }
+    FileView {
+        id: out
+        path: root.path
+        preload: false
+        printErrors: false
+    }
     FileView {
         id: file
         path: root.path
@@ -203,7 +228,10 @@ Singleton {
                 Qt.callLater(root.watchAnew);
         }
         onAdapterUpdated: saveLater.restart()
-        onLoaded: root.migrate()
+        onLoaded: {
+            root.adopt(file.text());
+            root.migrate();
+        }
         onLoadFailed: error => {
             if (error === FileViewError.FileNotFound)
                 firstWrite.restart();

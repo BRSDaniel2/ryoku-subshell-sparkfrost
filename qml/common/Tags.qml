@@ -390,7 +390,37 @@ Singleton {
         });
     }
     // Shown after it, in the order they were picked.
-    readonly property var extras: (Settings.o.tagExtra ?? []).filter(id => id !== Settings.o.tagCurrent).map(id => root.saved.find(t => t.id === id)).filter(t => t).map(t => root.make(t))
+    readonly property var extras: (Settings.o.tagExtra ?? []).filter(id => id !== Settings.o.tagCurrent).map(id => root.saved.find(t => t.id === id)).filter(t => t).map(t => root.make(t)).filter((t, i, l) => !root.same(t, root.current) && l.findIndex(x => root.same(x, t)) === i)
+    // Whether two tags look and say the same.
+    function same(a, b) {
+        const flat = t => {
+            // Colours nobody sees do not count: the tone has its own.
+            const own = ["auto", "custom"].includes(t.tone);
+            const q = Object.assign({}, root.make(t), {
+                id: "",
+                deep: own ? t.deep : "",
+                light: own ? t.light : ""
+            });
+            const parts = Object.keys(q).filter(k => k !== "fx").sort().map(k => k + "=" + q[k]);
+            for (const e of root.effects)
+                parts.push([e, q.fx[e].on, q.fx[e].speed, q.fx[e].amount, q.fx[e].color].join(":"));
+            return parts.join("|");
+        };
+        return flat(a) === flat(b);
+    }
+    // One of each look, for the lists to choose from: copies that nothing
+    // tells apart are one choice, and of them the one already chosen.
+    function apart(list, chosen) {
+        const out = [];
+        for (const t of list) {
+            const i = out.findIndex(x => root.same(x, t));
+            if (i < 0)
+                out.push(t);
+            else if (chosen.includes(t.id) && !chosen.includes(out[i].id))
+                out[i] = t;
+        }
+        return out;
+    }
     function toggleExtra(id) {
         const list = Array.from(Settings.o.tagExtra ?? []);
         Settings.o.tagExtra = list.includes(id) ? list.filter(x => x !== id) : list.concat([id]).slice(-4);
@@ -490,8 +520,14 @@ Singleton {
             fx: fxs
         });
     }
-    // A new saved tag from a template (or a copy of the one in use).
-    function addFrom(t) {
+    // A new saved tag from a template (or a copy of the one in use). One that
+    // is already there, untouched, is worn instead of piling up.
+    function addFrom(t, copy) {
+        const there = root.saved.find(s => root.same(s, t) && !(copy && s.id === Settings.o.tagCurrent));
+        if (there) {
+            Settings.o.tagCurrent = there.id;
+            return;
+        }
         const next = root.make(Object.assign({}, t, {
             id: root.newId(),
             text: t.text ?? ""
@@ -502,13 +538,16 @@ Singleton {
     function select(id) {
         Settings.o.tagCurrent = id;
     }
+    // The next of yours is worn after it.
     function remove(id) {
+        const at = root.saved.findIndex(t => t.id === id);
+        const next = root.saved[at + 1] ?? root.saved[at - 1];
         root.store(root.saved.filter(t => t.id !== id));
         if ((Settings.o.tagExtra ?? []).includes(id))
             Settings.o.tagExtra = Settings.o.tagExtra.filter(x => x !== id);
         if (Settings.o.ribbonTag === id)
             Settings.o.ribbonTag = "";
         if (Settings.o.tagCurrent === id)
-            Settings.o.tagCurrent = "";
+            Settings.o.tagCurrent = at >= 0 && next ? next.id : "";
     }
 }

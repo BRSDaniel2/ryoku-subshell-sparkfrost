@@ -40,6 +40,7 @@ Flickable {
     property Item held: null
     property real heldAt: 0
     property bool moving_: false
+    readonly property bool pressed: press.active
     function rowAt(x, y) {
         let it = root.contentItem, row = null;
         for (let n = 0; it && n < 40; n++) {
@@ -82,6 +83,7 @@ Flickable {
         anchors.fill: parent
         z: 10
         PointHandler {
+            id: press
             acceptedButtons: Qt.LeftButton
             enabled: !root.finding
             onActiveChanged: if (active)

@@ -17,6 +17,42 @@ Column {
     // A tag of your own was started: its words come next.
     signal wordsAsked
     readonly property var cur: Tags.current
+    // The same, for the small tags: a slider being pulled changes it many
+    // times a second, and they need only where it stops.
+    property var calm: null
+    property var mine: []
+    // The lists below are as long as these and each chip looks its tag up by
+    // its place: a list given anew would throw away every chip, and the click
+    // being made on one of them with it.
+    readonly property var beside: Tags.apart(root.mine.filter(t => t.id !== Settings.o.tagCurrent && !Tags.same(t, root.calm ?? root.cur)), Array.from(Settings.o.tagExtra ?? []))
+    readonly property var ribbons: Tags.apart(root.mine, [Settings.o.ribbonTag])
+    function settle() {
+        root.calm = root.cur;
+        root.mine = Tags.saved;
+    }
+    onCurChanged: later.restart()
+    Component.onCompleted: root.settle()
+    Timer {
+        id: later
+        interval: 140
+        // Nothing moves between a press and its release.
+        onTriggered: {
+            if (stageEye.page?.pressed)
+                later.restart();
+            else
+                root.settle();
+        }
+    }
+    Connections {
+        target: Tags
+        function onSavedChanged() {
+            // One more or one less is seen at once.
+            if (Tags.saved.length !== root.mine.length)
+                root.settle();
+            else
+                later.restart();
+        }
+    }
     // The tag in use without its effects and with something changed: what a
     // choice would look like on it.
     function hex(c) {
@@ -24,7 +60,7 @@ Column {
         return "#" + h(q.r) + h(q.g) + h(q.b);
     }
     function sample(over) {
-        return Tags.make(Object.assign({}, root.cur, {
+        return Tags.make(Object.assign({}, root.calm ?? root.cur, {
             icon: "none",
             caps: false,
             size: 100,
@@ -32,11 +68,20 @@ Column {
         }, over));
     }
 
+    // A saved tag among the others: all at one size, so that the rows below
+    // stay where they are while the size is being pulled.
+    function small(t) {
+        return Tags.make(Object.assign({}, t, {
+            size: 100
+        }));
+    }
+
     width: parent ? parent.width : 800
     spacing: 0
 
     // ── The stage: the tag as the Terminal shows it, twice the size.
     Item {
+        id: stage
         width: root.width
         height: 172
 
@@ -77,6 +122,12 @@ Column {
         }
     }
 
+    TagPin {
+        page: stageEye.page
+        after: stage
+        within: root.parent
+    }
+
     // ── Yours, and the templates.
     Column {
         x: Theme.s5
@@ -104,12 +155,14 @@ Column {
                 onPicked: Tags.select("plain")
             }
             Repeater {
-                model: Tags.saved
+                model: root.mine.length
                 Chip {
-                    required property var modelData
-                    design: Tags.make(modelData)
-                    chosen: Settings.o.tagCurrent === modelData.id
-                    onPicked: Tags.select(modelData.id)
+                    required property int index
+                    of: root.mine[index] ?? null
+                    chosen: Settings.o.tagCurrent === one
+                    onPicked: Tags.select(one)
+                    removable: true
+                    onRemoved: Tags.remove(one)
                 }
             }
         }
@@ -254,8 +307,8 @@ Column {
                     design: root.sample({
                         text: I18n.t("frame_" + modelData),
                         frame: modelData,
-                        frameColor: root.cur.frame === modelData ? root.cur.frameColor : "",
-                        trim: Math.max(45, root.cur.trim)
+                        frameColor: root.calm?.frame === modelData ? root.calm.frameColor : "",
+                        trim: Math.max(45, root.calm?.trim ?? 60)
                     })
                     chosen: root.cur.frame === modelData
                     // Another frame starts in its own colour.
@@ -355,7 +408,9 @@ Column {
         index: 3
         baseDelay: root.baseDelay
         label: I18n.t("tagThird")
-        desc: I18n.t("tagThirdDesc")
+        // Without a scene only these are lit by it.
+        off: root.cur.scene === "none" && !["rays", "maple", "veil", "aurora", "rockets"].some(e => root.cur.fx?.[e]?.on && !root.cur.fx[e].color)
+        desc: off ? I18n.t("tagThirdOff") : I18n.t("tagThirdDesc")
         HuePick {
             value: root.hex(Tags.colorsOf(root.cur)[2])
             onPicked: hex => Tags.paint("third", hex)
@@ -572,6 +627,8 @@ Column {
 
                 Item {
                     id: fxRow
+                    // Kept under the pointer when pressed (SettingsPage.qml, rowAt).
+                    readonly property string key: ""
                     required property string modelData
                     required property int index
                     readonly property var f: root.cur.fx?.[fxRow.modelData] ?? Tags.fx(false)
@@ -719,20 +776,23 @@ Column {
         Txt {
             width: parent.width
             wrapMode: Text.WordWrap
-            text: I18n.t("tagExtraDesc")
+            text: others.count > 0 ? I18n.t("tagExtraDesc") : I18n.t("tagExtraNone")
             font.pixelSize: Theme.fsSmall
             color: Theme.text3
         }
         Flow {
             width: parent.width
+            visible: others.count > 0
+            topPadding: 4
             spacing: 10
             Repeater {
-                model: Tags.saved.filter(t => t.id !== Settings.o.tagCurrent)
+                id: others
+                model: root.beside.length
                 Chip {
-                    required property var modelData
-                    design: Tags.make(modelData)
-                    chosen: (Settings.o.tagExtra ?? []).includes(modelData.id)
-                    onPicked: Tags.toggleExtra(modelData.id)
+                    required property int index
+                    of: root.beside[index] ?? null
+                    chosen: (Settings.o.tagExtra ?? []).includes(one)
+                    onPicked: Tags.toggleExtra(one)
                 }
             }
         }
@@ -750,14 +810,13 @@ Column {
                 onClicked: Settings.o.ribbonTag = ""
             }
             Repeater {
-                model: Tags.saved
+                model: root.ribbons.length
                 Chip {
-                    required property var modelData
-                    design: Object.assign(Tags.make(modelData), {
-                        text: Profile.ribbon
-                    })
-                    chosen: Settings.o.ribbonTag === modelData.id
-                    onPicked: Settings.o.ribbonTag = modelData.id
+                    required property int index
+                    of: root.ribbons[index] ?? null
+                    words: Profile.ribbon
+                    chosen: Settings.o.ribbonTag === one
+                    onPicked: Settings.o.ribbonTag = one
                 }
             }
         }
@@ -765,6 +824,7 @@ Column {
 
     // ── Copy or remove the one in use.
     Row {
+        readonly property string key: ""
         x: Theme.s5
         topPadding: Theme.s3
         bottomPadding: Theme.s4
@@ -773,7 +833,7 @@ Column {
 
         Btn {
             text: I18n.t("tagDuplicate")
-            onClicked: Tags.addFrom(root.cur)
+            onClicked: Tags.addFrom(root.cur, true)
         }
         Btn {
             id: del
@@ -794,9 +854,21 @@ Column {
     // A tag to pick: still, framed when it is the one in use.
     component Chip: Item {
         id: chip
-        property var design: null
+        // Kept under the pointer when pressed (SettingsPage.qml, rowAt).
+        readonly property string key: ""
+        // One of yours, with other words on it if any are given.
+        property var of: null
+        property string words: ""
+        readonly property string one: chip.of?.id ?? ""
+        onOneChanged: cross.armed = false
+        property var design: !chip.of ? null : chip.words === "" ? root.small(chip.of) : Object.assign(root.small(chip.of), {
+            text: chip.words
+        })
         property bool chosen: false
         property string label: ""
+        // One of yours: a small cross, pressed twice, takes it away.
+        property bool removable: false
+        signal removed
         signal picked
 
         width: tag.implicitWidth + 16
@@ -827,6 +899,51 @@ Column {
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: chip.picked()
+        }
+        Rectangle {
+            id: cross
+            property bool armed: false
+            visible: chip.removable && eye.seen
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: -4
+            width: cross.armed ? sure.implicitWidth + 16 : 20
+            height: 20
+            radius: 10
+            color: cross.armed ? Theme.badge : Theme.deepest
+            border.width: 1
+            border.color: crossMouse.containsMouse ? Theme.hoverEdge : Theme.hairlineStrong
+            opacity: cross.armed || crossMouse.containsMouse || chipMouse.containsMouse ? 1 : 0.55
+            Icon {
+                visible: !cross.armed
+                anchors.centerIn: parent
+                name: "x"
+                size: 11
+                color: Theme.text2
+            }
+            Txt {
+                id: sure
+                visible: cross.armed
+                anchors.centerIn: parent
+                text: I18n.t("confirm")
+                font.pixelSize: 11
+                color: "white"
+            }
+            MouseArea {
+                id: crossMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                Accessible.role: Accessible.Button
+                Accessible.name: I18n.t("tagDelete")
+                onExited: cross.armed = false
+                onClicked: {
+                    if (cross.armed)
+                        chip.removed();
+                    else
+                        cross.armed = true;
+                }
+            }
         }
     }
 

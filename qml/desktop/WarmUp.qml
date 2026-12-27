@@ -9,6 +9,8 @@ import "../services"
 // lock screen, the settings, and the panels from the next start on, then do
 // not wait for the driver. Once done it is noted, and nothing starts until one of the
 // three changes.
+// The driver gives what was built only to a program started after it, so an
+// update has it done before the new version comes up (tools/update.sh).
 Scope {
     id: root
 
@@ -25,19 +27,9 @@ Scope {
     }
     Process {
         id: job
-        command: Session.clean(["sh", "-c", root.script, "sh", String(Qt.resolvedUrl("..")).replace("file://", "").replace(/\/$/, ""), Updates.version])
+        command: Session.clean(["sh", root.path(Qt.resolvedUrl("warm.sh")), root.path(Qt.resolvedUrl("..")), Updates.version])
     }
-    readonly property string script: `
-        mark="\${XDG_CACHE_HOME:-$HOME/.cache}/sparkfrost/shaders"
-        key="$2 $(uname -r) $(cat /sys/module/nvidia/version 2>/dev/null)"
-        [ "$(cat "$mark" 2>/dev/null)" = "$key" ] && exit 0
-        qs=$(command -v qs || command -v quickshell) || exit 0
-        # One with a vertex shader of its own needs its pair.
-        all=$(ls "$1"/shaders/*.frag.qsb | while read -r f; do [ -e "\${f%.frag.qsb}.vert.qsb" ] || echo "$f"; done)
-        # What was built is kept when the program ends: the slow ones, first.
-        for WARM in "$(echo "$all" | grep '/tag[0-9]')" "$(echo "$all" | grep -v '/tag[0-9]')"; do
-            export WARM
-            nice -n 10 timeout 120 "$qs" -p "$1/desktop/warm.qml" >/dev/null 2>&1 || exit 0
-        done
-        mkdir -p "\${mark%/*}" && echo "$key" > "$mark"`
+    function path(url) {
+        return decodeURIComponent(String(url)).replace("file://", "").replace(/\/$/, "");
+    }
 }

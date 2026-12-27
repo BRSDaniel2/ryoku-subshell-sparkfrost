@@ -118,6 +118,8 @@ Column {
     // One face: your words in it, its name below.
     component Face: Rectangle {
         id: face
+        // Kept under the pointer when pressed (SettingsPage.qml, rowAt).
+        readonly property string key: ""
         property string font: ""
         property string name: ""
         readonly property bool chosen: root.value === face.font

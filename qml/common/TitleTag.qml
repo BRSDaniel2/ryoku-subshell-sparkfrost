@@ -104,6 +104,18 @@ Item {
     // The bass, for the beat.
     readonly property bool hears: root.moving && root.amount("beat") > 0
     onHearsChanged: Sound.hold(root, root.hears, true)
+    // Its speed is how long a beat stays: slower, the light fades after it;
+    // faster, only the hardest of it is left, a short flash.
+    property real felt: 0
+    property real feltAt: 0
+    onTChanged: {
+        if (!root.hears)
+            return;
+        const dt = Math.max(0, Math.min(0.1, root.t - root.feltAt)), s = root.speed("beat");
+        const now = Math.pow(Math.max(0, Math.min(1, Sound.bass)), Math.max(1, s));
+        root.feltAt = root.t;
+        root.felt = s < 1 ? Math.max(now, root.felt * Math.exp(-dt * 7 * s * s)) : now;
+    }
 
     // Room the shape needs at its ends, px each side.
     readonly property real ends: ({
@@ -166,7 +178,7 @@ Item {
         readonly property color cOrbit: root.tint("orbit")
         readonly property real scene: root.scene
         readonly property real trim: Math.max(0, Math.min(1, (root.d.trim ?? 0) / 100))
-        readonly property real bass: root.hears ? Math.max(0, Math.min(1, Sound.bass)) : 0
+        readonly property real bass: root.hears ? root.felt : 0
         readonly property real frame: Math.max(0, Tags.frames.indexOf(root.d.frame ?? "none"))
         readonly property real pure: Tags.pure(root.d) ? 1 : 0
         readonly property color third: root.colors[2]
@@ -224,6 +236,9 @@ Item {
         const r = Math.abs(Math.sin(k * 12.9898 + 78.233) * 43758.5453) % 1;
         return r > 0.88 ? (r - 0.88) / 0.12 : 0;
     }
+    // Its two colours: cyan and magenta, or yours and the one across from it.
+    readonly property color glitchA: /^#[0-9a-fA-F]{6}$/.test(root.d.fx?.glitch?.color ?? "") ? root.d.fx.glitch.color : "#5BF0FF"
+    readonly property color glitchB: /^#[0-9a-fA-F]{6}$/.test(root.d.fx?.glitch?.color ?? "") ? Qt.hsla((Math.max(0, root.glitchA.hslHue) + 0.5) % 1, root.glitchA.hslSaturation, root.glitchA.hslLightness, 1) : "#FF4FD8"
     readonly property real tear: root.glitchNow > 0 ? (root.glitchNow - 0.5) * 6 * root.glitchAmt : 0
 
     // Wave: the letters rise and fall in turn.
@@ -262,11 +277,13 @@ Item {
         const n = root.shown.length, at = (root.t * root.speed("typing") * 7) % (n * 1.5 + 34);
         return at < n ? Math.floor(at) + 1 : at < n + 32 ? n : Math.max(0, Math.ceil(n - (at - n - 32) * 2));
     }
+    // How well the letters to come can be read: not at all at full strength.
+    readonly property real unwritten: Math.pow(1 - root.typingAmt, 1.5)
     // Hop: one letter after another jumps up and lands.
     readonly property real hopAmt: root.amount("hop")
     readonly property real hopAt: root.hopAmt > 0 && root.moving ? (root.t * root.speed("hop") * 5.5) % (root.shown.length + 9) : -9
     // Decode: every few seconds the letters are drawn again from kana, one
-    // after the other. Its own beat of ten changes a second.
+    // after the other: at full strength all of them. Its own beat of ten changes a second.
     readonly property real decodeAmt: root.amount("decode")
     readonly property real decodeAt: root.decodeAmt > 0 && root.moving ? (root.t * root.speed("decode")) % 7 : 7
     readonly property int decodeTick: root.decodeAt < 3 ? Math.floor(root.decodeAt * 12) : -1
@@ -358,7 +375,8 @@ Item {
                         id: cell
                         required property string modelData
                         required property int index
-                        readonly property bool veiled: root.decodeTick >= 0 && cell.modelData !== " " && root.decodeTick < 5 + cell.index * 2 + (cell.index * 7) % 5
+                        readonly property bool chosen: (cell.index * 0.618 + 0.05) % 1 < root.decodeAmt
+                        readonly property bool veiled: cell.chosen && root.decodeTick >= 0 && cell.modelData !== " " && root.decodeTick < 5 + cell.index * 2 + (cell.index * 7) % 5
                         readonly property real lit: root.shineAmt > 0 ? root.shineAmt * Math.exp(-Math.pow((cell.index - root.shineAt) / 1.5, 2)) : 0
                         readonly property real on: root.lit(cell.index)
                         readonly property real up: root.hopAmt > 0 ? Math.max(0, 1 - Math.pow((cell.index + 0.8 - root.hopAt) / 1.1, 2)) : 0
@@ -366,7 +384,7 @@ Item {
                         x: words.steps[cell.index] ?? 0
                         width: glyph.implicitWidth
                         height: glyph.implicitHeight
-                        opacity: cell.index < root.typed ? cell.on : 0
+                        opacity: cell.index < root.typed ? cell.on : root.unwritten * cell.on
                         transform: Translate {
                             y: -5.5 * root.zoom * root.hopAmt * cell.up
                         }
@@ -374,6 +392,7 @@ Item {
                         Txt {
                             visible: cell.veiled
                             anchors.centerIn: parent
+                            opacity: 0.35 + 0.65 * root.decodeAmt
                             text: cell.veiled ? root.kana.charAt((root.decodeTick * 17 + cell.index * 29) % root.kana.length) : ""
                             color: /^#[0-9a-fA-F]{6}$/.test(root.d.fx?.decode?.color ?? "") ? root.d.fx.decode.color : Qt.alpha(root.ink, 0.85)
                             font.pixelSize: 0.78 * root.letters
@@ -409,7 +428,7 @@ Item {
                 visible: root.glitchNow > 0
                 x: -root.tear - 1
                 text: root.shown
-                color: "#5BF0FF"
+                color: root.glitchA
                 opacity: 0.75
                 weight: root.heavy
                 font.pixelSize: root.letters
@@ -422,7 +441,7 @@ Item {
                 x: root.tear + 1
                 y: root.glitchNow > 0.5 ? 1 : -1
                 text: root.shown
-                color: "#FF4FD8"
+                color: root.glitchB
                 opacity: 0.7
                 weight: root.heavy
                 font.pixelSize: root.letters

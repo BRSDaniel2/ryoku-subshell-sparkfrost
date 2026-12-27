@@ -6904,6 +6904,46 @@ Singleton {
                 en: "The scene's light",
                 ja: "情景の光"
             },
+            "tagFile": {
+                ro: "Etichetele tale, într-un fișier",
+                en: "Your tags, in a file",
+                ja: "タグをファイルに"
+            },
+            "tagFileDesc": {
+                ro: "Salvează tot ce ai ales aici: etichetele, efectele, cele de alături și panglica. Le încarci oricând, pe orice calculator",
+                en: "Saves all you chose here: tags, effects, the ones beside and the ribbon. Load it any time, on any computer",
+                ja: "ここで選んだタグ、効果、並べるタグ、リボンを保存。いつでも、どのパソコンでも読み込めます"
+            },
+            "tagFileLoad": {
+                ro: "Încarcă",
+                en: "Load",
+                ja: "読み込む"
+            },
+            "tagFileTaken": {
+                ro: "Încărcate: arată ca în fișier",
+                en: "Loaded: it looks as in the file",
+                ja: "読み込みました"
+            },
+            "tagFileNo": {
+                ro: "Nu s-a putut: fișierul lipsește sau nu are etichete",
+                en: "That did not work: the file is missing or holds no tags",
+                ja: "ファイルがないか、タグがありません"
+            },
+            "tagFileNone": {
+                ro: "Încă niciun fișier salvat. Dacă ai unul în altă parte, scrie aici unde e",
+                en: "No saved file yet. If you have one elsewhere, write here where it is",
+                ja: "保存したファイルはまだありません。別の場所にある場合はここに入力"
+            },
+            "tagExtraNone": {
+                ro: "Aici apar celelalte etichete ale tale, când ai mai multe diferite",
+                en: "Your other tags appear here once you have more, each different",
+                ja: "別のタグを作るとここに表示されます"
+            },
+            "tagThirdOff": {
+                ro: "Pentru etichetele cu peisaj; a ta nu are acum",
+                en: "For tags with a scene; yours has none now",
+                ja: "情景のある札用です（今は情景なし）"
+            },
             "tagThirdDesc": {
                 ro: "Aurora, soarele, nebuloasa, luna: de aici își ia culoarea",
                 en: "Aurora, sun, nebula, moon: this gives them their colour",
