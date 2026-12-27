@@ -1,8 +1,10 @@
 #version 440
 #extension GL_GOOGLE_include_directive : require
-// Your name in ice, after unlocking: its letters freeze from the middle out,
-// cut in facets, under a star with its orbits, on a line of sound. `words` is
-// the plain text. Everything in px of a 1080 screen, from the middle.
+// Your name in ice, after unlocking: a plate of black ice freezes from the
+// middle out, crystals stand up behind it, a compass turns in and its star
+// strikes; then the letters freeze on the plate, cut in facets, and a light
+// goes over all of it. Under it a line of sound. `words` is the plain text,
+// plate and crest are painted by tools/art/logo.py. Everything in px of a 1080 screen, from the middle.
 // Output is premultiplied.
 #ifndef SQ_
 #define SQ_
@@ -30,6 +32,7 @@ layout(std140, binding = 0) uniform buf {
 };
 #include "shift.glsl"
 layout(binding = 1) uniform sampler2D words;
+#include "plate.glsl"
 
 const vec2 MID = vec2(0.0, 14.0);
 
@@ -53,38 +56,89 @@ float text(vec2 p) {
 }
 vec2 turn(vec2 p, float a) { float c = cos(a), s = sin(a); return vec2(c * p.x + s * p.y, c * p.y - s * p.x); }
 
-// A star of n arms cut from a crystal: x its distance, y the light on it.
-vec2 gem(vec2 p, float n, float R, float r, float lean) {
-    float s = 6.28318 / n, a = atan(p.x, -p.y) + lean;
-    float k = floor(a / s + 0.5);
-    a -= k * s;
-    vec2 q = length(p) * vec2(sin(abs(a)), cos(a));
-    vec2 A = vec2(0.0, R), B = r * vec2(sin(s * 0.5), cos(s * 0.5)), e = B - A;
-    float d = dot(q - A, normalize(vec2(-e.y, e.x))) * (e.x > 0.0 ? 1.0 : -1.0);
-    // Two faces on each arm, each turned its own way to the light.
-    float face = (a < 0.0 ? -1.0 : 1.0);
-    vec2 nrm = vec2(sin(k * s + face * 0.95), -cos(k * s + face * 0.95));
-    return vec2(-d * -1.0, 0.5 + 0.5 * dot(nrm, normalize(vec2(-0.55, -0.83))));
-}
-
 void main() {
     vec2 p = (qt_TexCoord0 - 0.5) * size;
     float half_ = word.x * 0.5;
     vec4 o = vec4(0.0);
     float in_ = ease(0.0, 0.7, at);
 
-    // ── A breath of night to stand on, over any desktop
-    float band = exp(-sq(p.x / (half_ + 210.0)) * 1.7) * exp(-sq((p.y - 10.0) / 92.0) * 1.1);
-    band *= in_ * (0.80 + 0.28 * (fbm(vec2(p.x * 0.006 - at * 0.12, p.y * 0.016)) - 0.5));
-    vec3 night = deep.rgb * 0.75 + accent.rgb * 0.06 * fbm(vec2(p.x * 0.004 + at * 0.10, p.y * 0.010 + 9.0));
-    o = vec4(night, 1.0) * clamp(band * 1.25, 0.0, 0.92);
-    // Aurora low behind the letters.
-    float veil = exp(-sq((p.y - MID.y - 22.0 * sin(p.x * 0.006 + at * 0.7)) / 46.0)) * exp(-sq(p.x / (half_ + 130.0)));
-    o.rgb += mix(accent.rgb, vec3(0.36, 0.30, 0.95), noise(vec2(p.x * 0.006 + at * 0.2, 4.0))) * veil * (0.10 + 0.16 * noise(vec2(p.x * 0.045 + p.y * 0.012, at * 0.5))) * in_;
+    float wide = max(330.0, half_ + 150.0);
+    // Light passes over it twice, and once more as a glimmer.
+    float run1 = mix(-wide - 260.0, wide + 260.0, (at - 0.75) / 0.85), run2 = mix(wide + 260.0, -wide - 260.0, (at - 1.75) / 1.3);
+    vec2 pass = rake(p.x, run1) * 1.15 + rake(p.x, run2) * 0.75 + vec2(0.16 + 0.05 * sin(at * 1.7), 0.10 - 0.04 * sin(at * 1.3));
+
+    // ── Night about it, so it stands off any desktop; aurora in that night
+    {
+        vec2 b = max(abs(p - vec2(0.0, 2.0)) - vec2(wide - 60.0, 40.0), vec2(0.0));
+        float air = exp(-dot(b, b) / 5200.0) * in_ * (1.0 - gone);
+        o = vec4(deep.rgb * 0.45, 1.0) * air * 0.46;
+        float y0 = p.y + 78.0 - 30.0 * sin(p.x * 0.0052 + at * 0.55) - 14.0 * sin(p.x * 0.013 - at * 0.4);
+        float rays = 0.35 + 0.65 * noise(vec2(p.x * 0.055 + p.y * 0.010, at * 0.55)) + 0.25 * noise(vec2(p.x * 0.17, at * 0.8));
+        float hang = smoothstep(16.0, -4.0, y0) * exp(min(0.0, y0) * 0.0165) * exp(-sq(p.x / (wide * 0.86))) * smoothstep(-272.0, -190.0, p.y);
+        vec3 au = mix(mix(vec3(0.16, 0.95, 0.66), accent.rgb, 0.35), vec3(0.46, 0.30, 0.98), smoothstep(0.0, 110.0, -y0));
+        float up_ = ease(0.10, 1.2, at) * (1.0 - gone);
+        o += vec4(au, 0.35) * hang * rays * 0.62 * up_;
+    }
+
+    // ── Crystals behind, one after the other from the middle
+    {
+        const vec2 full = vec2(560.0) * 0.84;
+        const vec2 at0 = vec2(0.0, -115.5);
+        float stand = ease(0.12 + 0.30 * min(1.0, abs(p.x) / 170.0), 0.62 + 0.36 * min(1.0, abs(p.x) / 170.0), at);
+        vec2 l = p - at0;
+        float foot = 66.0;
+        l.y = foot - (foot - l.y) / max(0.02, stand);
+        l.x /= 0.75 + 0.25 * stand;
+        vec4 c = crestAt(l, vec2(0.5, 0.25), vec2(0.5, 0.249), full, pass);
+        // A light climbs in them.
+        float climb = exp(-sq((l.y + 150.0 * fract(at * 0.42 + 0.35) - 50.0) / 26.0));
+        c.rgb += accent.rgb * c.a * (0.20 * climb + 0.10);
+        lay(o, c, step(0.02, stand) * (1.0 - smoothstep(0.0, 0.55, gone)));
+        // ── The compass turns in
+        vec2 s = p - vec2(0.0, -96.0);
+        float come = ease(0.05, 0.90, at);
+        float grow = (0.55 + 0.45 * come) * (1.0 + 0.10 * gone);
+        vec4 ring = crestAt(turn(s, -1.9 * (1.0 - come) + 0.5 * gone * gone) / grow, vec2(0.25, 0.75), vec2(0.249), full, pass);
+        lay(o, ring, smoothstep(0.0, 0.25, at) * (1.0 - smoothstep(0.1, 0.7, gone)));
+        float L = length(s);
+        // Two arcs of light run round it.
+        for (int n = 0; n < 2; n++) {
+            float f = float(n), R = (88.5 + 6.5 * f) * grow, way = n == 1 ? -1.0 : 1.0;
+            float u = fract((atan(s.x, -s.y) * way + at * (1.7 - 0.5 * f) + f * 2.3) / 6.28318);
+            float tail = pow(1.0 - u, 3.5) * step(u, 0.7);
+            o += vec4(mix(accent.rgb, vec3(1.0), tail * 0.75), 0.5) * (cov(abs(L - R) - 0.55) + 0.20 * exp(-abs(L - R) * 0.35)) * tail * come * (1.0 - gone);
+        }
+        // ── and its star strikes.
+        float hit = ease(0.22, 0.70, at), big = mix(2.1, 1.0, hit) * (1.0 + 0.012 * sin(at * 2.6));
+        vec4 st = crestAt(turn(s, 1.57 * (1.0 - hit)) / big, vec2(0.75), vec2(0.249), full, pass + 0.10);
+        lay(o, st, smoothstep(0.20, 0.38, at) * (1.0 - smoothstep(0.2, 0.8, gone)));
+        float beat = (0.55 + 0.12 * sin(at * 3.0) + 2.8 * exp(-sq((at - 0.66) * 6.0))) * smoothstep(0.2, 0.6, at) * (1.0 - gone);
+        vec2 g = abs(s);
+        o += vec4(mix(accent.rgb, vec3(1.0), 0.6), 0.35) * (exp(-L * 0.075) * 0.40 + exp(-g.y * 0.55) * exp(-g.x * 0.017) * 0.26 + exp(-g.x * 0.55) * exp(-g.y * 0.022) * 0.22) * beat;
+        // The blow goes out as a ring.
+        float wave = at - 0.62;
+        if (wave > 0.0 && wave < 0.7)
+            o += vec4(accent.rgb, 0.2) * exp(-abs(L - 60.0 - wave * 420.0) * 0.09) * (1.0 - wave / 0.7) * 0.42;
+    }
+
+    // ── The plate freezes from the middle out, and goes to frost again
+    {
+        float n = fbm(p * vec2(0.020, 0.028)), born = 0.22 + 0.62 * abs(p.x) / (wide + 90.0) + 0.26 * (n - 0.5) + 0.0011 * abs(p.y - MID.y);
+        float here = smoothstep(born, born + 0.09, at), edge = here * exp(-max(0.0, at - born - 0.05) * 7.0);
+        float off = smoothstep(0.0, 0.16, gone * 1.25 - 0.10 - n * 0.85 - 0.12 * abs(p.x) / wide);
+        vec4 c = plateAt(p - MID, wide, vec2(1760.0, 360.0), pass);
+        // The breaks in the ice carry a slow light.
+        float vein = smoothstep(0.10, 0.45, c.b) * smoothstep(1.0, 0.45, c.b);
+        c.rgb += accent.rgb * vein * c.a * 0.20 * (0.5 + 0.5 * sin(p.x * 0.021 - at * 2.4)) ;
+        c.rgb = mix(c.rgb, vec3(0.90, 0.98, 1.0) * c.a, clamp(edge * 0.95, 0.0, 1.0));
+        lay(o, c, here * (1.0 - off));
+        float burn = off * (1.0 - off) * 4.0;
+        o += vec4(mix(accent.rgb, vec3(1.0), 0.5), 0.4) * burn * c.a * 0.7;
+    }
 
     // ── The line of sound under the name, parted for the words on it
     {
-        float y = p.y - 96.0, ax = abs(p.x) - gap;
+        float y = p.y - 122.0, ax = abs(p.x) - gap;
         float run = ease(0.30, 1.35, at) * (half_ + 210.0 - gap);
         if (ax > 0.0 && ax < run + 20.0) {
             float fade = smoothstep(run, run * 0.35, ax) * smoothstep(0.0, 26.0, ax);
@@ -99,38 +153,6 @@ void main() {
             float g = (line * 0.75 + needle + thread) * fade * (1.0 - gone);
             o = vec4(c, 0.8) * g + o * (1.0 - 0.8 * min(1.0, g));
         }
-    }
-
-    // ── The star with its orbits
-    {
-        vec2 s = p - vec2(0.0, -96.0);
-        float come = ease(0.0, 0.85, at), L = length(s), live = come * (1.0 - gone);
-        float grow = 0.35 + 0.65 * come;
-        // A dark glass it lies on.
-        o = mix(o, vec4(deep.rgb * 0.7, 1.0), cov(L - 43.0 * grow) * 0.82 * live);
-        float ring = cov(abs(L - 43.0 * grow) - 0.75) * 0.95 + exp(-abs(L - 43.0 * grow) * 0.35) * 0.20;
-        o += vec4(mix(gold.rgb, vec3(1.0), 0.15), 0.6) * ring * live;
-        // A graduated ring, turning.
-        float a = atan(s.x, -s.y);
-        float t1 = (fract((a + at * 0.35) / 6.28318 * 60.0) - 0.5) * 6.28318 / 60.0 * L;
-        float big = step(0.8, fract(floor((a + at * 0.35) / 6.28318 * 60.0) / 5.0 + 0.01));
-        o += vec4(accent.rgb, 0.4) * cov(abs(t1) - 0.5) * cov(abs(L - 50.5 * grow) - (2.0 + 2.0 * big)) * (0.45 + 0.4 * big) * live;
-        // Three arcs with a light at their head.
-        for (int n = 0; n < 3; n++) {
-            float f = float(n), R = (60.0 + 7.5 * f) * grow, way = n == 1 ? -1.0 : 1.0;
-            float u = fract((a * way + at * (1.5 - 0.3 * f) + f * 2.3) / 6.28318);
-            float tail = pow(1.0 - u, 3.0) * step(u, 0.75);
-            o += vec4(mix(accent.rgb, vec3(1.0), tail * tail * 0.7), 0.5) * cov(abs(L - R) - 0.55) * tail * 0.85 * live;
-        }
-        vec2 back = gem(s, 4.0, 27.0 * grow, 6.0 * grow, 0.785 - 1.2 * (1.0 - come));
-        vec3 bc = mix(accent.rgb * 0.45, mix(accent.rgb, vec3(1.0), 0.45), back.y);
-        o = mix(o, vec4(bc, 1.0), cov(back.x) * live);
-        vec2 stretch = s / vec2(1.0, 1.25);
-        vec2 st = gem(stretch, 4.0, 47.0 * grow, 9.0 * grow, -2.4 * (1.0 - come));
-        vec3 sc = mix(mix(accent.rgb, gold.rgb, 0.35) * 0.55, vec3(1.0, 0.985, 0.94), smoothstep(0.1, 0.85, st.y));
-        o = mix(o, vec4(sc, 1.0), cov(st.x) * live);
-        float beat = 1.0 + 0.12 * sin(at * 3.0) + 2.4 * exp(-sq((at - 0.45) * 5.0));
-        o += vec4(mix(accent.rgb, vec3(1.0), 0.5), 0.35) * (exp(-L * 0.085) * 0.55 + exp(-abs(s.y) * 0.8) * exp(-abs(s.x) * 0.020) * 0.38 + exp(-abs(s.x) * 0.8) * exp(-abs(s.y) * 0.028) * 0.30) * beat * live;
     }
 
     // ── The letters
@@ -148,7 +170,7 @@ void main() {
             }
         float seam = sqrt(d2) - sqrt(d1);
         float h = hash21(id + 3.0), h2 = hash21(id + 8.0);
-        float born = 0.22 + 0.55 * abs(p.x) / max(260.0, half_) + 0.22 * h;
+        float born = 0.55 + 0.50 * abs(p.x) / max(260.0, half_) + 0.22 * h;
         float here = smoothstep(born, born + 0.22, at), flash = here * exp(-max(0.0, at - born - 0.10) * 5.5);
         here *= 1.0 - smoothstep(h * 0.62, h * 0.62 + 0.30, gone);
         vec2 slip = vec2(h - 0.5, -0.9 * h2) * 16.0 * (gone * gone + (1.0 - smoothstep(born, born + 0.42, at)) * 0.7);
@@ -193,7 +215,8 @@ void main() {
         // A gleam that goes over them, twice.
         float s = q.x + (q.y - MID.y) * 0.55;
         for (int n = 0; n < 2; n++) {
-            float w = mix(-half_ - 90.0, half_ + 90.0, (at - 0.95 - 1.15 * float(n)) / 0.80);
+            float w = mix(-half_ - 90.0, half_ + 90.0, (at - (n == 0 ? 0.80 : 1.95)) / 0.80);
+            if (n == 1) w = -w;
             c += vec3(1.0) * (exp(-sq((s - w) / 13.0)) * 0.75 + exp(-sq((s - w + 30.0) / 4.0)) * 0.45);
         }
         c = mix(c, vec3(1.0), clamp(flash * 0.9, 0.0, 1.0));

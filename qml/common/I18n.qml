@@ -6214,6 +6214,151 @@ Singleton {
                 en: "Open windows",
                 ja: "開いているウィンドウ"
             },
+            "wlTitle": {
+                ro: "Wallpapere",
+                en: "Wallpapers",
+                ja: "壁紙"
+            },
+            "wlAll": {
+                ro: "Toate",
+                en: "All",
+                ja: "すべて"
+            },
+            "wlStill": {
+                ro: "Imagini",
+                en: "Pictures",
+                ja: "画像"
+            },
+            "wlVideo": {
+                ro: "Video",
+                en: "Videos",
+                ja: "動画"
+            },
+            "wlEngine": {
+                ro: "Wallpaper Engine",
+                en: "Wallpaper Engine",
+                ja: "Wallpaper Engine"
+            },
+            "wlLoved": {
+                ro: "Favorite",
+                en: "Favourites",
+                ja: "お気に入り"
+            },
+            "wlOneStill": {
+                ro: "Imagine",
+                en: "Picture",
+                ja: "画像"
+            },
+            "wlOneVideo": {
+                ro: "Video",
+                en: "Video",
+                ja: "動画"
+            },
+            "wlWorn": {
+                ro: "Pe ecran acum",
+                en: "On your screen now",
+                ja: "使用中"
+            },
+            "wlPut": {
+                ro: "Aplică",
+                en: "Apply",
+                ja: "適用"
+            },
+            "wlPutting": {
+                ro: "Se aplică…",
+                en: "Applying…",
+                ja: "適用中…"
+            },
+            "wlLove": {
+                ro: "Favorit",
+                en: "Favourite",
+                ja: "お気に入り"
+            },
+            "wlChance": {
+                ro: "La întâmplare",
+                en: "Random",
+                ja: "ランダム"
+            },
+            "wlLook": {
+                ro: "Vezi pe birou",
+                en: "See on desktop",
+                ja: "デスクトップで見る"
+            },
+            "wlEvery": {
+                ro: "Toate ecranele",
+                en: "All screens",
+                ja: "全画面"
+            },
+            "wlSound": {
+                ro: "Sunet pornit",
+                en: "Sound on",
+                ja: "音あり"
+            },
+            "wlMuted": {
+                ro: "Fără sunet",
+                en: "Muted",
+                ja: "消音"
+            },
+            "wlDiscover": {
+                ro: "Descoperă altele",
+                en: "Discover more",
+                ja: "もっと探す"
+            },
+            "wlKeyMove": {
+                ro: "Mută",
+                en: "Move",
+                ja: "移動"
+            },
+            "wlKeyKind": {
+                ro: "Alt fel",
+                en: "Next kind",
+                ja: "種類"
+            },
+            "wlKeyFind": {
+                ro: "Caută",
+                en: "Search",
+                ja: "検索"
+            },
+            "wlLoading": {
+                ro: "Se încarcă wallpaperele…",
+                en: "Loading wallpapers…",
+                ja: "壁紙を読み込み中…"
+            },
+            "wlNoRyogami": {
+                ro: "Ryogami nu răspunde. Pornește-l, apoi deschide din nou.",
+                en: "Ryogami is not answering. Start it, then open this again.",
+                ja: "Ryogami が応答しません。起動してから開き直してください。"
+            },
+            "wlNoMatch": {
+                ro: "Niciun wallpaper cu numele ăsta",
+                en: "No wallpaper with that name",
+                ja: "その名前の壁紙はありません"
+            },
+            "wlNoLoved": {
+                ro: "Niciun favorit încă. Ctrl D adaugă unul.",
+                en: "No favourites yet. Ctrl D adds one.",
+                ja: "お気に入りはまだありません。Ctrl D で追加。"
+            },
+            "wlNone": {
+                ro: "Niciun wallpaper de felul ăsta",
+                en: "No wallpapers of this kind",
+                ja: "この種類の壁紙はありません"
+            },
+            "wlMoves": {
+                ro: "Animat",
+                en: "Moving",
+                ja: "動く"
+            },
+            "wlStays": {
+                ro: "Nemișcat",
+                en: "Still",
+                ja: "静止"
+            },
+            "wlFailed": {
+                ro: "Nu s-a putut aplica.",
+                en: "Could not apply it.",
+                ja: "適用できませんでした。"
+            },
             "winAll": {
                 ro: "Ferestre",
                 en: "Windows",

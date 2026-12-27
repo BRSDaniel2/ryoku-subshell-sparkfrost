@@ -107,6 +107,13 @@ Item {
             width: 0
             height: 330
 
+            // A dark hanging behind it, so that it reads before any picture.
+            Rectangle {
+                x: -34
+                width: 68
+                height: column.height * root.p
+                color: Theme.alpha(Theme.deepest, 0.62)
+            }
             Rectangle {
                 x: -34
                 width: 1
@@ -120,8 +127,9 @@ Item {
                 color: Theme.alpha(Theme.gold, 0.4)
             }
             Column {
+                id: signs
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: 14
+                y: (column.height - signs.height) / 2
                 Repeater {
                     model: column.words.split("")
                     delegate: Txt {

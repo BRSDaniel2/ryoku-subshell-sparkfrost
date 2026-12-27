@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Window
 import QtQuick.Effects
 import Quickshell
 import "../common"
@@ -25,6 +26,8 @@ FocusScope {
 
     // The shell's copy, taken apart after unlocking: no entrance, no field.
     property bool still: false
+    // The painting behind has been read from the disk.
+    readonly property bool painted: sky.come
     readonly property real k: Math.max(0.5, Math.min(root.width / 1920, root.height / 1080)) * Math.min(1.15, Theme.zoom)
     // The middle of the clock, and of the dial or the sun round it.
     readonly property real cy: root.height * 0.4
@@ -46,6 +49,9 @@ FocusScope {
         }
     }
     // The clock steps with the second, and rests while nobody can see it.
+    function blend(a, b, f) {
+        return Qt.rgba(a.r + (b.r - a.r) * f, a.g + (b.g - a.g) * f, a.b + (b.b - a.b) * f, 1);
+    }
     function tick() {
         root.now = new Date();
         step.interval = 1005 - root.now.getMilliseconds();
@@ -117,15 +123,66 @@ FocusScope {
         opacity: root.still ? 1 : come.p
 
         // ── The time
-        Txt {
+        // Cut letters, lit from above, with a shade that lifts them off any
+        // picture. Drawn anew once a minute.
+        FontLoader {
+            id: cut
+            source: Qt.resolvedUrl("../assets/fonts/Cinzel.ttf")
+        }
+        Item {
             id: clock
             anchors.horizontalCenter: parent.horizontalCenter
             y: 262 - height / 2
-            text: I18n.time(root.now, false)
-            font.pixelSize: 148
-            font.letterSpacing: 6
-            weight: Font.Light
-            color: Theme.select
+            width: 700
+            height: 210
+
+            Txt {
+                id: digits
+                anchors.fill: parent
+                visible: false
+                layer.enabled: true
+                layer.smooth: true
+                layer.textureSize: Qt.size(clock.width * root.k * Screen.devicePixelRatio, clock.height * root.k * Screen.devicePixelRatio)
+                horizontalAlignment: Text.AlignHCenter
+                text: I18n.time(root.now, false)
+                font.family: cut.status === FontLoader.Ready ? cut.font.family : Theme.sans
+                font.pixelSize: 158
+                font.letterSpacing: 4
+                color: "white"
+            }
+            Rectangle {
+                id: metal
+                anchors.fill: parent
+                visible: false
+                layer.enabled: true
+                gradient: Gradient {
+                    GradientStop {
+                        position: 0.24
+                        color: "white"
+                    }
+                    GradientStop {
+                        position: 0.52
+                        color: Theme.select
+                    }
+                    GradientStop {
+                        position: 0.78
+                        color: Theme.ryoku ? root.blend(Theme.select, Theme.gold, 0.75) : root.blend(Theme.select, Theme.accent, 0.55)
+                    }
+                }
+            }
+            MultiEffect {
+                anchors.fill: parent
+                source: metal
+                maskEnabled: true
+                maskSource: digits
+                maskThresholdMin: 0.5
+                maskSpreadAtMin: 1
+                shadowEnabled: true
+                shadowColor: Theme.ryoku ? "#5a0503" : "#04101c"
+                shadowOpacity: 0.75
+                shadowBlur: 0.7
+                shadowVerticalOffset: 5
+            }
         }
         Row {
             id: day
@@ -357,9 +414,18 @@ FocusScope {
                 }
             }
         }
+        // On its own dark strip: the sea or the snow is behind it.
+        Rectangle {
+            anchors.centerIn: said
+            width: said.implicitWidth + 32
+            height: 28
+            visible: said.text !== ""
+            color: Theme.alpha(Theme.deepest, 0.72)
+        }
         Txt {
+            id: said
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 716
+            y: 720
             text: root.phase === "failed" && root.message !== "" ? root.message : root.phase === "busy" ? I18n.t("lockBusy") : ""
             font.pixelSize: 14
             color: root.phase === "failed" ? Theme.warning : Theme.text2

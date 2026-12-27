@@ -55,8 +55,10 @@ Item {
     }
     FrameAnimation {
         property int seen: 0
+        // Not before the painting is there, and no more than a moment for it.
+        property int waited: 0
         running: seen < 14
-        onTriggered: if (++seen === 14)
+        onTriggered: if ((face.painted && (logo.painted || !root.named) || ++waited > 90) && ++seen === 14)
             root.drawn()
     }
 

@@ -411,8 +411,6 @@ Singleton {
             // your name stands on the desktop for a moment.
             property bool lockBreak: true
             property bool lockName: true
-            // Rays each way in a pixel of the lock screen's ice, 1 to 3.
-            property int lockFine: 2
             // What plays by its program's name only: no title, artist, site or
             // cover, anywhere the shell shows it (services/Media.qml).
             property bool mediaHideTitles: false
@@ -605,6 +603,8 @@ Singleton {
             property bool launcherLearn: true
             // Open windows by their program's name, never by their title.
             property bool launcherHideTitles: false
+            // On the wallpaper page the chosen one moves, when it can.
+            property bool wallsMove: true
             property var launcherUses: ({})
             // The launcher's page of copied things (services/Copied.qml).
             property bool clipKeep: false

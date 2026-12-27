@@ -18,6 +18,9 @@ SparkFrost is not affiliated with Kuro Games. No game assets are included; the
 palette, proportions and timings were measured from public screenshots and
 publicly datamined configuration, and only described here.
 
+The scenes of the lock screen and of the name (assets/lock) were modelled and
+rendered for SparkFrost.
+
 The pictures of the shell were made in a test bench: the wallpapers, the covers
 and the names in them were made for SparkFrost.
 

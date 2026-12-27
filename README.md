@@ -11,7 +11,8 @@ A bar, launcher and menus of ice, gold and starlight.
   temperatures, calendar.
 - **Sound**: a mixer with a volume and an output for each program, a 10-band
   equalizer, lyrics.
-- **Lock screen, power menu** and a page of all windows.
+- **Lock screen, power menu**, a page of all windows
+  and one of your wallpapers (SUPER + W).
 - **Your profile**, with frames, tags and a banner you design.
 - **Two editions**: ice and gold, or bone lines on black and a red sun.
 - **Night, day, your own, or by the wallpaper.**

@@ -1,8 +1,10 @@
 #version 440
 #extension GL_GOOGLE_include_directive : require
-// Your name in the Ryoku edition, after the lock screen has fallen: a stroke
-// of ink, the engraved sun cut in two, and the name cut with it, whose halves
-// slide home and are joined with gold; then the seal comes down. In `words`
+// Your name in the Ryoku edition, after the lock screen has fallen: the sun
+// rises, the sword and its sheath cross before it, and a board of black
+// lacquer comes in two halves, the name cut with it; they slide home and are
+// joined with gold, then the seal comes down. Sun, sword and board are painted
+// by tools/art/logo.py. In `words`
 // red is the name, green the seal's sign. Everything in px of a 1080 screen,
 // from the middle. Output is premultiplied.
 #ifndef SQ_
@@ -33,6 +35,7 @@ layout(binding = 1) uniform sampler2D words;
 
 #include "engrave.glsl"
 #include "flora.glsl"
+#include "plate.glsl"
 
 const float SEAL = 96.0;    // side of the seal's square in the words
 const float CUT = -0.115;   // how the cut lies
@@ -60,70 +63,104 @@ void main() {
     float side = dot(p, nn), along = dot(p, dir), way = side < 0.0 ? -1.0 : 1.0;
     float home = ease(0.12, 1.00, at), part = gone * gone;
 
-    // ── The sun, cut aslant; its halves slide home
-    {
-        const vec2 d2 = vec2(0.9553, -0.2955);
-        vec2 n2 = vec2(-d2.y, d2.x);
-        float s2 = dot(p, n2), w2 = s2 < 0.0 ? -1.0 : 1.0;
-        vec2 q = p - w2 * (d2 * (6.0 + 88.0 * (1.0 - home) + 70.0 * part) + n2 * 1.6);
-        float R = 138.0, L = length(q), in_ = ease(0.0, 0.45, at);
-        // Engraved: lines that swell from the top to the foot, and grain.
-        float shade = clamp(0.62 - q.y / R * 0.42, 0.10, 1.0);
-        float lines = burin((q.y + 3.0 * sin(q.x * 0.022 + at * 0.6) + 3.0 * eNoise(q * 0.03)) / px, 5.2 / px, clamp(1.02 - shade * 0.55 - 0.16 * fbm(q * 0.05), 0.0, 1.0));
-        vec3 c = accent.rgb * mix(0.50, 1.0, lines) * (0.86 + 0.24 * fbm(q * vec2(0.02, 0.08)));
-        c = mix(c, accent.rgb * 1.12 + 0.05, exp(-abs(L - R + 2.0) * 0.45) * 0.7);
-        // Clouds of gold drift across it.
-        float cl = fbm(vec2(q.x * 0.0065 - at * 0.10, q.y * 0.105 + 3.0));
-        c = mix(c, leafGold(q, 0.6), smoothstep(0.60, 0.72, cl) * burin(q.y / px, 4.0 / px, 0.62) * 0.62);
-        float k = cov(L - R) * cov(-(s2 * w2) + 1.6);
-        o = over(o, c, k * in_);
-        o += vec4(accent.rgb, 0.2) * exp(-max(0.0, L - R) * 0.055) * (1.0 - cov(L - R)) * 0.34 * in_;
-        // Rays, cut fine, breathing.
-        float a = atan(q.y, q.x) / 6.28318 * 72.0, id = floor(a);
-        float len = 12.0 + 26.0 * eNoise(vec2(id * 0.9, at * 0.9));
-        float ray = cov((abs(fract(a) - 0.5) * 6.28318 / 72.0 * L) - 0.8) * smoothstep(R + 7.0, R + 9.0, L) * smoothstep(R + 9.0 + len, R + 6.0, L);
-        o += vec4(accent.rgb, 0.7) * ray * in_ * 0.85;
+    float wide = max(330.0, half_ + 165.0);
+    float run1 = mix(-wide - 260.0, wide + 260.0, (at - 1.05) / 0.85), run2 = mix(wide + 260.0, -wide - 260.0, (at - 2.0) / 0.95);
+    vec2 pass = rake(p.x, run1) * 1.05 + rake(p.x, run2) * 0.70 + vec2(0.15 + 0.05 * sin(at * 1.7), 0.10 - 0.04 * sin(at * 1.3));
+    const vec2 full = vec2(680.0, 540.0) * 1.06;
+
+    // Past the board there is nothing, save when the sword flies in or out.
+    if (abs(p.x) > max(wide + 170.0, 560.0) && at > 0.80 && gone < 0.001) {
+        fragColor = vec4(0.0);
+        return;
     }
 
-    // ── One stroke of a wide brush, wet where it began, dry at its end
+    // ── Dusk about it, so it stands off any desktop
     {
-        float reach = half_ + 215.0;
-        float u = (p.x + reach) / (2.0 * reach), run = ease(0.04, 0.72, at) * 1.12;
-        float y = p.y - 4.0 - 9.0 * sin(u * 4.4 + 0.6) + 7.0 * (fbm(vec2(p.x * 0.012, 2.0)) - 0.5);
-        float wide = 64.0 * (0.80 + 0.26 * sin(u * 2.6 + 0.35)) + 9.0 * (eNoise(vec2(p.x * 0.05, way)) - 0.5);
-        float hair = 0.6 * eNoise(vec2(p.x * 0.0085 + 3.0, y * 0.62)) + 0.4 * eNoise(vec2(p.x * 0.021, y * 1.7));
-        float dry = smoothstep(0.52, 1.02, u) * 0.80 + smoothstep(0.55, 1.0, abs(y) / wide) * 0.42 + smoothstep(0.06, 0.0, u) * 0.5;
-        float ends = smoothstep(run, run - 0.05, u + 0.05 * hair) * smoothstep(-0.005, 0.03, u - 0.03 * hair) * smoothstep(1.0, 0.93, u + 0.08 * (hair - 0.5));
-        float ink = smoothstep(dry - 0.10, dry + 0.12, hair + 0.10) * smoothstep(wide, wide - 5.0, abs(y) + 5.0 * (hair - 0.5)) * ends;
-        // Drops thrown off it.
-        for (int n = 0; n < 14; n++) {
-            float f = float(n), h = eHash(vec2(f, 1.0)), h2 = eHash(vec2(f, 4.0)), h3 = eHash(vec2(f, 7.0));
-            vec2 c = vec2((h * 2.0 - 1.0) * reach * 0.96, (h2 < 0.5 ? -1.0 : 1.0) * (56.0 + 62.0 * h3 * h3));
-            vec2 l = p - c;
-            l.y += 0.25 * l.x;
-            float d = length(l * vec2(0.62, 1.0)) - (1.2 + 4.8 * h3 * h2) + 1.1 * (eNoise(p * 0.5) - 0.5);
-            ink = max(ink, cov(d) * step(h, run - 0.06));
+        vec2 b = max(abs(p) - vec2(wide - 60.0, 40.0), vec2(0.0));
+        o = vec4(0.012, 0.004, 0.004, 1.0) * exp(-dot(b, b) / 5200.0) * ease(0.1, 0.7, at) * (1.0 - gone) * 0.46;
+    }
+
+    // ── The sun rises, its rays breathe
+    {
+        float up_ = ease(0.0, 0.80, at);
+        vec2 q = p - vec2(0.0, -24.0 + 150.0 * (1.0 - up_) + 60.0 * part);
+        float L = length(q), R = 145.0, show = smoothstep(0.0, 0.35, at) * (1.0 - smoothstep(0.2, 0.9, gone));
+        o += vec4(accent.rgb, 0.25) * exp(-max(0.0, L - R) * 0.030) * (1.0 - cov(L - R)) * 0.42 * show;
+        float a = atan(q.y, q.x) / 6.28318, sh = eNoise(vec2(a * 40.0 + 40.0, at * 0.5)) * eNoise(vec2(a * 95.0 + 95.0, -at * 0.7));
+        o += vec4(accent.rgb, 0.15) * smoothstep(0.16, 0.7, sh) * exp(-max(0.0, L - R) * 0.018) * step(R, L) * 0.55 * show * smoothstep(size.y * 0.5, size.y * 0.5 - 110.0, abs(p.y));
+        vec4 c = crestAt(q, vec2(0.25, 0.31481), vec2(0.2495, 0.3140), full, pass);
+        // Heat runs through its lines.
+        c.rgb *= 1.0 + 0.28 * sin(q.y * 0.045 + at * 1.8 + 2.0 * fbm(q * 0.012));
+        c.rgb += accent.rgb * c.a * 0.10;
+        lay(o, c, show);
+    }
+
+    // ── The sheath from the left, the sword from the right; they cross
+    for (int n = 0; n < 2; n++) {
+        float sgn = n == 0 ? 1.0 : -1.0, t0 = n == 0 ? 0.16 : 0.30;
+        float in2 = ease(t0, t0 + 0.42, at), shake = exp(-max(0.0, at - t0 - 0.30) * 9.0) * step(t0 + 0.30, at) * sin(at * 70.0) * 0.012;
+        const float A = 0.47;
+        vec2 ax = vec2(cos(A), -sin(A));                    // up to the right
+        vec2 q = p - vec2(0.0, -8.0);
+        q.x *= -sgn;                                        // the sheath is the sword's mirror
+        q += ax * (520.0 * (1.0 - in2) + 300.0 * part);
+        q = turn(q, shake);
+        vec2 l = vec2(dot(q, ax), dot(q, vec2(-ax.y, ax.x)));
+        l.x -= n == 0 ? 0.0 : 62.0;
+        vec4 c = crestAt(l, n == 0 ? vec2(0.5, 0.8926) : vec2(0.5, 0.7259), vec2(0.4999, 0.0800), full, pass);
+        if (n == 1) {
+            // A glint runs up the steel.
+            float glint = exp(-sq((l.x - mix(-120.0, 420.0, (at - 0.75) / 0.45)) / 16.0)) + exp(-sq((l.x - mix(-120.0, 420.0, (at - 2.1) / 0.6)) / 22.0)) * 0.7;
+            c.rgb += vec3(1.0, 0.95, 0.88) * glint * c.a * step(-125.0, l.x);
         }
-        vec3 c = vec3(0.036, 0.028, 0.026) + 0.050 * hair * vec3(1.0, 0.92, 0.88) * smoothstep(0.2, 0.9, abs(y) / wide);
-        o = over(o, c, ink * 0.955 * (1.0 - smoothstep(0.30, 1.0, gone + 0.35 * (hair - 0.5))));
-        // Leaf gold strewn on the wet ink.
-        vec2 g = (p + vec2(0.0, 3.0)) / 15.0, gi = floor(g);
+        // The one above throws its shadow on the other.
+        lay(o, vec4(0.0, 0.0, 0.0, 1.0), crestAt(l - vec2(-3.0, 9.0), n == 0 ? vec2(0.5, 0.8926) : vec2(0.5, 0.7259), vec2(0.4999, 0.0800), full, vec2(0.0)).a * 0.38 * in2 * (1.0 - gone));
+        lay(o, c, smoothstep(0.0, 0.25, in2) * (1.0 - smoothstep(0.15, 0.75, gone)));
+    }
+    // Sparks where they strike.
+    {
+        float t = at - 0.62;
+        if (t > 0.0 && t < 0.55)
+            for (int n = 0; n < 16; n++) {
+                float f = float(n), h = eHash(vec2(f, 41.0)), a = f * 0.3927 + h;
+                vec2 v = vec2(cos(a), sin(a) - 0.4) * (120.0 + 260.0 * h), c = vec2(0.0, -8.0) + v * t + vec2(0.0, 420.0) * t * t;
+                vec2 w = normalize(v + vec2(0.0, 840.0) * t), l = p - c;
+                o += vec4(1.0, 0.78, 0.42, 0.6) * exp(-abs(dot(l, vec2(-w.y, w.x))) * 0.9) * exp(-abs(dot(l, w)) * 0.12) * (1.0 - t / 0.55);
+            }
+    }
+
+    // ── The board, its halves on either side of the cut
+    {
+        float in_ = smoothstep(0.10, 0.36, at) * (1.0 - smoothstep(0.30, 0.90, gone));
+        vec2 q = p - way * dir * (150.0 * (1.0 - home) + 130.0 * part) - way * nn * (9.0 * (1.0 - home) + 7.0 * part);
+        // Its tassels swing after it.
+        vec2 b = q - vec2(0.0, 2.0);
+        float low = max(0.0, b.y - 80.0);
+        b.x += low * (0.050 * sin(at * 2.3 + sign(b.x)) + 0.42 * exp(-max(0.0, at - 0.55) * 2.6) * sin((at - 0.55) * 9.0) * step(0.55, at)) * way;
+        // And the twigs above stir.
+        float high = max(0.0, -b.y - 70.0);
+        b.y += high * 0.045 * sin(at * 2.0 + b.x * 0.012);
+        float mine = clamp(side * way / px + 0.5, 0.0, 1.0);
+        vec4 c = plateAt(b, wide, vec2(1760.0, 440.0), pass);
+        // Gold dust in the lacquer, a grain at a time.
+        vec2 g = (b + vec2(3.0, 0.0)) / 13.0, gi = floor(g);
         float h = eHash(gi + 2.0), h2 = eHash(gi + 11.0);
-        vec2 l = turn((fract(g) - 0.3 - 0.4 * vec2(h2, eHash(gi + 5.0))) * 15.0, h * 6.28);
-        float fl = max(abs(l.x) * (0.6 + h2), abs(l.y)) - 2.6 * h2 * h2 - 0.3;
-        float strewn = step(0.80 - 0.24 * exp(-sq((abs(p.x) - half_ - 70.0) / 75.0)), h);
-        float glint = 0.55 + 0.45 * sin(at * (1.4 + 3.0 * h2) + h * 50.0);
-        o = over(o, leafGold(p, glint), cov(fl) * strewn * min(1.0, ink * 1.2) * smoothstep(0.35 + 0.5 * h2, 0.55 + 0.5 * h2, at) * (1.0 - gone));
+        vec2 l = (fract(g) - 0.3 - 0.4 * vec2(h2, eHash(gi + 5.0))) * 13.0;
+        float drift = smoothstep(0.42, 0.72, fbm(vec2(b.x * 0.0060 + 3.0, b.y * 0.020 - b.x * 0.004)));
+        float in3 = step(abs(b.y), 48.0) * step(abs(b.x), wide - 20.0);
+        c.rgb += leafGold(b, 0.8) * cov(length(l) - 0.55 - 0.9 * h2 * h2) * step(0.62, h) * drift * in3 * (0.35 + 0.65 * sq(0.5 + 0.5 * sin(at * (1.4 + 3.0 * h2) + h * 50.0)));
+        lay(o, c, mine * in_);
     }
 
     // ── The name
-    if (abs(p.x) < half_ + 150.0 && abs(p.y) < word.y * 0.5 + 40.0) {
+    if (abs(p.x) < wide + 40.0 && abs(p.y) < word.y * 0.5 + 40.0) {
         vec2 q = p - way * dir * (120.0 * (1.0 - home) + 120.0 * part) - way * nn * (7.0 * (1.0 - home) + 5.0 * part);
         // Each half stays its own side of the cut.
         float mine = clamp(side * way / px + 0.5, 0.0, 1.0);
         float body = text(q);
         vec2 slope = vec2(0.0);
         float deepIn = 0.0, shadow = 0.0;
+        if (abs(q.x) < half_ + 16.0)
         for (int n = 0; n < 10; n++) {
             float a = float(n) * 0.62832;
             vec2 v = vec2(cos(a), sin(a));
@@ -146,7 +183,7 @@ void main() {
         c = mix(c, leafGold(q, l * 0.95 - 0.15), foot * 0.92);
         c = mix(c, leafGold(q, 0.95 * l), smoothstep(0.80, 0.55, deepIn) * 0.75);
         // A gleam over it.
-        float w = mix(-half_ - 80.0, half_ + 80.0, (at - 1.55) / 0.75);
+        float w = mix(-half_ - 80.0, half_ + 80.0, (at - 1.20) / 0.55);
         c += vec3(1.0, 0.93, 0.80) * exp(-sq((q.x + q.y * 0.5 - w) / 15.0)) * 0.55;
         // Worn through where the brush ran dry.
         float worn = smoothstep(0.865, 0.90, hair + 0.05 * (1.0 - foot));
@@ -154,9 +191,9 @@ void main() {
 
         // Where it was cut: white heat as the halves meet, then gold in it.
         float meet = at - 0.62, wob = side + 1.1 * (eNoise(vec2(along * 0.09, 1.0)) - 0.5);
-        float run = mix(-half_ - 120.0, half_ + 120.0, clamp(meet / 0.42, 0.0, 1.0));
+        float run = mix(-wide, wide, clamp(meet / 0.42, 0.0, 1.0));
         float drawn = smoothstep(run + 1.0, run - 30.0, along) * step(0.0, meet) * (1.0 - smoothstep(0.0, 0.25, gone));
-        float join = max(text(p + nn * 2.0), text(p - nn * 2.0));
+        float join = max(max(text(p + nn * 2.0), text(p - nn * 2.0)), 0.80 * step(abs(p.y - 2.0), 60.0) * smoothstep(wide - 52.0, wide - 62.0, abs(p.x)));
         o = over(o, leafGold(p, 0.75 + 0.35 * sin(along * 0.05 - at * 2.5)) * 1.08, cov(abs(wob) - 1.55) * drawn * join);
         float hot = exp(-max(0.0, meet - 0.10) * 3.6) * drawn * exp(-qu(along / (half_ + 90.0)));
         o += vec4(1.0, 0.90, 0.72, 0.8) * exp(-abs(side) * 1.3) * hot + vec4(accent.rgb, 0.3) * exp(-abs(side) * 0.16) * hot * 0.8;
@@ -167,7 +204,7 @@ void main() {
     {
         float t = at - 1.12, down = clamp(t / 0.16, 0.0, 1.0);
         float big = 1.0 + 0.9 * sq(1.0 - down) + 0.05 * exp(-max(0.0, t - 0.16) * 14.0) * sin(max(0.0, t - 0.16) * 40.0);
-        vec2 c = vec2(half_ + 44.0 * fit + 6.0, 24.0);
+        vec2 c = vec2(half_ + 44.0 * fit + 6.0, 14.0);
         vec2 q = turn((p - c) / big, 0.055);
         float R = 27.0 * max(0.75, fit);
         vec2 b = abs(q) - R + 4.0;
