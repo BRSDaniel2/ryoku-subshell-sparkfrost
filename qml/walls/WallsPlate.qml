@@ -135,6 +135,7 @@ FocusScope {
     property real swing: 0
     readonly property var picked: root.list[root.at] ?? null
     FrameAnimation {
+        id: mover
         running: root.shown && Theme.k > 0 && !hand.active && (Math.abs(root.goal - root.pos) > 0.0004 || Math.abs(root.speed) > 0.002 || Math.abs(root.sway) > 0.015 || Math.abs(root.swing) > 0.05)
         onTriggered: {
             const dt = Math.min(0.04, frameTime), w = 10.5 / Theme.k;
@@ -143,10 +144,15 @@ FocusScope {
             root.speed = (b - w * (off + b * dt)) * fade;
             root.hang(dt);
         }
-        onRunningChanged: if (!running && !hand.active) {
-            root.pos = root.goal;
-            root.speed = root.sway = root.swing = 0;
-        }
+        // Afterwards: what is set here is what it runs by.
+        onRunningChanged: if (!mover.running)
+            Qt.callLater(root.land)
+    }
+    function land() {
+        if (mover.running || hand.active)
+            return;
+        root.pos = root.goal;
+        root.speed = root.sway = root.swing = 0;
     }
     function hang(dt) {
         if (!Theme.ryoku || !root.rich)
