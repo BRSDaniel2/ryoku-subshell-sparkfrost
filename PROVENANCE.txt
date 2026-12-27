@@ -1,6 +1,6 @@
 SparkFrost Ryoku bar style
 
-Source: https://github.com/BRSDaniel2/sparkfrost
+Source: https://github.com/BRSDaniel2/ryoku-subshell-sparkfrost
 Author: BRSDaniel
 License: GNU General Public License version 3; see LICENSE
 
