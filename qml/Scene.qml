@@ -126,9 +126,17 @@ PanelWindow {
 
     // Keybinds, once for the whole desktop:
     //   qs -p ~/.config/quickshell/shell ipc call sparkfrost toggle cc
+    // A new version put over this one is there before the old one has gone, and
+    // two cannot answer to one name: the new one waits a little.
+    property bool alone: false
+    Timer {
+        interval: 2000
+        running: true
+        onTriggered: win.alone = true
+    }
     IpcHandler {
         target: "sparkfrost"
-        enabled: win.primary
+        enabled: win.primary && win.alone
 
         function toggle(panel: string): void {
             ShellState.toggle(panel, null, -1);
