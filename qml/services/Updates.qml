@@ -20,7 +20,7 @@ Singleton {
     id: root
 
     // The same as in tools/store-entry.json (tools/lint.sh looks).
-    readonly property string version: "0.67.2"
+    readonly property string version: "0.67.3"
 
     readonly property string state: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/sparkfrost"
     property string source: ""
