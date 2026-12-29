@@ -83,6 +83,23 @@ QtObject {
             Shell.Updates.check();
     }
 
+    // ── Ryoku's dock settings, which our dock follows
+    readonly property bool docks: typeof Shell.Dock?.cfg === "function" && typeof Shell.Dock?.setCfg === "function"
+    readonly property string dockEdge: root.docks ? Shell.Dock.resolvedEdge() : "bottom"
+    readonly property var dockPins: root.docks ? Shell.Dock.pinnedOrStarter() : []
+    function dockGet(key, other) {
+        return Shell.Dock.cfg(key, other);
+    }
+    function dockSet(key, value) {
+        Shell.Dock.setCfg(key, value);
+    }
+    function setDockPins(ids) {
+        Shell.Dock.setPinned(ids);
+    }
+    function openLauncher(output) {
+        Shell.ShellState.requestSurface?.("launcher", output, undefined);
+    }
+
     // ── For the launcher: Ryoku starts programs in your own terminal and
     // clear of the shell, and ends the session its own way. Each says
     // whether this Ryoku can.

@@ -43,44 +43,55 @@ Crystal {
             bloomStar.restart();
     }
 
+    // What it looks like, its parts, what you do every day, and the rest.
     readonly property var tabs: [
         {
+            group: "grpLook",
             key: "appearance",
             icon: "appearance"
         },
         {
-            key: "bar",
-            icon: "layout"
-        },
-        {
-            key: "launcher",
-            icon: "search"
-        },
-        {
-            key: "identity",
-            icon: "user"
-        },
-        {
-            key: "sound",
-            icon: "wave"
-        },
-        {
-            key: "game",
-            icon: "gamepad"
-        },
-        {
-            key: "language",
-            icon: "language"
-        },
-        {
+            group: "",
             key: "motion",
             icon: "star"
         },
         {
-            key: "weather",
-            icon: "cloud"
+            group: "grpParts",
+            key: "bar",
+            icon: "layout"
         },
         {
+            group: "",
+            key: "dock",
+            icon: "tray"
+        },
+        {
+            group: "",
+            key: "launcher",
+            icon: "search"
+        },
+        {
+            group: "grpDaily",
+            key: "identity",
+            icon: "user"
+        },
+        {
+            group: "",
+            key: "sound",
+            icon: "wave"
+        },
+        {
+            group: "",
+            key: "game",
+            icon: "gamepad"
+        },
+        {
+            group: "grpSystem",
+            key: "region",
+            icon: "globe"
+        },
+        {
+            group: "",
             key: "system",
             icon: "terminal"
         }
@@ -141,9 +152,10 @@ Crystal {
             launcher: "起動",
             identity: "印",
             sound: "音",
-            language: "言語",
+            game: "遊",
             motion: "動き",
-            weather: "天気",
+            dock: "棚",
+            region: "地域",
             system: "系"
         })
 
@@ -260,84 +272,112 @@ Crystal {
         Column {
             id: tabCol
             x: 22
-            y: find.y + find.height + 14
+            y: find.y + find.height + 10
             width: parent.width - 44
-            spacing: 4
+            spacing: 3
+            // On a low screen the rows come closer, so all of them fit.
+            readonly property int row: Math.max(24, Math.min(34, Math.floor((parent.height - tabCol.y - 18 - 135) / Math.max(1, win.tabs.length))))
 
             Repeater {
                 model: win.tabs
 
-                delegate: Item {
-                    id: tab
+                delegate: Column {
+                    id: place
                     required property var modelData
                     required property int index
-                    readonly property bool current: tab.index === win.tabIndex && !win.finding
-
                     width: tabCol.width
-                    height: 38
-                    activeFocusOnTab: true
-                    Accessible.role: Accessible.PageTab
-                    Accessible.name: I18n.t("tab_" + tab.modelData.key)
-                    Accessible.selected: tab.current
-                    Keys.onReturnPressed: tab.pick()
-                    Keys.onSpacePressed: tab.pick()
 
-                    function pick() {
-                        win.fromOpen = false;
-                        win.endFind();
-                        win.forceActiveFocus();
-                        ShellState.settingsTab = tab.modelData.key;
-                    }
+                    Item {
+                        visible: place.modelData.group !== ""
+                        width: parent.width
+                        height: 27
 
-                    Marker {
-                        x: -22
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: tab.current
+                        Txt {
+                            id: groupName
+                            y: 6
+                            text: visible ? I18n.t(place.modelData.group) : ""
+                            font.pixelSize: 11
+                            color: Theme.gold
+                        }
+                        Rectangle {
+                            x: groupName.implicitWidth + 9
+                            y: 14
+                            width: parent.width - x
+                            height: 1
+                            color: Theme.hairline
+                        }
                     }
-                    Rectangle {
-                        anchors.fill: parent
-                        color: tab.current ? Theme.alpha(Theme.lift, 0.9) : (tabMouse.containsMouse ? Theme.hover : "transparent")
-                        border.width: tab.current ? 2 : (tabMouse.containsMouse || tab.activeFocus ? 1 : 0)
-                        border.color: tab.current ? Theme.khaki : Theme.hoverEdge
-                    }
-                    Blade {
-                        x: -width / 2
-                        anchors.verticalCenter: parent.verticalCenter
-                        height: parent.height * 1.5
-                        lit: tab.current
-                    }
-                    Row {
-                        x: 12
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 10
+                    Item {
+                        id: tab
+                        readonly property var modelData: place.modelData
+                        readonly property bool current: place.index === win.tabIndex && !win.finding
 
-                        Icon {
+                        width: parent.width
+                        height: tabCol.row
+                        activeFocusOnTab: true
+                        Accessible.role: Accessible.PageTab
+                        Accessible.name: I18n.t("tab_" + tab.modelData.key)
+                        Accessible.selected: tab.current
+                        Keys.onReturnPressed: tab.pick()
+                        Keys.onSpacePressed: tab.pick()
+
+                        function pick() {
+                            win.fromOpen = false;
+                            win.endFind();
+                            win.forceActiveFocus();
+                            ShellState.settingsTab = tab.modelData.key;
+                        }
+
+                        Marker {
+                            x: -22
                             anchors.verticalCenter: parent.verticalCenter
-                            name: tab.modelData.icon
-                            size: 16
-                            color: tab.current ? Theme.select : Theme.text3
+                            visible: tab.current
+                        }
+                        Rectangle {
+                            anchors.fill: parent
+                            color: tab.current ? Theme.alpha(Theme.lift, 0.9) : (tabMouse.containsMouse ? Theme.hover : "transparent")
+                            border.width: tab.current ? 2 : (tabMouse.containsMouse || tab.activeFocus ? 1 : 0)
+                            border.color: tab.current ? Theme.khaki : Theme.hoverEdge
+                        }
+                        Blade {
+                            x: -width / 2
+                            anchors.verticalCenter: parent.verticalCenter
+                            height: parent.height * 1.5
+                            lit: tab.current
+                        }
+                        Row {
+                            x: 12
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 10
+
+                            Icon {
+                                anchors.verticalCenter: parent.verticalCenter
+                                name: tab.modelData.icon
+                                size: 16
+                                color: tab.current ? Theme.select : Theme.text3
+                            }
+                            Txt {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: I18n.t("tab_" + tab.modelData.key)
+                                weight: Font.Medium
+                                color: tab.current ? Theme.select : Theme.text1
+                            }
                         }
                         Txt {
+                            anchors.right: parent.right
+                            anchors.rightMargin: 12
                             anchors.verticalCenter: parent.verticalCenter
-                            text: I18n.t("tab_" + tab.modelData.key)
-                            weight: Font.Medium
-                            color: tab.current ? Theme.select : Theme.text1
+                            text: Theme.cjk ? win.kanji[tab.modelData.key] ?? "" : ""
+                            font.pixelSize: 12
+                            color: tab.current ? Theme.gold : Theme.text3
                         }
-                    }
-                    Txt {
-                        anchors.right: parent.right
-                        anchors.rightMargin: 12
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: Theme.cjk ? win.kanji[tab.modelData.key] ?? "" : ""
-                        font.pixelSize: 12
-                        color: tab.current ? Theme.gold : Theme.text3
-                    }
-                    MouseArea {
-                        id: tabMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: tab.pick()
+                        MouseArea {
+                            id: tabMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: tab.pick()
+                        }
                     }
                 }
             }
@@ -345,6 +385,7 @@ Crystal {
 
         Row {
             x: 24
+            visible: tabCol.y + tabCol.height + 12 < y
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 22
             spacing: 8
@@ -416,12 +457,12 @@ Crystal {
                 return soundPage;
             case "game":
                 return gamePage;
-            case "language":
-                return languagePage;
+            case "dock":
+                return dockPage;
             case "motion":
                 return motionPage;
-            case "weather":
-                return weatherPage;
+            case "region":
+                return regionPage;
             case "system":
                 return systemPage;
             }
@@ -507,12 +548,13 @@ Crystal {
             pages: ({
                     appearance: appearancePage,
                     bar: barPage,
+                    dock: dockPage,
+                    launcher: launcherPage,
                     identity: identityPage,
                     sound: soundPage,
                     game: gamePage,
-                    language: languagePage,
                     motion: motionPage,
-                    weather: weatherPage,
+                    region: regionPage,
                     system: systemPage
                 })
             onTagPicked: t => win.findTag = t
@@ -528,6 +570,7 @@ Crystal {
         id: appearancePage
 
         SettingsPage {
+            pageKey: "appearance"
             title: I18n.t("tab_appearance")
             desc: I18n.t("appearanceDesc")
             kana: "外観"
@@ -1126,6 +1169,7 @@ Crystal {
         id: barPage
 
         SettingsPage {
+            pageKey: "bar"
             title: I18n.t("tab_bar")
             desc: I18n.t("barDesc")
             kana: "帯"
@@ -2226,6 +2270,7 @@ Crystal {
         id: identityPage
 
         SettingsPage {
+            pageKey: "identity"
             title: I18n.t("tab_identity")
             desc: I18n.t("identityDesc")
             kana: "印"
@@ -2562,6 +2607,7 @@ Crystal {
         id: soundPage
 
         SettingsPage {
+            pageKey: "sound"
             title: I18n.t("tab_sound")
             desc: I18n.t("soundDesc")
             kana: "音"
@@ -3060,6 +3106,7 @@ Crystal {
         id: launcherPage
 
         SettingsPage {
+            pageKey: "launcher"
             title: I18n.t("tab_launcher")
             desc: I18n.t("launcherDesc")
             kana: "ランチャー"
@@ -3330,6 +3377,16 @@ Crystal {
                     }
                 }
                 SettingRow {
+                    index: 2
+                    baseDelay: win.rowDelay
+                    key: "hikari"
+                    desc: Hikari.on ? I18n.t("hikariOn").replace("%1", Object.keys(Hikari.games).length) : I18n.t("hikariDesc")
+                    OnOff {
+                        current: Settings.o.hikari
+                        onPicked: v => Settings.o.hikari = v
+                    }
+                }
+                SettingRow {
                     index: 7
                     baseDelay: win.rowDelay
                     key: "launcherWeb"
@@ -3430,144 +3487,6 @@ Crystal {
                     }
                 }
             }
-
-            SettingsSection {
-                number: "04"
-                key: "secWindows"
-                kana: "窓"
-
-                SettingRow {
-                    index: 12
-                    baseDelay: win.rowDelay
-                    key: "winEffect"
-                    desc: I18n.t("winEffectDesc")
-                    OnOff {
-                        current: Settings.o.winEffect
-                        onPicked: v => Settings.o.winEffect = v
-                    }
-                }
-                SettingRow {
-                    index: 13
-                    baseDelay: win.rowDelay
-                    key: "winShots"
-                    desc: I18n.t("winShotsDesc")
-                    OnOff {
-                        current: Settings.o.winShots
-                        onPicked: v => Settings.o.winShots = v
-                    }
-                }
-                SettingRow {
-                    index: 14
-                    baseDelay: win.rowDelay
-                    key: "winLive"
-                    desc: I18n.t("winLiveDesc")
-                    OnOff {
-                        current: Settings.o.winLive
-                        onPicked: v => Settings.o.winLive = v
-                    }
-                }
-                SettingRow {
-                    index: 15
-                    baseDelay: win.rowDelay
-                    last: true
-                    key: "winDim"
-                    desc: I18n.t("winDimDesc")
-                    ValueSlider {
-                        from: 40
-                        to: 95
-                        step: 1
-                        value: Settings.o.winDim
-                        unit: "%"
-                        label: I18n.t("winDim")
-                        onMoved: v => Settings.o.winDim = v
-                    }
-                }
-            }
-
-            SettingsSection {
-                number: "05"
-                key: "secPower"
-                kana: "電源"
-
-                SettingRow {
-                    index: 16
-                    baseDelay: win.rowDelay
-                    key: "powerTry"
-                    desc: I18n.t("powerTryDesc")
-                    Btn {
-                        text: I18n.t("powerTry")
-                        onClicked: {
-                            const on = ShellState.settingsScreen?.name ?? "";
-                            ShellState.settingsOpen = false;
-                            Session.ask(on);
-                        }
-                    }
-                }
-                SettingRow {
-                    index: 17
-                    baseDelay: win.rowDelay
-                    key: "powerEffect"
-                    desc: I18n.t("powerEffectDesc")
-                    OnOff {
-                        current: Settings.o.powerEffect
-                        onPicked: v => Settings.o.powerEffect = v
-                    }
-                }
-                SettingRow {
-                    index: 18
-                    baseDelay: win.rowDelay
-                    key: "powerAsk"
-                    desc: I18n.t("powerAskDesc")
-                    OnOff {
-                        current: Settings.o.powerAsk
-                        onPicked: v => Settings.o.powerAsk = v
-                    }
-                }
-                SettingRow {
-                    index: 19
-                    baseDelay: win.rowDelay
-                    key: "powerSkip"
-                    desc: I18n.t("powerSkipDesc")
-                    Row {
-                        spacing: 6
-                        Repeater {
-                            model: [["lock", "lock", "lock"], ["suspend", "moon", "lnSleep"], ["logout", "logout", "logout"], ["reboot", "reboot", "reboot"], ["shutdown", "power", "shutdown"]]
-                            delegate: IconBtn {
-                                id: choice
-                                required property var modelData
-                                readonly property bool kept: !Array.from(Settings.o.powerSkip).includes(choice.modelData[0])
-                                icon: choice.modelData[1]
-                                label: I18n.t(choice.modelData[2])
-                                active: choice.kept
-                                opacity: choice.kept ? 1 : 0.45
-                                onClicked: {
-                                    const rest = Array.from(Settings.o.powerSkip).filter(k => k !== choice.modelData[0]);
-                                    // One at least stays.
-                                    if (choice.kept && rest.length < 4)
-                                        rest.push(choice.modelData[0]);
-                                    Settings.o.powerSkip = rest;
-                                }
-                            }
-                        }
-                    }
-                }
-                SettingRow {
-                    index: 20
-                    baseDelay: win.rowDelay
-                    last: true
-                    key: "powerDim"
-                    desc: I18n.t("powerDimDesc")
-                    ValueSlider {
-                        from: 40
-                        to: 95
-                        step: 1
-                        value: Settings.o.powerDim
-                        unit: "%"
-                        label: I18n.t("powerDim")
-                        onMoved: v => Settings.o.powerDim = v
-                    }
-                }
-            }
         }
     }
 
@@ -3575,6 +3494,7 @@ Crystal {
         id: gamePage
 
         SettingsPage {
+            pageKey: "game"
             title: I18n.t("tab_game")
             desc: I18n.t("gameDesc")
             kana: "ゲーム"
@@ -3780,46 +3700,136 @@ Crystal {
     }
 
     Component {
-        id: languagePage
+        id: dockPage
 
         SettingsPage {
-            title: I18n.t("tab_language")
-            desc: I18n.t("languageDesc")
-            kana: "言語"
+            pageKey: "dock"
+            title: I18n.t("tab_dock")
+            desc: I18n.t("dockPageDesc")
+            kana: "ドック"
 
             SettingsSection {
                 number: "01"
-                key: "tab_language"
-                kana: "言語"
+                key: "secDock"
+                kana: "棚"
 
                 SettingRow {
-                    last: true
                     index: 0
                     baseDelay: win.rowDelay
-                    key: "interfaceLanguage"
-                    desc: I18n.t("interfaceLanguageDesc")
+                    key: "dock"
+                    desc: I18n.t("dockDesc")
+                    OnOff {
+                        current: Docked.on
+                        onPicked: v => Docked.turn(v)
+                    }
+                }
+                SettingRow {
+                    visible: Docked.on
+                    index: 1
+                    baseDelay: win.rowDelay
+                    key: "dockEdge"
+                    desc: I18n.t("dockEdgeDesc")
                     Seg {
-                        label: I18n.t("interfaceLanguage")
-                        options: [
-                            {
-                                label: I18n.t("langAuto"),
-                                value: "auto"
-                            },
-                            {
-                                label: "Română",
-                                value: "ro"
-                            },
-                            {
-                                label: "English",
-                                value: "en"
-                            },
-                            {
-                                label: Theme.cjk ? "日本語" : "Japanese",
-                                value: "ja"
-                            }
-                        ]
-                        current: Settings.o.language
-                        onPicked: v => Settings.o.language = v
+                        label: I18n.t("dockEdge")
+                        // Inside Ryoku it can also keep off the bar by itself.
+                        options: (Docked.ryoku ? [["auto", "dkAuto"], ["bottom", "dkBottom"], ["top", "dkTop"], ["left", "dkLeft"], ["right", "dkRight"]] : [["bottom", "dkBottom"], ["left", "dkLeft"], ["right", "dkRight"]]).map(o => ({
+                                    label: I18n.t(o[1]),
+                                    value: o[0]
+                                }))
+                        current: Docked.edgeSet
+                        onPicked: v => Docked.set("edge", "dockEdge", v)
+                    }
+                }
+                SettingRow {
+                    visible: Docked.on
+                    index: 2
+                    baseDelay: win.rowDelay
+                    key: "dockSize"
+                    desc: I18n.t("dockSizeDesc")
+                    ValueSlider {
+                        from: 28
+                        to: 64
+                        step: 1
+                        value: Docked.size
+                        unit: "px"
+                        label: I18n.t("dockSize")
+                        onMoved: v => Docked.set("size", "dockSize", v)
+                    }
+                }
+                SettingRow {
+                    visible: Docked.on
+                    index: 3
+                    baseDelay: win.rowDelay
+                    key: "dockHide"
+                    desc: I18n.t("dockHideDesc")
+                    OnOff {
+                        current: Docked.hides
+                        onPicked: v => Docked.set("autohide", "dockHide", v)
+                    }
+                }
+                SettingRow {
+                    visible: Docked.on
+                    index: 4
+                    baseDelay: win.rowDelay
+                    last: true
+                    key: "dockMagnify"
+                    desc: I18n.t("dockMagnifyDesc")
+                    OnOff {
+                        current: Docked.magnify
+                        onPicked: v => Docked.set("magnify", "dockMagnify", v)
+                    }
+                }
+            }
+
+            SettingsSection {
+                number: "02"
+                key: "secWindows"
+                kana: "窓"
+
+                SettingRow {
+                    index: 12
+                    baseDelay: win.rowDelay
+                    key: "winEffect"
+                    desc: I18n.t("winEffectDesc")
+                    OnOff {
+                        current: Settings.o.winEffect
+                        onPicked: v => Settings.o.winEffect = v
+                    }
+                }
+                SettingRow {
+                    index: 13
+                    baseDelay: win.rowDelay
+                    key: "winShots"
+                    desc: I18n.t("winShotsDesc")
+                    OnOff {
+                        current: Settings.o.winShots
+                        onPicked: v => Settings.o.winShots = v
+                    }
+                }
+                SettingRow {
+                    index: 14
+                    baseDelay: win.rowDelay
+                    key: "winLive"
+                    desc: I18n.t("winLiveDesc")
+                    OnOff {
+                        current: Settings.o.winLive
+                        onPicked: v => Settings.o.winLive = v
+                    }
+                }
+                SettingRow {
+                    index: 15
+                    baseDelay: win.rowDelay
+                    last: true
+                    key: "winDim"
+                    desc: I18n.t("winDimDesc")
+                    ValueSlider {
+                        from: 40
+                        to: 95
+                        step: 1
+                        value: Settings.o.winDim
+                        unit: "%"
+                        label: I18n.t("winDim")
+                        onMoved: v => Settings.o.winDim = v
                     }
                 }
             }
@@ -3830,6 +3840,7 @@ Crystal {
         id: motionPage
 
         SettingsPage {
+            pageKey: "motion"
             title: I18n.t("tab_motion")
             desc: I18n.t("motionDesc")
             kana: "動き"
@@ -4115,15 +4126,53 @@ Crystal {
     }
 
     Component {
-        id: weatherPage
+        id: regionPage
 
         SettingsPage {
-            title: I18n.t("tab_weather")
-            desc: I18n.t("weatherDesc")
-            kana: "天気"
+            pageKey: "region"
+            title: I18n.t("tab_region")
+            desc: I18n.t("regionDesc")
+            kana: "地域"
 
             SettingsSection {
                 number: "01"
+                key: "tab_language"
+                kana: "言語"
+
+                SettingRow {
+                    last: true
+                    index: 0
+                    baseDelay: win.rowDelay
+                    key: "interfaceLanguage"
+                    desc: I18n.t("interfaceLanguageDesc")
+                    Seg {
+                        label: I18n.t("interfaceLanguage")
+                        options: [
+                            {
+                                label: I18n.t("langAuto"),
+                                value: "auto"
+                            },
+                            {
+                                label: "Română",
+                                value: "ro"
+                            },
+                            {
+                                label: "English",
+                                value: "en"
+                            },
+                            {
+                                label: Theme.cjk ? "日本語" : "Japanese",
+                                value: "ja"
+                            }
+                        ]
+                        current: Settings.o.language
+                        onPicked: v => Settings.o.language = v
+                    }
+                }
+            }
+
+            SettingsSection {
+                number: "02"
                 key: "secPlace"
                 kana: "場所"
 
@@ -4178,6 +4227,7 @@ Crystal {
         id: systemPage
 
         SettingsPage {
+            pageKey: "system"
             id: sys
             property bool armReset: false
             title: I18n.t("tab_system")
@@ -4488,6 +4538,91 @@ Crystal {
 
             SettingsSection {
                 number: "06"
+                key: "secPower"
+                kana: "電源"
+
+                SettingRow {
+                    index: 16
+                    baseDelay: win.rowDelay
+                    key: "powerTry"
+                    desc: I18n.t("powerTryDesc")
+                    Btn {
+                        text: I18n.t("powerTry")
+                        onClicked: {
+                            const on = ShellState.settingsScreen?.name ?? "";
+                            ShellState.settingsOpen = false;
+                            Session.ask(on);
+                        }
+                    }
+                }
+                SettingRow {
+                    index: 17
+                    baseDelay: win.rowDelay
+                    key: "powerEffect"
+                    desc: I18n.t("powerEffectDesc")
+                    OnOff {
+                        current: Settings.o.powerEffect
+                        onPicked: v => Settings.o.powerEffect = v
+                    }
+                }
+                SettingRow {
+                    index: 18
+                    baseDelay: win.rowDelay
+                    key: "powerAsk"
+                    desc: I18n.t("powerAskDesc")
+                    OnOff {
+                        current: Settings.o.powerAsk
+                        onPicked: v => Settings.o.powerAsk = v
+                    }
+                }
+                SettingRow {
+                    index: 19
+                    baseDelay: win.rowDelay
+                    key: "powerSkip"
+                    desc: I18n.t("powerSkipDesc")
+                    Row {
+                        spacing: 6
+                        Repeater {
+                            model: [["lock", "lock", "lock"], ["suspend", "moon", "lnSleep"], ["logout", "logout", "logout"], ["reboot", "reboot", "reboot"], ["shutdown", "power", "shutdown"]]
+                            delegate: IconBtn {
+                                id: choice
+                                required property var modelData
+                                readonly property bool kept: !Array.from(Settings.o.powerSkip).includes(choice.modelData[0])
+                                icon: choice.modelData[1]
+                                label: I18n.t(choice.modelData[2])
+                                active: choice.kept
+                                opacity: choice.kept ? 1 : 0.45
+                                onClicked: {
+                                    const rest = Array.from(Settings.o.powerSkip).filter(k => k !== choice.modelData[0]);
+                                    // One at least stays.
+                                    if (choice.kept && rest.length < 4)
+                                        rest.push(choice.modelData[0]);
+                                    Settings.o.powerSkip = rest;
+                                }
+                            }
+                        }
+                    }
+                }
+                SettingRow {
+                    index: 20
+                    baseDelay: win.rowDelay
+                    last: true
+                    key: "powerDim"
+                    desc: I18n.t("powerDimDesc")
+                    ValueSlider {
+                        from: 40
+                        to: 95
+                        step: 1
+                        value: Settings.o.powerDim
+                        unit: "%"
+                        label: I18n.t("powerDim")
+                        onMoved: v => Settings.o.powerDim = v
+                    }
+                }
+            }
+
+            SettingsSection {
+                number: "07"
                 key: "secPresets"
                 kana: "設定"
 

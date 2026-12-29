@@ -1,5 +1,6 @@
 import QtQuick
 import "../common"
+import "SettingsIndex.js" as Index
 
 // Label and description on the left, the control on the right, a hairline
 // under every row but the last. Rows rise in one after another.
@@ -19,7 +20,11 @@ Item {
     // On the search page, a row that was not found takes no room.
     property Item page: null
     readonly property bool finding: (root.page?.only ?? null) !== null && root.key !== ""
-    readonly property bool hit: !root.finding || root.page.only[root.key] === true
+    readonly property bool hit: root.finding ? root.page.only[root.key] === true : !root.tucked
+    // Seldom changed (SettingsIndex.js): it waits behind "More".
+    property Item section: null
+    readonly property bool fine: root.key !== "" && Index.isFine(root.page?.pageKey ?? "", root.key)
+    readonly property bool tucked: root.fine && !root.finding && root.section !== null && !root.section.more
     height: root.hit ? root.implicitHeight : 0
     clip: !root.hit
     // Not for now, but in its place.
@@ -32,9 +37,14 @@ Item {
 
     Component.onCompleted: {
         let p = root.parent;
-        while (p && p.settingsPage !== true)
+        while (p && p.settingsPage !== true) {
+            if (p.settingsSection === true)
+                root.section = p;
             p = p.parent;
+        }
         root.page = p;
+        if (root.section && root.fine)
+            root.section.fines = root.section.fines.concat([root]);
         // Set once, not bound: another speed of motion would hide it again.
         if (Theme.k > 0) {
             root.opacity = 0;
@@ -43,10 +53,15 @@ Item {
         }
     }
 
+    onTuckedChanged: if (!root.tucked && Theme.k > 0 && root.opacity === 1) {
+        root.opacity = 0;
+        shift.y = 8;
+        enter.start();
+    }
     SequentialAnimation {
         id: enter
         PauseAnimation {
-            duration: root.baseDelay * 0.5 + Theme.entrance(Math.min(6, root.index)) * 0.6
+            duration: (root.fine ? 0 : root.baseDelay) * 0.5 + Theme.entrance(root.fine ? 0 : Math.min(6, root.index)) * 0.6
         }
         ParallelAnimation {
             NumberAnimation {

@@ -350,7 +350,7 @@ Crystal {
         }
         const first = {
             app: ["lnOpen", "arrowUpRight"],
-            game: ["lnPlay", "play"],
+            game: open.length > 0 ? ["lnGo", "arrowUpRight"] : ["lnPlay", "play"],
             window: ["lnGo", "arrowUpRight"],
             action: ["lnRun", it.glyph],
             alarm: ["alStart", "alarm"],
@@ -376,6 +376,8 @@ Crystal {
         if (it.kind === "app")
             for (const a of Array.from(it.entry.actions ?? []).slice(0, 6))
                 add(a.name, "chevronRight", () => root.take(it, a));
+        if (it.kind === "game" && it.game.hikari && Hikari.stateOf(it.game.key) !== "")
+            add(I18n.t("hkStop"), "x", () => Hikari.stop(it.game));
         if (it.kind === "app" || it.kind === "game")
             add(I18n.t(Apps.pinned(it.id) ? "lnUnpin" : "lnPin"), "star", () => Apps.pin(it.id));
         if (it.kind === "copy") {

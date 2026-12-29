@@ -6,13 +6,12 @@ A bar, launcher and menus of ice, gold and starlight.
 
 - **Bar** in four styles. Between its groups, a landscape follows the hour, the
   season and the weather, or waves follow your music.
-- **Launcher** for programs, games, windows and actions.
+- **Launcher** and **dock** for programs, windows and games, Hikari's too.
 - **Control center**, with the updates that wait; network, storage, graphics,
   temperatures, calendar.
 - **Sound**: a mixer with a volume and an output for each program, a 10-band
   equalizer, lyrics.
-- **Lock screen, power menu**, a page of all windows
-  and one of your wallpapers (SUPER + W).
+- **Lock screen, power menu**, windows page, wallpapers (SUPER + W).
 - **Your profile**, with frames, tags and a banner you design.
 - **Two editions**: ice and gold, or bone lines on black and a red sun.
 - **Night, day, your own, or by the wallpaper.**

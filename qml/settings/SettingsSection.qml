@@ -1,5 +1,6 @@
 import QtQuick
 import "../common"
+import "SettingsIndex.js" as Index
 
 // A numbered section, as in Ryoku's QS Bar Settings: "01 SUPRAFAȚĂ 表面" in
 // a header with a chevron that folds it away, the rows below it.
@@ -11,10 +12,22 @@ Item {
     property string title: root.key !== "" ? I18n.t(root.key) : ""
     property string kana: ""
     property bool folded: false
+    readonly property bool shut: root.folded && !root.finding
+    readonly property bool settingsSection: true
+    // The rows seldom changed show when asked for, and then stay so until the
+    // shell starts again.
+    readonly property bool more: ShellState.settingsMore[root.key] === true
+    property var fines: []
+    readonly property bool hasMore: !root.finding && !root.shut && root.fines.some(r => r.visible)
+    function remember(on) {
+        const m = Object.assign({}, ShellState.settingsMore);
+        m[root.key] = on;
+        ShellState.settingsMore = m;
+    }
     default property alias rows: list.data
 
     width: parent ? parent.width : 400
-    implicitHeight: root.finding && list.implicitHeight < 1 ? 0 : header.height + (root.folded ? 0 : list.implicitHeight)
+    implicitHeight: root.finding && list.implicitHeight < 1 ? 0 : header.height + (root.shut ? 0 : list.implicitHeight + (root.hasMore ? foot.height : 0))
     // On the search page: a section with nothing found takes no room, and
     // its own part (a workshop, cards) shows only when its name was found.
     property Item page: null
@@ -31,6 +44,7 @@ Item {
         while (p && p.settingsPage !== true)
             p = p.parent;
         root.page = p;
+        root.folded = Index.isQuiet(root.key) && !root.more;
     }
     // Asked for from outside (your tag in the Terminal, a command): the page
     // goes there once it is laid out.
@@ -94,7 +108,7 @@ Item {
             name: "chevronRight"
             size: 14
             color: Theme.text3
-            rotation: root.folded ? 0 : 90
+            rotation: root.shut ? 0 : 90
 
             Behavior on rotation {
                 NumberAnimation {
@@ -104,7 +118,7 @@ Item {
             }
         }
         Rectangle {
-            visible: !root.folded
+            visible: !root.shut
             anchors.bottom: parent.bottom
             x: 14
             width: parent.width - 28
@@ -114,7 +128,11 @@ Item {
         MouseArea {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
-            onClicked: root.folded = !root.folded
+            onClicked: {
+                root.folded = !root.folded;
+                if (Index.isQuiet(root.key))
+                    root.remember(!root.folded);
+            }
         }
     }
 
@@ -122,6 +140,53 @@ Item {
         id: list
         y: header.height
         width: parent.width
-        visible: !root.folded
+        visible: !root.shut
+    }
+
+    // More, or fewer, of them.
+    Item {
+        id: foot
+        visible: root.hasMore
+        y: list.y + list.height
+        width: parent.width
+        height: 40
+        activeFocusOnTab: visible
+        Accessible.role: Accessible.Button
+        Accessible.name: moreText.text
+        Keys.onReturnPressed: root.remember(!root.more)
+        Keys.onSpacePressed: root.remember(!root.more)
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 1
+            color: footMouse.containsMouse ? Theme.hover : "transparent"
+            border.width: foot.activeFocus ? 1 : 0
+            border.color: Theme.hoverEdge
+        }
+        Row {
+            anchors.centerIn: parent
+            spacing: 9
+            Icon {
+                anchors.verticalCenter: parent.verticalCenter
+                name: "chevronRight"
+                size: 12
+                color: Theme.gold
+                rotation: root.more ? -90 : 90
+            }
+            Txt {
+                id: moreText
+                anchors.verticalCenter: parent.verticalCenter
+                text: I18n.t(root.more ? "lessRows" : "moreRows")
+                font.pixelSize: 13
+                color: footMouse.containsMouse ? Theme.select : Theme.text2
+            }
+        }
+        MouseArea {
+            id: footMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.remember(!root.more)
+        }
     }
 }

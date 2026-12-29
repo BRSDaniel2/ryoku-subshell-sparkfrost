@@ -495,6 +495,8 @@ true
                             source: tile.fileUrl
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
+                            // Read as it plays: some are hundreds of large frames.
+                            cache: false
                             playing: true
                         }
                     }
