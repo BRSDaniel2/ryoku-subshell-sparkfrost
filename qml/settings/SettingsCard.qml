@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Shapes
 import Quickshell
 import Quickshell.Io
 import "../common"
@@ -11,6 +12,8 @@ import "../services"
 Crystal {
     id: win
 
+    // The string of stars would run through the words at the foot.
+    constellation: Theme.ryoku
     property bool open: false
     property bool fromOpen: true
 
@@ -140,28 +143,47 @@ Crystal {
     scene: true
     sceneSeed: 0.62
     sceneRunning: win.open
+    // Nothing crosses the words, except where the beam itself is set.
+    sweep: ShellState.settingsTab === "motion" && Settings.o.lightSweep && Theme.live
+
+    // The scene stays at the foot of the window; behind the words it is quiet.
+    Shape {
+        anchors.fill: parent
+        visible: win.staged
+        ShapePath {
+            strokeColor: "transparent"
+            fillGradient: LinearGradient {
+                y2: win.height
+                GradientStop {
+                    position: 0
+                    color: Theme.alpha(Theme.panel, 0.9)
+                }
+                GradientStop {
+                    position: 0.62
+                    color: Theme.alpha(Theme.panel, 0.84)
+                }
+                GradientStop {
+                    position: 0.92
+                    color: Theme.alpha(Theme.panel, 0)
+                }
+            }
+            startX: win.cut
+            startY: 1
+            PathLine { x: win.width - 1; y: 1 }
+            PathLine { x: win.width - 1; y: win.height - win.cut }
+            PathLine { x: win.width - win.cut; y: win.height - 1 }
+            PathLine { x: 1; y: win.height - 1 }
+            PathLine { x: 1; y: win.cut }
+            PathLine { x: win.cut; y: 1 }
+        }
+    }
 
     // Swallow clicks so they don't reach the scrim.
     MouseArea {
         anchors.fill: parent
     }
 
-    readonly property var kanji: ({
-            appearance: "外観",
-            bar: "帯",
-            launcher: "起動",
-            identity: "印",
-            sound: "音",
-            game: "遊",
-            motion: "動き",
-            dock: "棚",
-            region: "地域",
-            system: "系"
-        })
-
-    // ── Navigation, laid out like Ryoku's QS Bar Settings: a brand plate,
-    // then the pages with their kanji. The current page gets the game's
-    // selection: a 2 px khaki frame, pale-yellow text, the marker outside.
+    // ── Navigation
     Item {
         id: nav
         anchors.left: parent.left
@@ -177,50 +199,35 @@ Crystal {
             color: Theme.hairline
         }
 
-        Rectangle {
+        Item {
             id: brand
             x: 22
             y: 24
             width: parent.width - 44
-            height: 58
-            color: Theme.alpha(Theme.deepest, 0.4)
-            border.width: 1
-            border.color: Theme.hairline
+            height: 40
 
             RyokuMark {
                 visible: Theme.ryoku
-                x: 13
+                x: 9
                 anchors.verticalCenter: parent.verticalCenter
-                size: 24
+                size: 26
                 tip: Theme.accent
             }
             Star {
                 visible: !Theme.ryoku
-                x: 16
+                x: 11
                 anchors.verticalCenter: parent.verticalCenter
-                size: 18
+                size: 19
                 stretchY: 1.35
                 color: Theme.light ? Theme.gold : "#F7E3A3"
                 glow: 0.6
             }
-            Column {
+            Txt {
                 x: 46
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 1
-
-                Txt {
-                    text: "SPARKFROST"
-                    weight: Font.DemiBold
-                    font.pixelSize: 14
-                    font.letterSpacing: 2.4
-                }
-                Txt {
-                    text: I18n.t("settings").toUpperCase()
-                    mono: true
-                    font.pixelSize: 9
-                    font.letterSpacing: 2
-                    color: Theme.text3
-                }
+                text: "SparkFrost"
+                weight: Font.DemiBold
+                font.pixelSize: 19
             }
         }
 
@@ -293,18 +300,11 @@ Crystal {
                         height: 27
 
                         Txt {
-                            id: groupName
-                            y: 6
+                            x: 12
+                            y: 7
                             text: visible ? I18n.t(place.modelData.group) : ""
-                            font.pixelSize: 11
-                            color: Theme.gold
-                        }
-                        Rectangle {
-                            x: groupName.implicitWidth + 9
-                            y: 14
-                            width: parent.width - x
-                            height: 1
-                            color: Theme.hairline
+                            font.pixelSize: 12
+                            color: Theme.text3
                         }
                     }
                     Item {
@@ -328,15 +328,10 @@ Crystal {
                             ShellState.settingsTab = tab.modelData.key;
                         }
 
-                        Marker {
-                            x: -22
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: tab.current
-                        }
                         Rectangle {
                             anchors.fill: parent
                             color: tab.current ? Theme.alpha(Theme.lift, 0.9) : (tabMouse.containsMouse ? Theme.hover : "transparent")
-                            border.width: tab.current ? 2 : (tabMouse.containsMouse || tab.activeFocus ? 1 : 0)
+                            border.width: tab.current ? 1 : (tabMouse.containsMouse || tab.activeFocus ? 1 : 0)
                             border.color: tab.current ? Theme.khaki : Theme.hoverEdge
                         }
                         Blade {
@@ -363,14 +358,6 @@ Crystal {
                                 color: tab.current ? Theme.select : Theme.text1
                             }
                         }
-                        Txt {
-                            anchors.right: parent.right
-                            anchors.rightMargin: 12
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: Theme.cjk ? win.kanji[tab.modelData.key] ?? "" : ""
-                            font.pixelSize: 12
-                            color: tab.current ? Theme.gold : Theme.text3
-                        }
                         MouseArea {
                             id: tabMouse
                             anchors.fill: parent
@@ -380,54 +367,6 @@ Crystal {
                         }
                     }
                 }
-            }
-        }
-
-        Row {
-            x: 24
-            visible: tabCol.y + tabCol.height + 12 < y
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 22
-            spacing: 8
-
-            Txt {
-                anchors.verticalCenter: parent.verticalCenter
-                text: "SF · CFG"
-                mono: true
-                font.pixelSize: 9
-                font.letterSpacing: 1.4
-                color: Theme.alpha(Theme.text1, 0.35)
-            }
-            Barcode {
-                anchors.verticalCenter: parent.verticalCenter
-                barHeight: 7
-            }
-        }
-    }
-
-    // Corner crosses, as on Ryoku's settings plates.
-    Repeater {
-        model: [[14, 14], [1, 14], [14, 1], [1, 1]]
-
-        delegate: Item {
-            id: corner
-            required property var modelData
-            x: corner.modelData[0] === 14 ? 14 : win.width - 23
-            y: corner.modelData[1] === 14 ? 14 : win.height - 23
-            width: 9
-            height: 9
-
-            Rectangle {
-                x: 4
-                width: 1
-                height: 9
-                color: Theme.alpha(Theme.text1, 0.35)
-            }
-            Rectangle {
-                y: 4
-                width: 9
-                height: 1
-                color: Theme.alpha(Theme.text1, 0.35)
             }
         }
     }
@@ -491,6 +430,7 @@ Crystal {
             anchors.verticalCenter: parent.verticalCenter
             size: 40
             primary: true
+            ends: false
             text: I18n.t("done")
             onClicked: ShellState.settingsOpen = false
         }
@@ -576,9 +516,7 @@ Crystal {
             kana: "外観"
 
             SettingsSection {
-                number: "01"
                 key: "secEdition"
-                kana: "版"
 
                 EditionCards {
                     width: parent.width
@@ -586,9 +524,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "02"
                 key: "secThemes"
-                kana: "装"
 
                 ThemeCards {
                     width: parent.width
@@ -611,6 +547,7 @@ Crystal {
                     Row {
                         spacing: Theme.s2
                         Btn {
+                            ends: false
                             anchors.verticalCenter: parent.verticalCenter
                             visible: Themes.canUndo
                             text: I18n.t("themeUndo")
@@ -623,6 +560,7 @@ Crystal {
                             onAccepted: themeKeep.clicked()
                         }
                         Btn {
+                            ends: false
                             id: themeKeep
                             text: I18n.t("save")
                             onClicked: {
@@ -646,6 +584,7 @@ Crystal {
                             placeholderText: "~/sparkfrost-….json"
                         }
                         Btn {
+                            ends: false
                             text: I18n.t("import")
                             enabledState: themeFile.text.trim() !== ""
                             onClicked: Themes.fetch(themeFile.text)
@@ -655,9 +594,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "03"
                 key: "secColor"
-                kana: "色"
 
                 ColourCards {
                     width: parent.width
@@ -686,6 +623,7 @@ Crystal {
                     Row {
                         spacing: Theme.s3
                         Btn {
+                            ends: false
                             anchors.verticalCenter: parent.verticalCenter
                             visible: Settings.o.lookBright !== 0 || Settings.o.lookWarm !== 0 || Settings.o.lookContrast !== 0
                             text: I18n.t("reset")
@@ -849,6 +787,7 @@ Crystal {
                     key: "myReset"
                     desc: I18n.t("myResetDesc")
                     Btn {
+                        ends: false
                         text: I18n.t("myResetDo")
                         onClicked: {
                             const u = Theme.usual[Theme.ryoku ? "ryoku" : "sparkfrost"], at = Theme.ryoku ? "myRyoku" : "myIce";
@@ -868,11 +807,13 @@ Crystal {
                     Row {
                         spacing: Theme.s2
                         Btn {
+                            ends: false
                             visible: Object.keys(WallAccent.picks).length > 0
                             text: I18n.t("wallPickAuto")
                             onClicked: WallAccent.forget()
                         }
                         Btn {
+                            ends: false
                             visible: dropper.screenToo
                             text: I18n.t("wallPickScreen")
                             onClicked: dropper.fromScreen()
@@ -931,9 +872,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "04"
                 key: "secSurface"
-                kana: "表面"
 
                 SettingRow {
                     index: 0
@@ -969,6 +908,7 @@ Crystal {
                     key: "blur"
                     desc: I18n.t("blurRyokuDesc")
                     Btn {
+                        ends: false
                         text: I18n.t("openInRyoku")
                         onClicked: {
                             ShellState.settingsOpen = false;
@@ -1035,9 +975,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "05"
                 key: "secType"
-                kana: "文字"
 
                 SettingRow {
                     index: 0
@@ -1080,9 +1018,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "06"
                 key: "secBackdrop"
-                kana: "背景"
 
                 SettingRow {
                     index: 7
@@ -1137,6 +1073,7 @@ Crystal {
                             onPicked: path => Settings.o.panelArt = path
                         }
                         Btn {
+                            ends: false
                             visible: Settings.o.panelArt !== ""
                             text: I18n.t("remove")
                             icon: "trash"
@@ -1178,9 +1115,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "01"
                 key: "secForm"
-                kana: "形"
 
                 FormCards {
                     width: parent.width
@@ -1455,9 +1390,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "02"
                 key: "secMiddle"
-                kana: "間"
 
                 DemoSound {
                     id: demo
@@ -1576,9 +1509,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "03"
                 key: "secFigures"
-                kana: "数値"
 
                 SettingRow {
                     index: 1
@@ -1750,9 +1681,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "04"
                 key: "secClock"
-                kana: "時計"
 
                 SettingRow {
                     index: 1
@@ -1879,9 +1808,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "05"
                 key: "secTray"
-                kana: "常駐"
 
                 SettingRow {
                     index: 1
@@ -1909,9 +1836,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "06"
                 key: "secStar"
-                kana: "星"
 
                 StarPreview {}
 
@@ -2122,9 +2047,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "07"
                 key: "secSpaces"
-                kana: "作業"
 
                 SettingRow {
                     index: 1
@@ -2281,9 +2204,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "01"
                 key: "secProfile"
-                kana: "印"
 
                 SettingRow {
                     visible: RyokuCard.offered
@@ -2323,6 +2244,7 @@ Crystal {
                             onPicked: path => win.arrange("avatar", path)
                         }
                         Btn {
+                            ends: false
                             visible: Profile.avatarUrl !== ""
                             text: I18n.t("arrange")
                             onClicked: win.arrange("avatar", Settings.o.avatar !== "" ? Settings.o.avatar : "~/.face")
@@ -2343,6 +2265,7 @@ Crystal {
                             onPicked: path => win.arrange("banner", path)
                         }
                         Btn {
+                            ends: false
                             visible: Settings.o.banner !== ""
                             text: I18n.t("arrange")
                             onClicked: win.arrange("banner", Settings.o.banner)
@@ -2439,9 +2362,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "02"
                 key: "secFrame"
-                kana: "枠"
 
                 FrameWorkshop {
                     baseDelay: win.rowDelay
@@ -2449,9 +2370,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "03"
                 key: "secTags"
-                kana: "札"
 
                 SettingRow {
                     index: 4
@@ -2526,15 +2445,18 @@ Crystal {
                     Row {
                         spacing: Theme.s2
                         Btn {
+                            ends: false
                             visible: TagFiles.before !== null
                             text: I18n.t("themeUndo")
                             onClicked: TagFiles.undo()
                         }
                         Btn {
+                            ends: false
                             text: I18n.t("save")
                             onClicked: TagFiles.save()
                         }
                         Btn {
+                            ends: false
                             text: I18n.t("tagFileLoad")
                             primary: tagShelf.open
                             onClicked: {
@@ -2551,9 +2473,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "04"
                 key: "secAbout"
-                kana: "紹介"
 
                 SettingRow {
                     index: 6
@@ -2587,9 +2507,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "05"
                 key: "shortcuts"
-                kana: "近道"
 
                 Item {
                     width: parent.width
@@ -2615,9 +2533,7 @@ Crystal {
             kana: "音"
 
             SettingsSection {
-                number: "01"
                 key: "secReaction"
-                kana: "反応"
 
                 SettingRow {
                     index: 1
@@ -2670,9 +2586,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "02"
                 key: "secEq"
-                kana: "等化器"
 
                 SettingRow {
                     index: 3
@@ -2791,6 +2705,7 @@ Crystal {
                     key: "mixer"
                     desc: I18n.t("mixerDesc")
                     Btn {
+                        ends: false
                         text: I18n.t("open")
                         icon: "equalizer"
                         onClicked: {
@@ -2807,6 +2722,7 @@ Crystal {
                     label: I18n.t("programArt") + (Object.keys(Settings.o.programArt ?? {}).length > 0 ? " · " + Object.keys(Settings.o.programArt).length : "")
                     desc: I18n.t("programArtDesc")
                     Btn {
+                        ends: false
                         visible: Object.keys(Settings.o.programArt ?? {}).length > 0
                         text: I18n.t("clearAllArt")
                         icon: "trash"
@@ -2816,9 +2732,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "03"
                 key: "secOutput"
-                kana: "出力"
 
                 SettingRow {
                     index: 6
@@ -2861,9 +2775,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "04"
                 key: "secLoud"
-                kana: "小音量"
 
                 SettingRow {
                     index: 8
@@ -2883,6 +2795,7 @@ Crystal {
                     key: "eqLoudRef"
                     desc: I18n.t("eqLoudRefDesc").replace("%1", win.db(Settings.o.eqLoudRef)).replace("%2", win.db(Eq.volumeDb)).replace("%3", "+" + Eq.loudDb.toFixed(1))
                     Btn {
+                        ends: false
                         text: I18n.t("eqLoudHere")
                         icon: "check"
                         onClicked: Eq.setLoudReference()
@@ -2891,9 +2804,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "05"
                 key: "secHearing"
-                kana: "聴覚"
 
                 SettingRow {
                     index: 10
@@ -2927,6 +2838,7 @@ Crystal {
                             color: Hearing.over ? Theme.badge : Theme.text1
                         }
                         Btn {
+                            ends: false
                             visible: Hearing.over
                             text: I18n.t("hearLower")
                             onClicked: Hearing.lower()
@@ -3006,6 +2918,7 @@ Crystal {
                             onAccepted: lockBtn.clicked()
                         }
                         Btn {
+                            ends: false
                             id: lockBtn
                             text: Hearing.locked ? I18n.t("unlock") : I18n.t("lock")
                             icon: "lock"
@@ -3020,9 +2933,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "06"
                 key: "secLyrics"
-                kana: "歌詞"
 
                 SettingRow {
                     index: 8
@@ -3111,12 +3022,10 @@ Crystal {
             pageKey: "launcher"
             title: I18n.t("tab_launcher")
             desc: I18n.t("launcherDesc")
-            kana: "ランチャー"
+            kana: "起動"
 
             SettingsSection {
-                number: "01"
                 key: "secLnOpen"
-                kana: "開"
 
                 SettingRow {
                     index: 0
@@ -3124,6 +3033,7 @@ Crystal {
                     key: "lnKey"
                     desc: ShellState.standalone ? I18n.t("lnKeyAlone") : I18n.t("lnKeyRyoku")
                     Btn {
+                        ends: false
                         visible: !ShellState.standalone
                         text: Apps.kept.variant === "sparkfrost" ? I18n.t("lnKeyDone") : I18n.t("lnKeySet")
                         selected: Apps.kept.variant === "sparkfrost"
@@ -3216,9 +3126,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "02"
                 key: "secLnLook"
-                kana: "姿"
 
                 SettingRow {
                     index: 3
@@ -3364,9 +3272,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "03"
                 key: "secLnFind"
-                kana: "探"
 
                 SettingRow {
                     index: 6
@@ -3499,12 +3405,10 @@ Crystal {
             pageKey: "game"
             title: I18n.t("tab_game")
             desc: I18n.t("gameDesc")
-            kana: "ゲーム"
+            kana: "遊"
 
             SettingsSection {
-                number: "01"
                 key: "secGameWhen"
-                kana: "いつ"
 
                 SettingRow {
                     index: 0
@@ -3530,9 +3434,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "02"
                 key: "secGameWhat"
-                kana: "なに"
 
                 SettingRow {
                     index: 2
@@ -3613,9 +3515,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "03"
                 key: "secGameLog"
-                kana: "記録"
 
                 PlayedList {
                     width: parent.width
@@ -3630,6 +3530,7 @@ Crystal {
                     Row {
                         spacing: 12
                         Btn {
+                            ends: false
                             property bool sure: false
                             anchors.verticalCenter: parent.verticalCenter
                             visible: Played.list.length > 0
@@ -3650,9 +3551,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "04"
                 key: "secGameCost"
-                kana: "負荷"
 
                 SettingRow {
                     last: true
@@ -3708,12 +3607,10 @@ Crystal {
             pageKey: "dock"
             title: I18n.t("tab_dock")
             desc: I18n.t("dockPageDesc")
-            kana: "ドック"
+            kana: "棚"
 
             SettingsSection {
-                number: "01"
                 key: "secDock"
-                kana: "棚"
 
                 SettingRow {
                     index: 0
@@ -3784,9 +3681,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "02"
                 key: "secWindows"
-                kana: "窓"
 
                 SettingRow {
                     index: 12
@@ -3848,9 +3743,7 @@ Crystal {
             kana: "動き"
 
             SettingsSection {
-                number: "01"
                 key: "secMotion"
-                kana: "動き"
 
                 SettingRow {
                     index: 0
@@ -3893,9 +3786,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "02"
                 key: "secSmooth"
-                kana: "滑らか"
 
                 SettingRow {
                     index: 3
@@ -3937,9 +3828,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "03"
                 key: "secPlates"
-                kana: "枠"
 
                 SettingRow {
                     index: 5
@@ -4100,6 +3989,7 @@ Crystal {
                             onPicked: hex => Settings.o.sweepColor = hex
                         }
                         Btn {
+                            ends: false
                             anchors.verticalCenter: parent.verticalCenter
                             text: I18n.t("white")
                             selected: Settings.o.sweepColor === ""
@@ -4137,9 +4027,7 @@ Crystal {
             kana: "地域"
 
             SettingsSection {
-                number: "01"
                 key: "tab_language"
-                kana: "言語"
 
                 SettingRow {
                     last: true
@@ -4174,9 +4062,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "02"
                 key: "secPlace"
-                kana: "場所"
 
                 SettingRow {
                     index: 0
@@ -4193,6 +4079,7 @@ Crystal {
                             onAccepted: Weather.locate(text)
                         }
                         Btn {
+                            ends: false
                             text: I18n.t("search")
                             onClicked: Weather.locate(cityField.text)
                         }
@@ -4237,9 +4124,7 @@ Crystal {
             kana: "系"
 
             SettingsSection {
-                number: "01"
                 key: "secNotifs"
-                kana: "通知"
 
                 SettingRow {
                     index: 0
@@ -4307,9 +4192,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "02"
                 key: "secAlarms"
-                kana: "時"
 
                 AlarmList {
                     x: 20
@@ -4338,12 +4221,14 @@ Crystal {
                             }
                         }
                         Btn {
+                            ends: false
                             visible: Settings.o.alarmSound === "custom"
                             text: I18n.t("alPick")
                             icon: "music"
                             onClicked: soundPick.ask()
                         }
                         Btn {
+                            ends: false
                             visible: Settings.o.alarmSound !== "none"
                             text: I18n.t(Alarms.trying || Alarms.playing ? "alStop" : "alTry")
                             icon: "play"
@@ -4384,9 +4269,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "03"
                 key: "secPrivacy"
-                kana: "配信"
 
                 SettingRow {
                     index: 2
@@ -4417,6 +4300,7 @@ Crystal {
                     Row {
                         spacing: 10
                         Btn {
+                            ends: false
                             anchors.verticalCenter: parent.verticalCenter
                             visible: Settings.o.lockBreak
                             text: I18n.t("lockTry")
@@ -4453,9 +4337,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "04"
                 key: "secUpdates"
-                kana: "更新"
 
                 SettingRow {
                     index: 1
@@ -4484,6 +4366,7 @@ Crystal {
                         visible: Updates.able
                         spacing: Theme.s2
                         Btn {
+                            ends: false
                             visible: Updates.there
                             enabledState: !Updates.applying
                             primary: true
@@ -4491,6 +4374,7 @@ Crystal {
                             onClicked: Updates.apply()
                         }
                         Btn {
+                            ends: false
                             enabledState: !Updates.checking && !Updates.applying
                             text: I18n.t("healthCheck")
                             onClicked: Updates.check()
@@ -4500,9 +4384,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "05"
                 key: "secHealth"
-                kana: "安定"
 
                 SettingRow {
                     index: 2
@@ -4512,12 +4394,14 @@ Crystal {
                     Row {
                         spacing: Theme.s2
                         Btn {
+                            ends: false
                             visible: Health.stale && Health.canRestart
                             primary: true
                             text: I18n.t("healthRestart")
                             onClicked: Health.restart()
                         }
                         Btn {
+                            ends: false
                             text: Health.checking ? I18n.t("healthChecking") : I18n.t("healthCheck")
                             onClicked: Health.check()
                         }
@@ -4539,9 +4423,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "06"
                 key: "secPower"
-                kana: "電源"
 
                 SettingRow {
                     index: 16
@@ -4549,6 +4431,7 @@ Crystal {
                     key: "powerTry"
                     desc: I18n.t("powerTryDesc")
                     Btn {
+                        ends: false
                         text: I18n.t("powerTry")
                         onClicked: {
                             const on = ShellState.settingsScreen?.name ?? "";
@@ -4624,9 +4507,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "07"
                 key: "secPresets"
-                kana: "設定"
 
                 SettingRow {
                     index: 1
@@ -4634,6 +4515,7 @@ Crystal {
                     key: "guide"
                     desc: I18n.t("guideDesc")
                     Btn {
+                        ends: false
                         text: I18n.t("guideOpenIt")
                         onClicked: {
                             ShellState.settingsOpen = false;
@@ -4647,6 +4529,7 @@ Crystal {
                     key: "bkSave"
                     desc: I18n.t("bkSaveDesc")
                     Btn {
+                        ends: false
                         text: I18n.t("bkNow")
                         primary: true
                         onClicked: Backups.save("mine", null)
@@ -4691,6 +4574,7 @@ Crystal {
                             onAccepted: Backups.open(importField.text || importField.placeholderText)
                         }
                         Btn {
+                            ends: false
                             text: I18n.t("import")
                             onClicked: Backups.open(importField.text || importField.placeholderText)
                         }
@@ -4704,6 +4588,7 @@ Crystal {
                     key: "resetAll"
                     desc: I18n.t("resetAllDesc")
                     Btn {
+                        ends: false
                         text: sys.armReset ? I18n.t("confirm") : I18n.t("reset")
                         primary: sys.armReset
                         onClicked: {

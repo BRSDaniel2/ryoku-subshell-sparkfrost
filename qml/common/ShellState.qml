@@ -40,6 +40,8 @@ Singleton {
     }
     property var panelScreen: null
     property real anchorX: 0
+    // Where the open panel stands across its screen, unscaled: from, to, of.
+    property var panelSpan: null
     property bool settingsOpen: false
     // The first-run guide (guide/).
     property bool guideOpen: false
@@ -198,6 +200,10 @@ Singleton {
         root.settingsScreen = root.focusedScreen();
         root.settingsOpen = true;
     }
+
+    // One full-screen surface at a time: the launcher, the windows, the
+    // wallpapers and the power menu each leave when another comes up.
+    signal fronted(var who)
 
     function closeAll() {
         root.openPanel = "";

@@ -33,7 +33,7 @@ FocusScope {
     function step(by) {
         if (root.games.length > 0)
             root.at = Math.max(0, Math.min(root.games.length - 1, root.at + by));
-        list.positionViewAtIndex(root.at, ListView.Contain);
+        list.show(root.at);
     }
     function play() {
         if (!root.picked)
@@ -70,93 +70,27 @@ FocusScope {
         height: 18
         text: I18n.t("dkGames")
     }
-    ListView {
+    StripBar {
+        anchors.right: parent.right
+        y: -4
+        strip: list
+    }
+    GameStrip {
         id: list
         y: 30
         width: root.width
         height: 178
-        orientation: ListView.Horizontal
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
-        model: root.games.length
-        cacheBuffer: 400
-        // Fewer than fit stand in the middle.
-        leftMargin: Math.max(0, (width - count * root.cell) / 2)
-        Component.onCompleted: Theme.still(this)
-
-        delegate: Item {
-            id: cover
-            required property int index
-            readonly property var item: root.games[cover.index] ?? null
-            readonly property string state_: cover.item ? Hikari.stateOf(cover.item.game.key) : ""
-            readonly property bool open: cover.state_ !== "" || Apps.windowsOf(cover.item).length > 0
-            width: root.cell
-            height: list.height
-            Accessible.role: Accessible.Button
-            Accessible.name: cover.item?.title ?? ""
-
-            GameCover {
-                anchors.fill: parent
-                item: cover.item
-                picked: root.at === cover.index
-            }
-            // It runs.
-            Rectangle {
-                visible: cover.open
-                x: 11
-                y: 11
-                width: word.width + 14
-                height: 18
-                color: Theme.alpha(Theme.deepest, 0.88)
-                border.width: 1
-                border.color: Theme.accent
-                Txt {
-                    id: word
-                    anchors.centerIn: parent
-                    text: I18n.t(cover.state_ === "launching" ? "hkStarts" : "hkPlaying")
-                    font.pixelSize: 10
-                    color: Theme.select
-                }
-            }
-            MouseArea {
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onPositionChanged: root.at = cover.index
-                onClicked: {
-                    root.at = cover.index;
-                    root.play();
-                }
-            }
-        }
-        MouseArea {
-            anchors.fill: parent
-            acceptedButtons: Qt.NoButton
-            property real rolled: 0
-            onWheel: w => {
-                rolled += w.angleDelta.y + w.angleDelta.x;
-                if (Math.abs(rolled) >= 120) {
-                    root.step(rolled > 0 ? -1 : 1);
-                    rolled = 0;
-                }
-            }
-        }
-        PickFrame {
-            parent: list.contentItem
-            visible: root.games.length > 0
-            tight: true
-            x: root.at * root.cell + 5
-            y: 5
-            z: 2
-            width: root.cell - 10
-            height: list.height - 10
-            epoch: root.at
-            Behavior on x {
-                NumberAnimation {
-                    duration: Theme.t200
-                    easing.type: Easing.OutCubic
-                }
-            }
+        games: root.games
+        cell: root.cell
+        at: root.at
+        epoch: root.at
+        badges: true
+        onHovered: i => root.at = i
+        onSettled: i => root.at = i
+        onChosen: (i, button) => {
+            root.at = i;
+            if (button === Qt.LeftButton)
+                root.play();
         }
     }
     Txt {
@@ -200,6 +134,7 @@ FocusScope {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 8
             Btn {
+                ends: false
                 visible: root.playing !== ""
                 text: I18n.t("hkStop")
                 onClicked: Hikari.stop(root.picked.game)

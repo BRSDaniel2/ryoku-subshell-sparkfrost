@@ -1524,11 +1524,6 @@ Singleton {
                 en: "Search apps, games, windows…",
                 ja: "アプリ・ゲーム・ウィンドウを検索…"
             },
-            "lnFound": {
-                ro: "%1 găsite",
-                en: "%1 found",
-                ja: "%1件"
-            },
             "lnNothing": {
                 ro: "Nimic cu numele ăsta",
                 en: "Nothing by that name",
@@ -1795,9 +1790,9 @@ Singleton {
                 ja: "システム"
             },
             "appearanceDesc": {
-                ro: "Cât de mult se vede wallpaper-ul prin sticlă și cât de mată e gheața",
-                en: "How much of the wallpaper shows through the glass, and how frosted it is",
-                ja: "ガラス越しの壁紙の見え方と、すりガラスの強さ"
+                ro: "Ediția, tema, culorile și transparența",
+                en: "Edition, theme, colours and transparency",
+                ja: "エディション、テーマ、色、透明度"
             },
             "transparency": {
                 ro: "Transparență",
@@ -5305,9 +5300,9 @@ Singleton {
                 ja: "バックグラウンドのアプリ"
             },
             "trayButtonDesc": {
-                ro: "Un buton în bară care deschide lista programelor din fundal (Vesktop, Steam, …). Apare doar când există vreunul.",
-                en: "A bar button that opens the list of programs in the background (Vesktop, Steam, …). It shows only when there is one.",
-                ja: "バックグラウンドのプログラム（Vesktop、Steam など）の一覧を開くバーのボタン。ある時だけ表示されます。"
+                ro: "Un buton în bară care deschide lista programelor din fundal (Vesktop, Steam, …).",
+                en: "A bar button that opens the list of programs in the background (Vesktop, Steam, …).",
+                ja: "バックグラウンドのプログラム（Vesktop、Steam など）の一覧を開くバーのボタン。"
             },
             "trayPassive": {
                 ro: "Și cele inactive",

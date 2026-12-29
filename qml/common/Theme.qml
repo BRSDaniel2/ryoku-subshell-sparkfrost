@@ -296,6 +296,8 @@ Singleton {
     readonly property string sans: Settings.o.font !== "" ? Settings.o.font : (root.ryoku && root.hasGeologica && I18n.lang !== "ja" ? "Geologica" : (I18n.lang === "ja" ? "Noto Sans CJK JP" : "Noto Sans"))
     // Ryoku's own face, where it is installed.
     readonly property bool hasGeologica: root.ryoku && Qt.fontFamilies().includes("Geologica")
+    // These have figures of one width; a font picked in Settings may not.
+    readonly property bool evenFigures: Settings.o.font === ""
     // Without Noto's fixed-width cut, another one that is here; the system's
     // own pick can be a font of icons, without a "/".
     readonly property string mono: {

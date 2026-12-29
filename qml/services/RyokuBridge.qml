@@ -4,12 +4,13 @@ import shell.services as Shell
 // SparkFrost's one link to the Ryoku shell it runs in. Host.qml loads it only
 // there; standing alone, SparkFrost never imports shell.services.
 //
-// It reaches four things the shell already owns, so SparkFrost does not run
+// It reaches these things the shell already owns, so SparkFrost does not run
 // a second copy of any of them:
 // - the audio analysis (one in-process cava feed every bar shares), folded
 //   down to the sixteen bands SparkFrost draws;
 // - the notification server and its history;
 // - the quick toggles: Do Not Disturb, night light and game mode;
+// - the system tray, whose watcher is Ryoku's daemon;
 // - starting programs and ending the session, for the launcher.
 QtObject {
     id: root
@@ -42,8 +43,9 @@ QtObject {
     // Whether Ryoku still wears a SparkFrost bar, this copy's or a newer one's.
     readonly property bool ours: (Shell.Shells?.active ?? "sparkfrost") === "sparkfrost"
 
-    // ── Notifications, oldest first like SparkFrost's own list
-    readonly property var notifications: (Shell.Notifs.history ?? []).slice().reverse()
+    // ── Notifications, oldest first like SparkFrost's own list. The inbox also
+    // holds those their program has since taken back.
+    readonly property var notifications: (Shell.Notifs.inbox ?? Shell.Notifs.history ?? []).slice().reverse()
 
     // The ones Ryoku would show now, newest first. It has already held back
     // what Do Not Disturb and its game mode hold back.
@@ -72,6 +74,14 @@ QtObject {
     }
     function toggleGame() {
         Shell.Toggles.toggleGame();
+    }
+
+    // ── The system tray, as Ryoku's daemon lists it. Through it a click also
+    // brings up a window that sits on another workspace.
+    readonly property bool trays: Array.isArray(Shell.Tray?.items) && typeof Shell.Tray?.send === "function"
+    readonly property var trayItems: root.trays ? Shell.Tray.items : []
+    function traySend(method, args) {
+        Shell.Tray.send("tray." + method, args);
     }
 
     // ── What waits to be updated, as Ryoku itself counts it: its own

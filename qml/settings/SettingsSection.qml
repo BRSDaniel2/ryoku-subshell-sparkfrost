@@ -2,15 +2,12 @@ import QtQuick
 import "../common"
 import "SettingsIndex.js" as Index
 
-// A numbered section, as in Ryoku's QS Bar Settings: "01 SUPRAFAȚĂ 表面" in
-// a header with a chevron that folds it away, the rows below it.
+// A section: its name, which folds it away, and the rows below.
 Item {
     id: root
 
-    property string number: "01"
     property string key: ""
     property string title: root.key !== "" ? I18n.t(root.key) : ""
-    property string kana: ""
     property bool folded: false
     readonly property bool shut: root.folded && !root.finding
     readonly property bool settingsSection: true
@@ -64,8 +61,6 @@ Item {
     Rectangle {
         anchors.fill: parent
         color: Theme.alpha(Theme.card, 0.55)
-        border.width: 1
-        border.color: Theme.hairline
     }
 
     Item {
@@ -73,38 +68,20 @@ Item {
         width: parent.width
         height: 46
 
-        Row {
-            x: 18
+        Txt {
+            x: Theme.s5
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 10
-
-            Txt {
-                anchors.verticalCenter: parent.verticalCenter
-                text: root.number
-                mono: true
-                font.pixelSize: 12
-                font.letterSpacing: 1.5
-                color: Theme.gold
-            }
-            Txt {
-                anchors.verticalCenter: parent.verticalCenter
-                text: root.title.toUpperCase()
-                weight: Font.DemiBold
-                font.pixelSize: 13
-                font.letterSpacing: 2.2
-                color: Theme.text1
-            }
-            Txt {
-                anchors.verticalCenter: parent.verticalCenter
-                text: Theme.cjk ? root.kana : ""
-                font.pixelSize: 12
-                color: Theme.text3
-            }
+            anchors.verticalCenterOffset: 3
+            text: root.title
+            weight: Font.DemiBold
+            font.pixelSize: 17
+            color: headMouse.containsMouse ? Theme.select : Theme.text1
         }
         Icon {
             anchors.right: parent.right
-            anchors.rightMargin: 16
+            anchors.rightMargin: Theme.s5
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 3
             name: "chevronRight"
             size: 14
             color: Theme.text3
@@ -117,16 +94,10 @@ Item {
                 }
             }
         }
-        Rectangle {
-            visible: !root.shut
-            anchors.bottom: parent.bottom
-            x: 14
-            width: parent.width - 28
-            height: 1
-            color: Theme.hairline
-        }
         MouseArea {
+            id: headMouse
             anchors.fill: parent
+            hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: {
                 root.folded = !root.folded;
@@ -164,8 +135,9 @@ Item {
             border.color: Theme.hoverEdge
         }
         Row {
-            anchors.centerIn: parent
-            spacing: 9
+            x: Theme.s5
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 8
             Icon {
                 anchors.verticalCenter: parent.verticalCenter
                 name: "chevronRight"
