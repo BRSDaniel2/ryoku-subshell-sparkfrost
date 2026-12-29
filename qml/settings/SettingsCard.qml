@@ -1625,7 +1625,9 @@ Crystal {
                     baseDelay: win.rowDelay
                     key: "inBar"
                     desc: I18n.t("inBarDesc")
-                    Row {
+                    // Two lines: with a battery there are seven.
+                    Flow {
+                        width: 420
                         spacing: Theme.s2
                         Repeater {
                             model: [
@@ -1664,7 +1666,7 @@ Crystal {
                                 required property var modelData
                                 text: modelData.label
                                 selected: Settings.o[modelData.key]
-                                icon: Settings.o[modelData.key] ? "check" : ""
+                                icon: Settings.o[modelData.key] ? "check" : "plus"
                                 onClicked: Settings.o[modelData.key] = !Settings.o[modelData.key]
                             }
                         }
@@ -1691,7 +1693,7 @@ Crystal {
                                     readonly property bool shown: !(Settings.o.hiddenDrives ?? []).includes(modelData.name)
                                     text: (modelData.isRoot ? I18n.t("sysDrive") + " · " : (modelData.label ? modelData.label + " · " : "")) + modelData.short + " " + Math.round(modelData.percent) + "%"
                                     selected: shown
-                                    icon: shown ? "check" : ""
+                                    icon: shown ? "check" : "plus"
                                     onClicked: {
                                         const list = (Settings.o.hiddenDrives ?? []).filter(n => n !== modelData.name);
                                         if (shown)
@@ -1841,7 +1843,7 @@ Crystal {
                                 ends: false
                                 text: I18n.t(modelData)
                                 selected: Settings.o[modelData] === true
-                                icon: selected ? "check" : ""
+                                icon: selected ? "check" : "plus"
                                 onClicked: Settings.o[modelData] = !selected
                             }
                         }

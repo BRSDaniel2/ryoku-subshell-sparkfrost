@@ -30,7 +30,9 @@ Item {
     // Not for now, but in its place.
     property bool off: false
     enabled: root.hit && !root.off
-    implicitHeight: Math.max(64, texts.implicitHeight + 2 * Theme.s3, slot.childrenRect.height + 2 * Theme.s3)
+    // A control that would leave the words a sliver goes under them.
+    readonly property bool stacked: root.width - 2 * Theme.s5 - Theme.s6 - slot.width < 150
+    implicitHeight: root.stacked ? texts.implicitHeight + slot.height + 3 * Theme.s3 : Math.max(64, texts.implicitHeight + 2 * Theme.s3, slot.height + 2 * Theme.s3)
     transform: Translate {
         id: shift
     }
@@ -90,11 +92,9 @@ Item {
         id: texts
         opacity: root.off ? 0.4 : 1
         visible: eye.seen
-        anchors.left: parent.left
-        anchors.leftMargin: Theme.s5
-        anchors.right: slot.left
-        anchors.rightMargin: Theme.s6
-        anchors.verticalCenter: parent.verticalCenter
+        x: Theme.s5
+        y: root.stacked ? Theme.s3 : Math.round((root.height - height) / 2)
+        width: root.stacked ? root.width - 2 * Theme.s5 : slot.x - Theme.s6 - Theme.s5
         spacing: 2
 
         Txt {
@@ -154,9 +154,8 @@ Item {
         id: slot
         opacity: root.off ? 0.4 : 1
         visible: eye.seen
-        anchors.right: parent.right
-        anchors.rightMargin: Theme.s5
-        anchors.verticalCenter: parent.verticalCenter
+        x: root.stacked ? Theme.s5 : root.width - Theme.s5 - width
+        y: root.stacked ? root.height - Theme.s3 - height : Math.round((root.height - height) / 2)
         width: childrenRect.width
         height: childrenRect.height
     }
