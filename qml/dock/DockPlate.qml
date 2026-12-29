@@ -97,7 +97,9 @@ Item {
         readonly property vector2d size: Qt.vector2d(width, height)
         readonly property real side: ["bottom", "top", "left", "right"].indexOf(root.edge)
         readonly property real cut: 13
-        readonly property real t: pulse.t
+        // Its light drifts under 4 px a second: seven pictures a second look the
+        // same as thirty while the pointer is elsewhere, for a third of the work.
+        readonly property real t: plate.hot > 0 ? pulse.t : Math.floor(pulse.t / 0.15) * 0.15
         property real sun: root.span / 2
         property real lit: root.frontAt >= 0 ? 1 : 0
         readonly property real at: root.spot
