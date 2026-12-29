@@ -605,6 +605,7 @@ Singleton {
             property string dockEdge: "bottom"          // "bottom" | "left" | "right"
             property real dockSize: 44
             property bool dockHide: false
+            property bool dockEmpty: false              // stays where nothing is open
             property bool dockMagnify: true
             property var dockPins: []
             property bool dockPinned: false

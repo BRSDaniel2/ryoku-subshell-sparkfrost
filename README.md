@@ -18,19 +18,20 @@ A bar, launcher and menus of ice, gold and starlight.
 
 ## How you use it
 
-Pick SparkFrost in Ryoku Settings. The star at the left opens the Terminal; the
+Pick SparkFrost in Ryoku Settings. The star at the left opens the Terminal, the
 last button at the right opens the control center, and from there the settings.
 
 *Use* puts on the bar, launcher, lock screen, power menu, wallpapers, windows
 page (SUPER + Tab) and settings (SUPER + .). Picking another desktop gives each
-back to Ryoku. Each part also installs alone, like the lock screen.
+back to Ryoku. Each part also installs alone. The lock screen can greet you at
+sign-in too: `qml/greeter/README.md`.
 
 Your choices stay in `~/.config/sparkfrost/settings.json`.
 
 ## Why install it
 
-- Everything moves, and it rests when nobody looks or you play.
-- No account, no telemetry.
+- Everything moves, and rests when nobody looks or you play.
+- No account or telemetry.
 - English, Romanian and Japanese.
 
 Fan-made: not affiliated with Kuro Games or Ryoku. Art and shaders were made for

@@ -3661,9 +3661,14 @@ Crystal {
                     baseDelay: win.rowDelay
                     key: "dockHide"
                     desc: I18n.t("dockHideDesc")
-                    OnOff {
-                        current: Docked.hides
-                        onPicked: v => Docked.set("autohide", "dockHide", v)
+                    Seg {
+                        label: I18n.t("dockHide")
+                        options: [["never", "dkNever"], ["windows", "dkWindows"], ["always", "dkAlways"]].map(o => ({
+                                    label: I18n.t(o[1]),
+                                    value: o[0]
+                                }))
+                        current: Docked.hiding
+                        onPicked: v => Docked.setHiding(v)
                     }
                 }
                 SettingRow {

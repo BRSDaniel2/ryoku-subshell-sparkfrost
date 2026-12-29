@@ -7819,6 +7819,21 @@ Singleton {
                 en: "The edge of the screen",
                 ja: "画面のどの端に置くか"
             },
+            "dkNever": {
+                ro: "Niciodată",
+                en: "Never",
+                ja: "隠さない"
+            },
+            "dkWindows": {
+                ro: "La ferestre",
+                en: "With windows",
+                ja: "ウィンドウ時"
+            },
+            "dkAlways": {
+                ro: "Mereu",
+                en: "Always",
+                ja: "常に"
+            },
             "dkBottom": {
                 ro: "Jos",
                 en: "Bottom",
@@ -7860,9 +7875,9 @@ Singleton {
                 ja: "自動で隠す"
             },
             "dockHideDesc": {
-                ro: "Se sparge ca gheața sau curge ca cerneala. Revine când duci mouse-ul la margine sau când nu e nimic deschis",
-                en: "Breaks like ice or runs off like ink. Back when the pointer reaches the edge, or when nothing is open",
-                ja: "氷のように砕け、または墨のように流れて消えます。端にポインターを当てるか、何も開いていないと戻ります"
+                ro: "Revine când duci mouse-ul la margine. „La ferestre” îl lasă pe loc unde nu e nimic deschis",
+                en: "Back when the pointer reaches the edge. “With windows” leaves it up where nothing is open",
+                ja: "端にポインターを当てると戻ります。「ウィンドウ時」は何も開いていない画面では出たままです"
             },
             "dockMagnify": {
                 ro: "Iconițele cresc sub mouse",

@@ -59,7 +59,14 @@ Singleton {
     readonly property real size: Math.max(28, Math.min(72, Number(root.get("size", Settings.o.dockSize)) || 44))
     readonly property real gap: root.ryoku ? Math.max(0, Number(root.get("edgeGap", 0)) || 0) : 8
     readonly property bool hides: root.get("autohide", Settings.o.dockHide) === true
-    readonly property bool showEmpty: root.get("revealOnEmpty", true) !== false
+    readonly property bool showEmpty: root.get("revealOnEmpty", Settings.o.dockEmpty) !== false
+    // "never", "windows": it stays where nothing is open, "always".
+    readonly property string hiding: !root.hides ? "never" : root.showEmpty ? "windows" : "always"
+    function setHiding(how) {
+        if (how !== "never")
+            root.set("revealOnEmpty", "dockEmpty", how === "windows");
+        root.set("autohide", "dockHide", how !== "never");
+    }
     readonly property bool magnify: root.get("magnify", Settings.o.dockMagnify) !== false
 
     // ── Pinned programs, by their ids

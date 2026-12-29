@@ -41,9 +41,18 @@ Item {
     }
 
     // ── Shown or away
-    readonly property bool full: Compositor.hasFullscreen(root.output) || Compositor.covers(root.output)
+    // Only a window over the whole screen keeps it away; beside a maximized
+    // one it comes to the pointer as anywhere else.
+    readonly property bool full: Compositor.covers(root.output)
     readonly property bool wanted: root.stageEditing || !Docked.hides || (!root.full && (near.hovered || plate.held || root.pop !== null || Docked.showEmpty && Docked.bare(root.output)))
+    // Shown at first, so that one knows it is there; then it goes as asked.
     property bool out: true
+    Timer {
+        interval: 2500
+        running: true
+        onTriggered: if (!root.wanted)
+            away.restart()
+    }
     onWantedChanged: {
         if (root.wanted) {
             away.stop();
@@ -79,7 +88,7 @@ Item {
         exclusiveZone: Docked.hides ? 0 : Math.round((plate.depth + Docked.gap) * root.zoom)
         color: "transparent"
         WlrLayershell.namespace: "sparkfrost-dock"
-        WlrLayershell.layer: root.stageEditing ? WlrLayer.Overlay : Compositor.barLayer(root.output)
+        WlrLayershell.layer: root.stageEditing ? WlrLayer.Overlay : root.full ? WlrLayer.Bottom : WlrLayer.Top
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
         // Only the plate takes the pointer, and with it away a line along

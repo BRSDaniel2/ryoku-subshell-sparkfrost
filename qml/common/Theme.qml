@@ -374,6 +374,26 @@ Singleton {
     // Quick off the mark and soft to land (OutQuint), as a bezier.
     readonly property list<real> curve: [0.22, 1, 0.36, 1, 1, 1]
 
+    // What the sign-in screen is made with (greeter/pack.py), as JSON.
+    // By day the lock screen keeps its night colours, so then only the words.
+    function look() {
+        const o = Settings.o, dark = !root.light && o.lightMode !== "custom", colours = {
+            raw: String(Qt.darker(root.rawAccent, 1))
+        };
+        for (const key of ["accent", "deepest", "gold", "select", "khaki", "text1", "text2", "text3"])
+            colours[key] = String(Qt.darker(root[key], 1));
+        return JSON.stringify({
+            edition: dark ? root.edition : "",
+            lang: I18n.lang,
+            zoom: root.zoom,
+            font: o.font,
+            name: o.profileName,
+            avatar: o.avatar,
+            frame: o.avatarFrame,
+            shift: [root.shift.x, root.shift.y, root.shift.z, root.shift.w],
+            colours: colours
+        });
+    }
     function alpha(c, a) {
         return Qt.rgba(c.r, c.g, c.b, a);
     }

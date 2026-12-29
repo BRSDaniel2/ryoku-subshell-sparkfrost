@@ -138,6 +138,10 @@ PanelWindow {
         target: "sparkfrost"
         enabled: win.primary && win.alone
 
+        // What the sign-in screen is made with (greeter/pack.py).
+        function look(): string {
+            return Theme.look();
+        }
         function toggle(panel: string): void {
             ShellState.toggle(panel, null, -1);
         }
