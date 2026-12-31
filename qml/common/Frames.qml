@@ -107,6 +107,28 @@ Singleton {
         return found ? root.make(found) : null;
     }
 
+    // For a card of the desktop, by what its setting holds: "auto" the
+    // edition's own, "none", a style, or the id of one of yours. A style
+    // wears its usual colours, turned to the shell's when those come from the
+    // wallpaper or are picked by hand.
+    function forCard(key) {
+        if (key === "none")
+            return null;
+        const own = root.saved.find(f => f.id === key);
+        if (own)
+            return root.make(own);
+        const t = root.templates.find(f => f.style === key) ?? root.templates.find(f => f.style === (Theme.ryoku ? "burin" : "aurora"));
+        const pair = t.style === "aurora" ? ["#5FE0B8", "#5B3FB0"] : t.style === "burin" ? ["#CDC4BA", "#3A3631"] : Tags.tones[t.tone] ?? Tags.tones.ice;
+        // Out on the desktop it is there all day: a calmer light.
+        return Object.assign({}, t, {
+            tone: "auto",
+            deep: pair[1],
+            light: pair[0],
+            width: Math.min(30, t.width),
+            glow: t.glow * 0.45
+        });
+    }
+
     function addFrom(t) {
         const next = root.make(Object.assign({}, t, {
             id: Tags.newId()

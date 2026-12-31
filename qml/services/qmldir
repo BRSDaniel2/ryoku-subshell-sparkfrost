@@ -41,3 +41,8 @@ singleton Backups 1.0 Backups.qml
 singleton Updates 1.0 Updates.qml
 singleton Hikari 1.0 Hikari.qml
 singleton Docked 1.0 Docked.qml
+singleton GitHub 1.0 GitHub.qml
+singleton News 1.0 News.qml
+singleton Notes 1.0 Notes.qml
+singleton MiniPlayer 1.0 MiniPlayer.qml
+singleton Pages 1.0 Pages.qml

@@ -106,8 +106,10 @@ function warmth(n, days) {
 
 // A sum with + - * / % ^ and brackets, worked out here: a number, or null
 // when it is not one (or only a bare number). Never evaluated as code.
-function sum(text) {
-    const s = String(text).replace(/\s+/g, "").replace(/,/g, ".").replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").replace(/\*\*/g, "^").replace(/([\d.)π])(?=[(√π])/g, "$1*").replace(/([)π])(?=[\d.])/g, "$1*").replace(/π/g, "(" + Math.PI + ")");
+// "1,234,567" and "1,234.5" group by thousands everywhere; "1,000" only where
+// the comma is not the decimal mark (`comma`).
+function sum(text, comma) {
+    const s = String(text).replace(/\s+/g, "").replace(/(^|[^\d.,])(\d{1,3}(?:,\d{3})+)(\.\d+)?(?![\d.,])/g, (all, before, whole, part) => part || !comma || whole.split(",").length > 2 ? before + whole.replace(/,/g, "") + (part ?? "") : all).replace(/,/g, ".").replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").replace(/\*\*/g, "^").replace(/([\d.)π])(?=[(√π])/g, "$1*").replace(/([)π])(?=[\d.])/g, "$1*").replace(/π/g, "(" + Math.PI + ")");
     if (s === "" || s.length > 200 || !/^[0-9.+\-*\/%^()√]+$/.test(s) || !/\d/.test(s) || !(/[+\-*\/%^]/.test(s.slice(1)) || /[√(]/.test(s)))
         return null;
     let i = 0, depth = 0;

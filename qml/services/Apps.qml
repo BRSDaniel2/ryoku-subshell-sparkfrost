@@ -340,7 +340,7 @@ Singleton {
     }
     function sumOf(text) {
         const t = String(text).trim().replace(/^=\s*/, "");
-        const v = Find.sum(t);
+        const v = Find.sum(t, I18n.lang === "ro");
         if (v !== null)
             return root.answer(t, String(v));
         if ((String(text).trim().startsWith("=") || Find.isUnits(t)) && root.units.text === t && root.units.value !== "")
@@ -389,7 +389,7 @@ Singleton {
     // Units and money go to qalc, when it is installed, once typing pauses.
     function work(text) {
         const raw = String(text).trim(), t = raw.replace(/^=\s*/, "");
-        if (t === "" || Find.sum(t) !== null || !(raw.startsWith("=") || Find.isUnits(t))) {
+        if (t === "" || Find.sum(t, I18n.lang === "ro") !== null || !(raw.startsWith("=") || Find.isUnits(t))) {
             qalcWait.stop();
             return;
         }
@@ -524,7 +524,7 @@ Singleton {
     Connections {
         target: Hikari
         function onFailed(name, why) {
-            Quickshell.execDetached(["notify-send", "-a", "SparkFrost", "-i", "hikari", I18n.t("hkFailed").replace("%1", name || I18n.t("hkGame")), why.slice(0, 240)]);
+            Quickshell.execDetached(["notify-send", "-a", "SparkFrost", "-i", "hikari", I18n.t("hkFailed").replace("%1", () => name || I18n.t("hkGame")), why.slice(0, 240)]);
         }
     }
     function start(entry, action, ways) {

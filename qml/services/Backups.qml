@@ -49,7 +49,12 @@ Singleton {
     // A change of a moment ago is written first.
     function save(kind, then) {
         Settings.flush();
+        Notes.flush();
         saver.run(["sh", "-c", 'sleep 0.3; exec sh "$@"', "sh", root.script, "save", root.dir, Settings.path, kind], out => {
+            if (!String(out).startsWith("ok\n")) {
+                root.say("bkFail", true);
+                return;
+            }
             root.read(out);
             if (then)
                 then();

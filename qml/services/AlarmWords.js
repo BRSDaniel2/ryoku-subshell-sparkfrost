@@ -25,6 +25,13 @@ function timer(text) {
         sure = sure || SURE.test(m[2]);
         any = true;
         rest = rest.slice(m[0].length);
+        // "1h30": the rest of the hour, written close to it.
+        const close = /\s$/.test(m[0]) || secondsOf(m[2]) !== 3600 ? null : /^([0-5]?\d)(?=$|\s)/.exec(rest);
+        if (close) {
+            total += Number(close[1]) * 60;
+            rest = rest.slice(close[0].length).trim();
+            break;
+        }
     }
     // A plain "5 m" may be a length: only a full word, or "timer", decides.
     if (!any || !(asked || sure) || total < 1 || total > 86400 * 7)

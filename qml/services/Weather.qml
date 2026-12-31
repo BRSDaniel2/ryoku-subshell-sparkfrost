@@ -84,7 +84,11 @@ Singleton {
             try {
                 d = JSON.parse(text);
             } catch (e) {
+                // Not an answer: asked again soon, not in a quarter of an hour.
                 root.error = "offline";
+                root.askedAt = 0;
+                again.interval = Math.min(15 * 60 * 1000, again.interval * 2);
+                again.restart();
                 return;
             }
             const c = d.current ?? {};
@@ -108,6 +112,8 @@ Singleton {
             root.hours = out;
             root.error = "";
             root.ready = true;
+            again.stop();
+            again.interval = 15000;
         });
     }
 
@@ -136,21 +142,28 @@ Singleton {
         });
     }
 
-    // City name → coordinates, then refresh.
+    // City name → coordinates, then refresh. What went wrong is said beside
+    // the field: "" while nothing did.
+    property string searched: ""
     function locate(name) {
         const q = encodeURIComponent(String(name).trim());
         if (q === "")
             return;
+        root.searched = "";
         geo.run(["curl", "-sf", "--max-time", "10", "https://geocoding-api.open-meteo.com/v1/search?count=1&name=" + q + "&language=" + I18n.lang], text => {
             try {
                 const r = JSON.parse(text).results?.[0];
-                if (!r)
+                if (!r) {
+                    root.searched = "cityNone";
                     return;
+                }
                 Settings.o.city = r.name;
                 Settings.o.latitude = r.latitude;
                 Settings.o.longitude = r.longitude;
                 root.refresh();
-            } catch (e) {}
+            } catch (e) {
+                root.searched = "weatherOffline";
+            }
         });
     }
 
@@ -175,6 +188,12 @@ Singleton {
             if (Date.now() - root.askedAt > 14 * 60 * 1000)
                 root.refresh();
         }
+    }
+    Timer {
+        id: again
+        interval: 15000
+        onTriggered: if (root.wanted)
+            root.refresh()
     }
     readonly property bool wanted: ShellState.panelOpen || !AmbientClock.resting
     property real askedAt: 0

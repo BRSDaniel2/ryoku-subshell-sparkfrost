@@ -41,6 +41,18 @@ Singleton {
         return n && root.moving[e.key] ? root.url(root.dir + "/" + n + ".mkv") : "";
     }
     readonly property bool free: Settings.o.wallsMove && !GameMode.active && !GameMode.gameOpen
+    // The pictures stop for a game too, and go on after it.
+    readonly property bool gaming: GameMode.active || GameMode.gameOpen
+    property bool halted: false
+    onGamingChanged: {
+        if (root.gaming && every.running) {
+            root.halted = true;
+            every.running = false;
+        } else if (!root.gaming && root.halted) {
+            root.halted = false;
+            root.all();
+        }
+    }
     onFreeChanged: {
         if (root.free && root.looked)
             root.films();
@@ -67,9 +79,12 @@ Singleton {
     // Every one of them; new ones since the last time are made.
     function all() {
         root.looked = true;
-        if (!every.running)
+        if (root.gaming)
+            root.halted = true;
+        else if (!every.running)
             every.running = true;
     }
+    property var after: null
     // This one before the others: somebody is looking at it.
     function hurry(e) {
         if (!e)
@@ -81,8 +96,11 @@ Singleton {
             }
             return;
         }
-        if (one.running)
+        // The last one asked for comes next.
+        if (one.running) {
+            root.after = e;
             return;
+        }
         one.command = root.order(e.key);
         one.running = true;
     }
@@ -117,6 +135,12 @@ Singleton {
         id: one
         stdout: SplitParser {
             onRead: line => root.take(line)
+        }
+        onExited: {
+            const e = root.after;
+            root.after = null;
+            if (e)
+                Qt.callLater(root.hurry, e);
         }
     }
     // Not while a game is on.

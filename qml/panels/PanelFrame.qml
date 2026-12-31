@@ -55,7 +55,7 @@ Crystal {
     sceneMirrored: root.current === "terminal" || root.current === "network" || root.current === "gpu"
     sceneRunning: root.shown
     sceneAim: over.hovered ? Qt.point(over.point.position.x / root.width * 2 - 1, over.point.position.y / root.height * 2 - 1) : Qt.point(0, 0)
-    art: Settings.o.panelArt !== "" ? "file://" + encodeURI(Settings.o.panelArt) : ""
+    art: Settings.o.panelArt !== "" ? "file://" + Settings.o.panelArt.split("/").map(encodeURIComponent).join("/") : ""
     artOpacity: Settings.o.panelArtOpacity / 100
     artPlay: root.shown
     tintTop: Theme.panelTop

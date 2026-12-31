@@ -215,7 +215,7 @@ Crystal {
             r += by;
         } while (r >= 0 && r < root.rows.length && !root.canPick(r));
         if (!root.canPick(r)) {
-            // Past an end: up shows the first heading, a list goes round.
+            // Past an end: up shows the first heading, down stays.
             if (by < 0)
                 root.slide(() => list.positionViewAtBeginning());
             return;
@@ -377,7 +377,7 @@ Crystal {
             });
         const hide = Privacy.titles;
         for (const [n, w] of open.slice(0, 3).entries())
-            add(!hide ? I18n.t("lnGoTo").replace("%1", w.title) : I18n.t("lnGoWindow") + (open.length > 1 ? " " + (n + 1) : ""), "layout", () => root.take(w, null));
+            add(!hide ? I18n.t("lnGoTo").replace("%1", () => w.title) : I18n.t("lnGoWindow") + (open.length > 1 ? " " + (n + 1) : ""), "layout", () => root.take(w, null));
         if (it.kind === "app")
             for (const a of Array.from(it.entry.actions ?? []).slice(0, 6))
                 add(a.name, "chevronRight", () => root.take(it, a));
@@ -559,7 +559,7 @@ Crystal {
     constellation: Theme.ryoku
     sceneRunning: root.shown
     anchor: 0.5
-    art: Settings.o.panelArt !== "" ? "file://" + encodeURI(Settings.o.panelArt) : ""
+    art: Settings.o.panelArt !== "" ? "file://" + Settings.o.panelArt.split("/").map(encodeURIComponent).join("/") : ""
     artOpacity: Settings.o.panelArtOpacity / 100
     artPlay: root.shown
     width: Math.min(root.leading ? root.size[0] : Math.round(root.size[0] * 0.72), root.areaWidth - 48)

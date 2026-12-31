@@ -128,7 +128,7 @@ Singleton {
 
     Process {
         id: nvLoop
-        command: root.dozes ? ["sh", root.script, "doze", root.card, "10"] : ["nvidia-smi", "--query-gpu=name,utilization.gpu,temperature.gpu,memory.used,memory.total,clocks.gr,power.draw,power.limit,fan.speed,pstate,driver_version", "--format=csv,noheader,nounits", "-l", root.slow ? "10" : "2"]
+        command: root.dozes ? ["sh", root.script, "doze", root.card, "10"] : ["nvidia-smi", "-i", "0", "--query-gpu=name,utilization.gpu,temperature.gpu,memory.used,memory.total,clocks.gr,power.draw,power.limit,fan.speed,pstate,driver_version", "--format=csv,noheader,nounits", "-l", root.slow ? "10" : "2"]
         stdout: SplitParser {
             onRead: line => root.parseNvidia(line)
         }

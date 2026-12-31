@@ -28,21 +28,22 @@ Singleton {
     property int watchers: 0
     readonly property bool active: root.watchers > 0 || Settings.o.statTemp
 
+    readonly property var drive: root.drives.find(d => d.name.startsWith("NVMe")) ?? root.drives[0] ?? null
     // The reading the bar shows, picked in Settings: cpu | gpu | nvme
     readonly property real barValue: {
         const s = Settings.o.tempSensor;
         if (s === "gpu" && Gpu.temp > 0)
             return Gpu.temp;
-        if (s === "nvme" && root.drives.length > 0)
-            return root.drives[0].value;
+        if (s === "nvme" && root.drive)
+            return root.drive.value;
         return root.cpu;
     }
     readonly property real barLimit: {
         const s = Settings.o.tempSensor;
         if (s === "gpu" && Gpu.temp > 0)
             return Gpu.tempLimit;
-        if (s === "nvme" && root.drives.length > 0)
-            return root.drives[0].limit;
+        if (s === "nvme" && root.drive)
+            return root.drive.limit;
         return root.cpuLimit;
     }
 
@@ -168,12 +169,14 @@ Singleton {
             if (!isFinite(v) || v <= 0)
                 return;
             const d = root.drives.slice();
-            if (d.length > 0)
-                d[0] = Object.assign({}, d[0], {
+            // A SATA drive may come first in the list.
+            const at = d.findIndex(x => x.name.startsWith("NVMe"));
+            if (at >= 0)
+                d[at] = Object.assign({}, d[at], {
                     value: v
                 });
             else
-                d.push({
+                d.unshift({
                     name: "NVMe",
                     value: v,
                     limit: 70

@@ -16,7 +16,8 @@ Singleton {
 
     function set(v) {
         root.value = Math.max(0.01, Math.min(1, v));
-        Quickshell.execDetached(["brightnessctl", "-q", "set", Math.round(root.value * 100) + "%"]);
+        // One at a time, the last one wins.
+        setter.run(["brightnessctl", "-q", "set", Math.round(root.value * 100) + "%"]);
     }
 
     // The keys, or another program, moved it: the kernel's file says so.
@@ -35,6 +36,9 @@ Singleton {
         }
     }
 
+    Cmd {
+        id: setter
+    }
     Cmd {
         id: probe
     }

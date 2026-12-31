@@ -38,7 +38,10 @@ Item {
             return "";
         if (v.startsWith("/"))
             return "file://" + v.split("/").map(encodeURIComponent).join("/");
-        return /^(file|image|https?):/.test(v) ? v : Quickshell.iconPath(v, true);
+        // Never from the network: whoever sends one would learn it was seen.
+        if (/^https?:/.test(v))
+            return "";
+        return /^(file|image):/.test(v) ? v : Quickshell.iconPath(v, true);
     }
     function read() {
         const n = root.notification;
@@ -46,7 +49,7 @@ Item {
             return;
         root.app = n.appName || I18n.t("notification");
         root.title = Notifs.summaryOf(n);
-        root.words = Notifs.bodyOf(n).replace(/<[^>]*>/g, "").trim();
+        root.words = Notifs.bodyOf(n);
         root.critical = Notifs.urgent(n);
         root.picture = Notifs.sealed ? "" : root.iconFor(n.image) || root.iconFor(n.appIcon) || root.iconFor(n.desktopEntry);
         const acts = Notifs.sealed ? [] : Array.from(n.actions ?? []);
@@ -57,11 +60,14 @@ Item {
     Connections {
         target: root.ours ? null : root.notification
         ignoreUnknownSignals: true
+        // Its program wrote it anew: the new words get their full time.
         function onSummaryChanged() {
             root.read();
+            root.remains = root.stay;
         }
         function onBodyChanged() {
             root.read();
+            root.remains = root.stay;
         }
     }
 
@@ -273,8 +279,10 @@ Item {
                 elide: Text.ElideRight
                 lineHeight: 1.15
             }
-            Row {
+            // Under one another when they are too long for one line.
+            Flow {
                 visible: root.buttons.length > 0
+                width: parent.width
                 spacing: Theme.s2
                 topPadding: 6
 
@@ -286,6 +294,7 @@ Item {
                         required property int index
                         ends: false
                         size: 28
+                        most: texts.width
                         text: modelData.text
                         primary: index === 0
                         onClicked: root.answer(modelData)

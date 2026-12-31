@@ -183,20 +183,18 @@ Item {
         root.lastT = -1;
     }
     onListeningChanged: {
-        Cava.watch(root.listening);
+        Sound.hold(root, root.listening, true);
         if (!root.listening)
             root.beat = 0;
     }
     Component.onCompleted: {
         root.rebuild();
         AmbientClock.hold(root, root.alive);
-        if (root.listening)
-            Cava.watch(true);
+        Sound.hold(root, root.listening, true);
     }
     Component.onDestruction: {
         AmbientClock.hold(root, false);
-        if (root.listening)
-            Cava.watch(false);
+        Sound.hold(root, false, true);
     }
     Connections {
         target: AmbientClock
@@ -210,13 +208,7 @@ Item {
             root.lastT = t;
             root.phase = (root.phase + Math.min(0.25, dt) * root.speedK) % 3600;
             if (root.listening) {
-                const l = Cava.levels;
-                const n = Math.min(4, l.length);
-                let bass = 0;
-                for (let i = 0; i < n; i++)
-                    bass += l[i];
-                bass = n > 0 ? bass / n : 0;
-                root.beat = Math.max(bass, root.beat * 0.8);
+                root.beat = Sound.bass * Sound.act;
             }
         }
     }
@@ -846,8 +838,15 @@ Item {
         }
     }
 
+    Notches {
+        id: notches
+    }
     WheelHandler {
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-        onWheel: event => Compositor.cycleWorkspace(event.angleDelta.y > 0 ? -1 : 1, root.output)
+        onWheel: event => {
+            const n = notches.take(event);
+            if (n !== 0)
+                Compositor.cycleWorkspace(n > 0 ? -1 : 1, root.output);
+        }
     }
 }

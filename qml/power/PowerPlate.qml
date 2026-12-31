@@ -278,7 +278,7 @@ FocusScope {
                 anchors.horizontalCenter: parent.horizontalCenter
                 // Kept in its place, so nothing below it moves.
                 opacity: root.picked.grave && root.windows > 0 ? 1 : 0
-                text: root.windows === 1 ? I18n.t("pwOpenOne") : I18n.t("pwOpen").arg(root.windows)
+                text: root.windows === 1 ? I18n.t("pwOpenOne") : I18n.many("pwOpen", root.windows)
                 font.pixelSize: 13
                 color: Theme.text2
             }

@@ -503,12 +503,23 @@ def main(cache, scenepic, *more):
         for e in every:
             one(e, cache, scenepic, make)
         return
-    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+    pool = concurrent.futures.ThreadPoolExecutor(2)
+    try:
         names = set(pool.map(lambda e: one(e, cache, scenepic), every))
+    finally:
+        # Told to stop (a game starts): what has not begun does not begin.
+        pool.shutdown(wait=False, cancel_futures=True)
     if every:
+        now = time.time()
         for n in os.listdir(cache):
-            if re.fullmatch(r"[0-9a-f]{20}((\.ink)?\.jpg|\.mkv|\.still)", n) and n[:20] not in names:
-                os.remove(os.path.join(cache, n))
+            if re.fullmatch(r"[0-9a-f]{20}((\.ink)?\.jpg|\.mkv|\.still)", n):
+                at = os.path.join(cache, n)
+                # One whose wallpaper is away (a drive not plugged in) waits
+                # two weeks from the last time it was seen.
+                if n[:20] in names:
+                    os.utime(at)
+                elif now - os.path.getmtime(at) > 14 * 86400:
+                    os.remove(at)
             # Left by one that was stopped half way.
             elif n.startswith("making-") and time.time() - os.path.getmtime(os.path.join(cache, n)) > 600:
                 shutil.rmtree(os.path.join(cache, n), ignore_errors=True)

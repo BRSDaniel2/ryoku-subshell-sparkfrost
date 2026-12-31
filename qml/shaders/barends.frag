@@ -217,7 +217,7 @@ void main() {
         }
     }
     // Each beat runs along the foot, in from the screen's edge.
-    if (beat >= 0.0) o.rgb += accent.rgb * exp(-sq((x - (1.0 - beat) * W) / 16.0)) * exp(-abs(y - bank) / 2.5) * (1.0 - beat) * 0.8 * s * max(sheet, ground);
+    if (beat >= 0.0) o.rgb += accent.rgb * exp(-sq((x - (1.0 - beat) * W) / 16.0)) * exp(-abs(y - bank) / 2.5) * (1.0 - beat) * min(1.0, beat * 11.0) * 0.8 * s * max(sheet, ground);
     // Glints, on the eave only: never by the words.
     float gx = floor(x / 31.0);
     vec2 gi = vec2(gx, 2.0), e = abs(vec2(x - (gx + 0.25 + 0.5 * eHash(gi + 3.0)) * 31.0, y - 2.5 - 2.5 * eHash(gi + 9.0)));

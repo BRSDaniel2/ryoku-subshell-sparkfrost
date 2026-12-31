@@ -26,6 +26,16 @@ Singleton {
         return entry[root.lang] ?? entry["en"] ?? key;
     }
 
+    // "%1 days" with how many; Romanian says "20 de zile" from twenty on, and
+    // again after each hundred. `shown` is the figure as written.
+    function many(key, n, shown) {
+        return root.t(key).replace("%1", String(shown ?? n) + (root.of(n) ? " de" : ""));
+    }
+    function of(n) {
+        const r = Math.abs(n) % 100;
+        return root.lang === "ro" && n !== 0 && (r === 0 || r >= 20);
+    }
+
     function cap(s) {
         return s.length > 0 ? s[0].toUpperCase() + s.slice(1) : s;
     }
@@ -54,6 +64,14 @@ Singleton {
     }
     function weekday(date) {
         return root.cap(date.toLocaleDateString(root.locale, "dddd"));
+    }
+    // "joi, 31 decembrie": without the year.
+    function dayMonth(date) {
+        if (root.lang === "ja")
+            return date.toLocaleDateString(root.locale, "M月d日 dddd");
+        if (root.lang === "en")
+            return date.toLocaleDateString(root.locale, "dddd, MMMM d");
+        return date.toLocaleDateString(root.locale, "dddd, d MMMM");
     }
     function monthYear(date) {
         if (root.lang === "ja")
@@ -796,6 +814,11 @@ Singleton {
                 ro: "Alege orașul din Setări → Limbă și loc",
                 en: "Choose your city in Settings → Language & place",
                 ja: "設定 → 言語と地域 で都市を選んでください"
+            },
+            "cityNone": {
+                ro: "Niciun oraș cu numele ăsta",
+                en: "No city by that name",
+                ja: "その名前の都市は見つかりません"
             },
             "weatherOffline": {
                 ro: "Vremea nu e disponibilă acum",
@@ -2115,24 +2138,44 @@ Singleton {
                 ja: "文字"
             },
             "secForm": {
-                ro: "Formă",
-                en: "Form",
-                ja: "形"
+                ro: "Cer și peisaj",
+                en: "Sky and landscape",
+                ja: "空と風景"
             },
             "secFigures": {
-                ro: "Cifre",
-                en: "Figures",
-                ja: "数値"
+                ro: "Cifre și tavă",
+                en: "Figures and tray",
+                ja: "数値とトレイ"
             },
             "secClock": {
-                ro: "Ceas și spații",
-                en: "Clock and workspaces",
-                ja: "時計とワークスペース"
+                ro: "Ceas și gheață",
+                en: "Clock and ice",
+                ja: "時計と氷"
             },
             "secReaction": {
-                ro: "Reacție la sunet",
-                en: "Sound reaction",
-                ja: "音への反応"
+                ro: "Reacția la muzică",
+                en: "Reaction to music",
+                ja: "音楽への反応"
+            },
+            "secVolume": {
+                ro: "Volum și melodii",
+                en: "Volume and tracks",
+                ja: "音量と曲"
+            },
+            "fpsLow": {
+                ro: "Cruță",
+                en: "Sparing",
+                ja: "節約"
+            },
+            "fpsMid": {
+                ro: "Echilibrat",
+                en: "Balanced",
+                ja: "標準"
+            },
+            "fpsHigh": {
+                ro: "Fin",
+                en: "Fine",
+                ja: "なめらか"
             },
             "secEq": {
                 ro: "Egalizator",
@@ -2160,9 +2203,9 @@ Singleton {
                 ja: "通知"
             },
             "secPresets": {
-                ro: "Copii și preseturi",
-                en: "Copies and presets",
-                ja: "バックアップとプリセット"
+                ro: "Copii",
+                en: "Backups",
+                ja: "バックアップ"
             },
             "secProfile": {
                 ro: "Profil",
@@ -2195,14 +2238,14 @@ Singleton {
                 ja: "面と煌めきのある氷の欠片"
             },
             "ambientFps": {
-                ro: "Cadre ambientale",
-                en: "Ambient frames",
-                ja: "アンビエントのフレーム"
+                ro: "Cât de fin se mișcă",
+                en: "How finely it moves",
+                ja: "動きのなめらかさ"
             },
             "ambientFpsDesc": {
-                ro: "Câte cadre pe secundă desenează bara cu muzică: praful de stele, unda, steaua și spațiile de lucru, și cât de des ascultă muzica. La 20 și 30, fără muzică, mișcarea lentă folosește mai puține. 60 e cel mai fin. Mai puține cruță procesorul",
-                en: "How many frames per second the bar draws with music: the stardust, the wave, the star and the workspaces, and how often it listens to the music. At 20 and 30 the slow motion without music uses fewer. 60 is the smoothest. Fewer spare the CPU",
-                ja: "音楽再生中のバーの毎秒フレーム数（星屑、波、星、ワークスペース）と音楽を聴く頻度。20と30では、音楽がない時はさらに減らします。60が最も滑らかです。少ないほど軽い"
+                ro: "Cruță: cel mult 20 de cadre pe secundă. Echilibrat: 60 cu muzică, 20 în liniște. Fin: 60 mereu. Pe baterie, cel mult 30",
+                en: "Sparing: 20 frames a second at most. Balanced: 60 with music, 20 when quiet. Fine: 60 always. On battery, 30 at most",
+                ja: "節約：最大20fps。標準：音楽中は60、静かな時は20。なめらか：常に60。バッテリー時は最大30"
             },
             "profileName": {
                 ro: "Nume",
@@ -2609,6 +2652,31 @@ Singleton {
                 en: "The file is in use. What you had before is the first copy in the list.",
                 ja: "読み込みました。直前の状態は一覧の先頭にあります。"
             },
+            "bkFail": {
+                ro: "Copia nu s-a putut face, așa că nu am schimbat nimic. Verifică locul liber de pe disc.",
+                en: "The copy could not be made, so nothing was changed. Check the free space on the disk.",
+                ja: "コピーを作成できなかったため、何も変更していません。ディスクの空き容量を確認してください。"
+            },
+            "cfgBroken": {
+                ro: "Fișierul de setări nu a putut fi citit",
+                en: "The settings file could not be read",
+                ja: "設定ファイルを読み込めませんでした"
+            },
+            "cfgBack": {
+                ro: "Am pus înapoi cea mai nouă copie.",
+                en: "The newest copy is back in place.",
+                ja: "最新のコピーに戻しました。"
+            },
+            "cfgFirst": {
+                ro: "Nu există o copie, așa că pornesc cu setările de la început.",
+                en: "There is no copy, so the first settings are used.",
+                ja: "コピーがないため初期設定で始めます。"
+            },
+            "cfgKept": {
+                ro: "Fișierul stricat e păstrat ca settings.broken.json.",
+                en: "The broken file is kept as settings.broken.json.",
+                ja: "壊れたファイルは settings.broken.json として残しています。"
+            },
             "bkBad": {
                 ro: "Fișierul lipsește sau nu e unul de la SparkFrost. Nu am schimbat nimic.",
                 en: "The file is missing or not one of SparkFrost's. Nothing was changed.",
@@ -2640,14 +2708,14 @@ Singleton {
                 ja: "電源メニュー"
             },
             "secPower": {
+                ro: "Blocare și oprire",
+                en: "Lock and power",
+                ja: "ロックと電源"
+            },
+            "powerTry": {
                 ro: "Meniul de oprire",
                 en: "Power menu",
                 ja: "電源メニュー"
-            },
-            "powerTry": {
-                ro: "Arată-l",
-                en: "Show it",
-                ja: "表示"
             },
             "powerTryDesc": {
                 ro: "Se deschide din centrul de control, din lansator sau cu o tastă",
@@ -2655,9 +2723,9 @@ Singleton {
                 ja: "コントロールセンター、ランチャー、またはキーで開きます"
             },
             "powerEffect": {
-                ro: "Gheață sau cerneală",
-                en: "Ice or ink",
-                ja: "氷または墨"
+                ro: "Meniu animat",
+                en: "Animated menu",
+                ja: "アニメーションメニュー"
             },
             "powerEffectDesc": {
                 ro: "Peceți și fundal animat; oprit, rămân butoane simple",
@@ -2675,9 +2743,9 @@ Singleton {
                 ja: "ログアウト・再起動・シャットダウンは二回押して実行"
             },
             "powerSkip": {
-                ro: "Ce arată",
-                en: "What it shows",
-                ja: "表示する項目"
+                ro: "Butoanele din meniu",
+                en: "Buttons in the menu",
+                ja: "メニューのボタン"
             },
             "powerSkipDesc": {
                 ro: "Apasă ca să ascunzi sau să arăți",
@@ -2685,9 +2753,9 @@ Singleton {
                 ja: "押して表示を切り替え"
             },
             "powerDim": {
-                ro: "Cât de întunecat",
-                en: "How dark",
-                ja: "背景の暗さ"
+                ro: "Fundalul meniului, cât de întunecat",
+                en: "Behind the menu, how dark",
+                ja: "メニューの背景の暗さ"
             },
             "powerDimDesc": {
                 ro: "Fundalul din spatele meniului",
@@ -3185,9 +3253,9 @@ Singleton {
                 ja: "特別な日を試す"
             },
             "skyDayTryDesc": {
-                ro: "O arată 20 de secunde pe bară",
-                en: "Shows it on the bar for 20 seconds",
-                ja: "バーに20秒間表示します"
+                ro: "O arată 20 de secunde pe bară și pe doc",
+                en: "Shows it on the bar and the dock for 20 seconds",
+                ja: "バーとドックに20秒間表示します"
             },
             "day_midnight": {
                 ro: "Anul Nou",
@@ -4260,9 +4328,9 @@ Singleton {
                 ja: "システム"
             },
             "secMiddle": {
-                ro: "Mijlocul barei",
-                en: "Middle of the bar",
-                ja: "バーの中央"
+                ro: "Mijloc și muzică",
+                en: "Middle and music",
+                ja: "中央と音楽"
             },
             "middle": {
                 ro: "Ce apare la muzică",
@@ -4885,9 +4953,9 @@ Singleton {
                 ja: "低いほど文字が読みやすくなります。"
             },
             "secOutput": {
-                ro: "Ieșirea",
-                en: "Output",
-                ja: "出力"
+                ro: "Căști și boxe",
+                en: "Headphones and speakers",
+                ja: "ヘッドホンとスピーカー"
             },
             "eqLayer": {
                 ro: "Corecție pentru ieșire",
@@ -4954,11 +5022,6 @@ Singleton {
                 en: "−2 dB at 125 and 250 Hz, for the extra bass a desk adds.",
                 ja: "机が足す低音のため125・250 Hzを−2 dB。"
             },
-            "secLoud": {
-                ro: "Volum mic",
-                en: "Low volume",
-                ja: "小音量"
-            },
             "eqLoudness": {
                 ro: "Bas la volum mic",
                 en: "Bass at low volume",
@@ -4990,9 +5053,9 @@ Singleton {
                 ja: "小音量の低音"
             },
             "secHearing": {
-                ro: "Protecția auzului",
+                ro: "Auz",
                 en: "Hearing",
-                ja: "聴覚の保護"
+                ja: "聴覚"
             },
             "hearOn": {
                 ro: "Doza de sunet",
@@ -5125,9 +5188,9 @@ Singleton {
                 ja: "プレイ中は不要な処理を止め、CPUとGPUをゲームに渡します。"
             },
             "secGameWhen": {
-                ro: "Când pornește",
-                en: "When it turns on",
-                ja: "いつ"
+                ro: "Mod joc",
+                en: "Game mode",
+                ja: "ゲームモード"
             },
             "gameNow": {
                 ro: "Mod joc acum",
@@ -5158,11 +5221,6 @@ Singleton {
                 ro: "Cât e deschisă fereastra unui joc (Steam, Proton, Wine sau unul cunoscut). Dacă îl oprești în timpul jocului, rămâne oprit până închizi jocul.",
                 en: "While a game's window is open (Steam, Proton, Wine or a known game). Turned off during a game, it stays off until the game closes.",
                 ja: "ゲームのウィンドウが開いている間。途中で切るとゲーム終了までオフ。"
-            },
-            "secGameWhat": {
-                ro: "Ce oprește",
-                en: "What it stops",
-                ja: "止めるもの"
             },
             "gameShell": {
                 ro: "Efectele SparkFrost",
@@ -5234,11 +5292,6 @@ Singleton {
                 en: "Off",
                 ja: "オフ"
             },
-            "secGameCost": {
-                ro: "Consum",
-                en: "Cost",
-                ja: "負荷"
-            },
             "gameCost": {
                 ro: "SparkFrost acum",
                 en: "SparkFrost now",
@@ -5288,11 +5341,6 @@ Singleton {
                 ro: "Înapoi",
                 en: "Back",
                 ja: "戻る"
-            },
-            "secTray": {
-                ro: "Tava",
-                en: "Tray",
-                ja: "トレイ"
             },
             "trayButton": {
                 ro: "Aplicații în fundal",
@@ -5510,7 +5558,7 @@ Singleton {
                 ja: "星"
             },
             "secSpaces": {
-                ro: "Spațiile de lucru",
+                ro: "Spații de lucru",
                 en: "Workspaces",
                 ja: "ワークスペース"
             },
@@ -6085,9 +6133,9 @@ Singleton {
                 ja: "設定済み"
             },
             "secAlarms": {
-                ro: "Alarme și cronometre",
-                en: "Alarms and timers",
-                ja: "アラームとタイマー"
+                ro: "Alarme",
+                en: "Alarms",
+                ja: "アラーム"
             },
             "alHint": {
                 ro: "20 min pizza · alarmă 7:30 zilnic",
@@ -6480,9 +6528,9 @@ Singleton {
                 ja: "マウスとキーボードが1分間使われない時（画面ロックや消灯中も）、またはすべての画面が全画面表示の時は、星やちり、輪が止まります。操作すると再び動きます。"
             },
             "secUpdates": {
-                ro: "Actualizări",
-                en: "Updates",
-                ja: "アップデート"
+                ro: "Versiune",
+                en: "Version",
+                ja: "バージョン"
             },
             "updates": {
                 ro: "Versiuni noi",
@@ -6613,11 +6661,6 @@ Singleton {
                 ro: "Trage aici o fereastră",
                 en: "Drag a window here",
                 ja: "ここへウィンドウをドラッグ"
-            },
-            "secHealth": {
-                ro: "Stabilitate",
-                en: "Stability",
-                ja: "安定"
             },
             "healthRow": {
                 ro: "Quickshell și Qt",
@@ -7335,9 +7378,9 @@ Singleton {
                 ja: "文字が一瞬色ずれする"
             },
             "secPlates": {
-                ro: "Ramele panourilor",
-                en: "Panel plates",
-                ja: "パネルの枠"
+                ro: "Panouri",
+                en: "Panels",
+                ja: "パネル"
             },
             "plateFlare": {
                 ro: "Steaua de la deschidere",
@@ -7579,15 +7622,20 @@ Singleton {
                 en: "Added to your themes",
                 ja: "テーマに追加しました"
             },
+            "themeFull": {
+                ro: "Ai deja %1 teme salvate; scoate una ca să intre alta",
+                en: "You already keep %1 themes; remove one to make room",
+                ja: "保存できるテーマは %1 個までです。どれかを削除してください"
+            },
             "themeFailed": {
                 ro: "Nu s-a putut: fișierul lipsește sau nu e o temă",
                 en: "That did not work: the file is missing or is not a theme",
                 ja: "ファイルがないか、テーマではありません"
             },
             "secGameLog": {
-                ro: "Jurnal de joc",
-                en: "Game journal",
-                ja: "プレイ記録"
+                ro: "Jurnal și consum",
+                en: "Journal and cost",
+                ja: "記録と負荷"
             },
             "gameLog": {
                 ro: "Ține minte cât joci",
@@ -7958,6 +8006,906 @@ Singleton {
                 ro: "Mai puține",
                 en: "Fewer",
                 ja: "閉じる"
+            },
+            "ckSunset": {
+                ro: "Apus",
+                en: "Sunset",
+                ja: "日の入り"
+            },
+            "ckSunrise": {
+                ro: "Răsărit",
+                en: "Sunrise",
+                ja: "日の出"
+            },
+            "tab_desk": {
+                ro: "Pe ecran",
+                en: "On screen",
+                ja: "画面"
+            },
+            "deskPageDesc": {
+                ro: "Ceas, GitHub, noutăți și bannerul tău cu notițe, plus playerul peste jocuri",
+                en: "Clock, GitHub, news and your banner with notes, and the player over games",
+                ja: "時計・GitHub・ニュース・メモ付きバナーと、ゲーム上のプレーヤー"
+            },
+            "secDesk": {
+                ro: "Desktop",
+                en: "Desktop",
+                ja: "デスクトップ"
+            },
+            "secGit": {
+                ro: "GitHub",
+                en: "GitHub",
+                ja: "GitHub"
+            },
+            "secNews": {
+                ro: "Noutăți",
+                en: "News",
+                ja: "ニュース"
+            },
+            "secPlayer": {
+                ro: "Player",
+                en: "Player",
+                ja: "プレーヤー"
+            },
+            "wgClock": {
+                ro: "Ceas",
+                en: "Clock",
+                ja: "時計"
+            },
+            "wgClockDesc": {
+                ro: "Cu anotimpul și vremea",
+                en: "With season and weather",
+                ja: "季節と天気つき"
+            },
+            "wgClockShape": {
+                ro: "Forma ceasului",
+                en: "The clock's shape",
+                ja: "時計の形"
+            },
+            "wgClockShapeDesc": {
+                ro: "Își ia culorile din temă sau din wallpaper",
+                en: "Takes its colours from the theme or the wallpaper",
+                ja: "色はテーマか壁紙に合わせます"
+            },
+            "wgShape_day": {
+                ro: "Ziua",
+                en: "Day",
+                ja: "一日"
+            },
+            "wgShape_dial": {
+                ro: "Cadran",
+                en: "Dial",
+                ja: "文字盤"
+            },
+            "wgShape_plate": {
+                ro: "Placă",
+                en: "Plate",
+                ja: "札"
+            },
+            "wgGit": {
+                ro: "GitHub",
+                en: "GitHub",
+                ja: "GitHub"
+            },
+            "wgGitDesc": {
+                ro: "Anul tău în pătrățele",
+                en: "Your year in squares",
+                ja: "一年の活動"
+            },
+            "wgMe": {
+                ro: "Banner și poză",
+                en: "Banner and portrait",
+                ja: "バナーと肖像"
+            },
+            "wgMeDesc": {
+                ro: "Clic: notițe și știri",
+                en: "Press: notes and news",
+                ja: "押すとメモとニュース"
+            },
+            "secMe": {
+                ro: "Bannerul de pe desktop",
+                en: "The banner on the desktop",
+                ja: "デスクトップのバナー"
+            },
+            "meBanner": {
+                ro: "Imaginea bannerului",
+                en: "The banner's picture",
+                ja: "バナーの画像"
+            },
+            "meBannerDesc": {
+                ro: "Gol: bannerul din profil; fără unul, peisajul ceasului.",
+                en: "Empty: the profile's banner; without one, the clock's landscape.",
+                ja: "空欄ならプロフィールのバナー、なければ時計の風景。"
+            },
+            "meBannerHint": {
+                ro: "Bannerul din profil",
+                en: "The profile's banner",
+                ja: "プロフィールのバナー"
+            },
+            "meBannerY": {
+                ro: "Ce se vede din imagine",
+                en: "What part of it shows",
+                ja: "見せる位置"
+            },
+            "meBannerYDesc": {
+                ro: "0% partea de sus, 100% partea de jos.",
+                en: "0% is its top, 100% its foot.",
+                ja: "0% は上端、100% は下端。"
+            },
+            "meFrame": {
+                ro: "Rama bannerului",
+                en: "The banner's frame",
+                ja: "バナーの枠"
+            },
+            "meFrameDesc": {
+                ro: "Merge în jurul bannerului și al pozei.",
+                en: "It goes round the banner and the portrait.",
+                ja: "バナーと肖像を囲みます。"
+            },
+            "meFirst": {
+                ro: "Ce apare la clic",
+                en: "What a press opens",
+                ja: "押すと開くもの"
+            },
+            "meFirstDesc": {
+                ro: "La restul ajungi din butoanele de lângă poză.",
+                en: "The buttons beside the portrait go to the rest.",
+                ja: "ほかは肖像の横のボタンから。"
+            },
+            "meLast": {
+                ro: "Ultima",
+                en: "The last one",
+                ja: "前回"
+            },
+            "me_notes": {
+                ro: "Notițe",
+                en: "Notes",
+                ja: "メモ"
+            },
+            "me_news": {
+                ro: "Știri",
+                en: "News",
+                ja: "ニュース"
+            },
+            "me_sites": {
+                ro: "Site-uri",
+                en: "Sites",
+                ja: "サイト"
+            },
+            "meNew": {
+                ro: "Notiță nouă",
+                en: "New note",
+                ja: "新しいメモ"
+            },
+            "meNotesHint": {
+                ro: "Aici stau notițele tale. Fiecare are culoarea, hârtia și literele ei.",
+                en: "Your notes live here, each with its own colour, paper and letters.",
+                ja: "ここにメモが並びます。色も紙も文字もそれぞれに。"
+            },
+            "meSealed": {
+                ro: "Fișierul cu notițe nu poate fi citit, așa că nu scriu peste el.",
+                en: "The notes' file cannot be read, so nothing is written over it.",
+                ja: "メモのファイルを読めないため、上書きしません。"
+            },
+            "meHidden": {
+                ro: "Notițele sunt ascunse cât ești în direct.",
+                en: "Notes are hidden while you stream.",
+                ja: "配信中はメモを隠しています。"
+            },
+            "meFull": {
+                ro: "Lista de notițe e plină. Șterge una ca să mai încapă.",
+                en: "The list of notes is full. Delete one to make room.",
+                ja: "メモがいっぱいです。1つ削除すると追加できます。"
+            },
+            "meLong": {
+                ro: "Notița e plină: ce e în plus nu s-a scris.",
+                en: "The note is full: the rest was not written.",
+                ja: "メモの上限です。超えた分は書き込まれていません。"
+            },
+            "meNoted": {
+                ro: "Pusă în notițe.",
+                en: "Put in the notes.",
+                ja: "メモに入れました。"
+            },
+            "meGone": {
+                ro: "Notița a fost ștearsă.",
+                en: "The note was deleted.",
+                ja: "メモを削除しました。"
+            },
+            "meBack": {
+                ro: "Adu-o înapoi",
+                en: "Bring it back",
+                ja: "元に戻す"
+            },
+            "meWrite": {
+                ro: "Scrie aici…",
+                en: "Write here…",
+                ja: "ここに書く…"
+            },
+            "ghCopy": {
+                ro: "Copiază",
+                en: "Copy",
+                ja: "コピー"
+            },
+            "mePin": {
+                ro: "Ține-o sus",
+                en: "Keep it on top",
+                ja: "上に固定"
+            },
+            "meTodo": {
+                ro: "Rând de bifat",
+                en: "A line to tick",
+                ja: "チェック項目"
+            },
+            "meSmaller": {
+                ro: "Litere mai mici",
+                en: "Smaller letters",
+                ja: "文字を小さく"
+            },
+            "meLarger": {
+                ro: "Litere mai mari",
+                en: "Larger letters",
+                ja: "文字を大きく"
+            },
+            "meAlign": {
+                ro: "Alinierea",
+                en: "Alignment",
+                ja: "文字揃え"
+            },
+            "meBright": {
+                ro: "Hârtie deschisă sau închisă",
+                en: "Light or dark paper",
+                ja: "明るい紙・暗い紙"
+            },
+            "meLook": {
+                ro: "Culoare, hârtie, litere",
+                en: "Colour, paper, letters",
+                ja: "色・紙・文字"
+            },
+            "meCopyLink": {
+                ro: "Copiază adresa",
+                en: "Copy the address",
+                ja: "アドレスをコピー"
+            },
+            "meToNotes": {
+                ro: "Pune în notițe",
+                en: "Put in the notes",
+                ja: "メモに入れる"
+            },
+            "meSiteField": {
+                ro: "Adresa unui site, de ex. ryoku.dev",
+                en: "A site's address, e.g. ryoku.dev",
+                ja: "サイトのアドレス 例 ryoku.dev"
+            },
+            "meSitesHint": {
+                ro: "Lipește adresa unui site și noutățile lui apar aici.",
+                en: "Paste a site's address and its news show up here.",
+                ja: "サイトのアドレスを貼ると、その新着がここに出ます。"
+            },
+            "meSiteNone": {
+                ro: "Nu am găsit noutăți la adresa asta. Încearcă pagina de știri sau de blog a site-ului.",
+                en: "No news found at this address. Try the site's news or blog page.",
+                ja: "このアドレスに新着が見つかりません。ニュースやブログのページを試してください。"
+            },
+            "nwEvery": {
+                ro: "Toate",
+                en: "All",
+                ja: "すべて"
+            },
+            "paper_plain": {
+                ro: "Simplă",
+                en: "Plain",
+                ja: "無地"
+            },
+            "paper_lines": {
+                ro: "Cu linii",
+                en: "Lined",
+                ja: "罫線"
+            },
+            "paper_grid": {
+                ro: "Cu pătrățele",
+                en: "Squared",
+                ja: "方眼"
+            },
+            "paper_dots": {
+                ro: "Cu puncte",
+                en: "Dotted",
+                ja: "点"
+            },
+            "paper_aurora": {
+                ro: "Auroră",
+                en: "Aurora",
+                ja: "オーロラ"
+            },
+            "paper_sea": {
+                ro: "Mare și soare",
+                en: "Sea and sun",
+                ja: "海と日"
+            },
+            "paper_petals": {
+                ro: "Petale",
+                en: "Petals",
+                ja: "花びら"
+            },
+            "paper_snow": {
+                ro: "Fulgi",
+                en: "Snow",
+                ja: "雪"
+            },
+            "wgNews": {
+                ro: "Noutăți",
+                en: "News",
+                ja: "ニュース"
+            },
+            "wgNewsDesc": {
+                ro: "Din sursele alese",
+                en: "From chosen sources",
+                ja: "選んだ配信元から"
+            },
+            "wgSize": {
+                ro: "Mărime",
+                en: "Size",
+                ja: "大きさ"
+            },
+            "wgSizeDesc": {
+                ro: "Pentru toate. Pe desktop le muți cu mouse-ul.",
+                en: "For all of them. On the desktop, drag them with the mouse.",
+                ja: "すべて共通。デスクトップではマウスで動かせます。"
+            },
+            "wgHome": {
+                ro: "Locul lor",
+                en: "Their place",
+                ja: "位置"
+            },
+            "wgHomeDesc": {
+                ro: "Înapoi unde au fost la început",
+                en: "Back to where they first were",
+                ja: "最初の位置に戻します"
+            },
+            "wgHomeDo": {
+                ro: "Pune la loc",
+                en: "Put back",
+                ja: "戻す"
+            },
+            "ghName": {
+                ro: "Cont",
+                en: "Account",
+                ja: "アカウント"
+            },
+            "ghNameDesc": {
+                ro: "Numele de pe GitHub: arată doar ce e public. Cu contul conectat vezi și ce te așteaptă, proiectele private și notificările.",
+                en: "The name on GitHub shows only what is public. With the account linked you also see what waits for you, private projects and notifications.",
+                ja: "名前だけなら公開情報のみ。アカウントを接続すると、待っているもの・非公開・通知も表示します。"
+            },
+            "ghByGh": {
+                ro: "Conectat ca %1 prin programul gh. SparkFrost nu vede cheia ta.",
+                en: "Signed in as %1 through the gh program. SparkFrost never sees your key.",
+                ja: "gh 経由で %1 として接続中。鍵は SparkFrost には渡りません。"
+            },
+            "gh_you": {
+                ro: "Pentru tine",
+                en: "For you",
+                ja: "あなた宛"
+            },
+            "ghNone_you": {
+                ro: "Nimic nu te așteaptă",
+                en: "Nothing waits for you",
+                ja: "待っているものはありません"
+            },
+            "ghBack": {
+                ro: "ți s-au cerut schimbări",
+                en: "changes were asked for",
+                ja: "修正を求められています"
+            },
+            "ghFailedChecks": {
+                ro: "verificările au picat",
+                en: "its checks failed",
+                ja: "チェックが失敗しました"
+            },
+            "ghReady": {
+                ro: "aprobată, o poți uni",
+                en: "approved, ready to merge",
+                ja: "承認済み、マージできます"
+            },
+            "ghBroken": {
+                ro: "verificările au picat pe ramura principală",
+                en: "checks fail on the main branch",
+                ja: "メインブランチのチェックが失敗しています"
+            },
+            "ghGiven": {
+                ro: "ți-a fost dată ție",
+                en: "assigned to you",
+                ja: "あなたの担当"
+            },
+            "ghActions": {
+                ro: "Rulări",
+                en: "Actions",
+                ja: "アクション"
+            },
+            "ghClone": {
+                ro: "Copiază adresa pentru clonat",
+                en: "Copy the clone address",
+                ja: "クローン用アドレスをコピー"
+            },
+            "ghCopied": {
+                ro: "Copiat",
+                en: "Copied",
+                ja: "コピーしました"
+            },
+            "ghFiles": {
+                ro: "Fișierele schimbate",
+                en: "Changed files",
+                ja: "変更されたファイル"
+            },
+            "ghChecks": {
+                ro: "Verificările",
+                en: "Checks",
+                ja: "チェック"
+            },
+            "ghNew": {
+                ro: "Repo nou",
+                en: "New repo",
+                ja: "新規リポジトリ"
+            },
+            "ghStars": {
+                ro: "Stele",
+                en: "Stars",
+                ja: "スター"
+            },
+            "ghConnect": {
+                ro: "Conectează contul",
+                en: "Link account",
+                ja: "アカウントを接続"
+            },
+            "ghJustName": {
+                ro: "Doar cu numele",
+                en: "By name only",
+                ja: "名前だけで"
+            },
+            "ghAsking": {
+                ro: "Cer un cod de la GitHub…",
+                en: "Asking GitHub for a code…",
+                ja: "GitHub にコードを要求中…"
+            },
+            "ghCodeDo": {
+                ro: "Lipește codul pe pagina GitHub. Aici se leagă singur.",
+                en: "Paste the code on GitHub's page. This links by itself.",
+                ja: "GitHub のページにコードを貼り付けると、自動で接続します。"
+            },
+            "ghEnter": {
+                ro: "Copiază codul și deschide GitHub",
+                en: "Copy the code and open GitHub",
+                ja: "コードをコピーして GitHub を開く"
+            },
+            "ghFailed": {
+                ro: "Contul nu s-a legat. Verifică internetul și încearcă din nou.",
+                en: "The account was not linked. Check the network and try again.",
+                ja: "接続できませんでした。ネットワークを確認して再試行してください。"
+            },
+            "ghMissing": {
+                ro: "Contul se leagă prin programul gh, care lipsește. Instalează pachetul github-cli (uneori se numește gh), apoi încearcă din nou.",
+                en: "Accounts are linked by the gh program, which is missing. Install the package github-cli (sometimes called gh), then try again.",
+                ja: "接続には gh が必要です。パッケージ github-cli（gh という名前の場合もあります）を入れてから再試行してください。"
+            },
+            "ghTryAgain": {
+                ro: "Încearcă din nou",
+                en: "Try again",
+                ja: "再試行"
+            },
+            "ghGiveUp": {
+                ro: "Renunță",
+                en: "Cancel",
+                ja: "キャンセル"
+            },
+            "ghPic": {
+                ro: "Poza",
+                en: "Picture",
+                ja: "写真"
+            },
+            "ghPicDesc": {
+                ro: "Gol: cea de pe GitHub",
+                en: "Empty: the one on GitHub",
+                ja: "空欄なら GitHub の写真"
+            },
+            "ghPicHint": {
+                ro: "cea de pe GitHub",
+                en: "the one on GitHub",
+                ja: "GitHub の写真"
+            },
+            "ghFrame": {
+                ro: "Rama",
+                en: "Frame",
+                ja: "フレーム"
+            },
+            "ghFrameDesc": {
+                ro: "În jurul tabelului și al pozei; apar și cele făcute de tine",
+                en: "Round the card and the picture; your own are here too",
+                ja: "カードと写真を囲みます。自作のものも選べます"
+            },
+            "ghFrame_auto": {
+                ro: "A ediției",
+                en: "Edition's",
+                ja: "標準"
+            },
+            "ghFrame_none": {
+                ro: "Fără",
+                en: "None",
+                ja: "なし"
+            },
+            "ghFrame_own": {
+                ro: "A ta",
+                en: "Yours",
+                ja: "自作"
+            },
+            "ghFrameMake": {
+                ro: "Fă una",
+                en: "Make one",
+                ja: "作る"
+            },
+            "ghNameHint": {
+                ro: "nume",
+                en: "name",
+                ja: "名前"
+            },
+            "ghAgain": {
+                ro: "Citește din nou",
+                en: "Read again",
+                ja: "再読み込み"
+            },
+            "ghReadingShort": {
+                ro: "Citesc…",
+                en: "Reading…",
+                ja: "読込中…"
+            },
+            "gh_projects": {
+                ro: "Proiecte",
+                en: "Projects",
+                ja: "プロジェクト"
+            },
+            "gh_asks": {
+                ro: "Cereri",
+                en: "Requests",
+                ja: "依頼"
+            },
+            "gh_issues": {
+                ro: "Probleme",
+                en: "Issues",
+                ja: "課題"
+            },
+            "gh_news": {
+                ro: "Notificări",
+                en: "Notifications",
+                ja: "通知"
+            },
+            "ghNone_projects": {
+                ro: "Niciun proiect încă",
+                en: "No projects yet",
+                ja: "プロジェクトはまだありません"
+            },
+            "ghNone_asks": {
+                ro: "Nicio cerere deschisă",
+                en: "No open requests",
+                ja: "未処理の依頼はありません"
+            },
+            "ghNone_issues": {
+                ro: "Nicio problemă deschisă",
+                en: "No open issues",
+                ja: "未解決の課題はありません"
+            },
+            "ghNone_news": {
+                ro: "Nimic nou pe GitHub",
+                en: "Nothing new on GitHub",
+                ja: "新しい通知はありません"
+            },
+            "ghWaitsYou": {
+                ro: "așteaptă verificarea ta",
+                en: "waits for your review",
+                ja: "あなたの確認待ち"
+            },
+            "ghDraft": {
+                ro: "ciornă",
+                en: "draft",
+                ja: "下書き"
+            },
+            "ghGood": {
+                ro: "aprobată",
+                en: "approved",
+                ja: "承認済み"
+            },
+            "ghOffline": {
+                ro: "Nu ajung la GitHub. Încerc din nou în două minute.",
+                en: "GitHub cannot be reached. Trying again in two minutes.",
+                ja: "GitHub に接続できません。2分後に再試行します。"
+            },
+            "ghNobody": {
+                ro: "Leagă-ți contul și vezi aici anul tău, proiectele și ce te așteaptă.",
+                en: "Link your account to see your year, your projects and what waits for you here.",
+                ja: "アカウントを接続すると、一年の記録、プロジェクト、待っているものがここに表示されます。"
+            },
+            "ghReading": {
+                ro: "Citesc de pe GitHub…",
+                en: "Reading from GitHub…",
+                ja: "GitHub から読込中…"
+            },
+            "ghStreak": {
+                ro: "%1 zile la rând",
+                en: "%1 days in a row",
+                ja: "%1日連続"
+            },
+            "ghNothing": {
+                ro: "nimic",
+                en: "nothing",
+                ja: "なし"
+            },
+            "ghOne": {
+                ro: "o contribuție",
+                en: "1 contribution",
+                ja: "1件"
+            },
+            "ghMany": {
+                ro: "%1 contribuții",
+                en: "%1 contributions",
+                ja: "%1件"
+            },
+            "agoMin": {
+                ro: "%1 min",
+                en: "%1 min",
+                ja: "%1分"
+            },
+            "agoHour": {
+                ro: "%1 h",
+                en: "%1 h",
+                ja: "%1時間"
+            },
+            "agoDay": {
+                ro: "%1 z",
+                en: "%1 d",
+                ja: "%1日"
+            },
+            "agoMonth1": {
+                ro: "1 lună",
+                en: "1 mo",
+                ja: "1か月"
+            },
+            "agoYear1": {
+                ro: "1 an",
+                en: "1 y",
+                ja: "1年"
+            },
+            "agoMonth": {
+                ro: "%1 luni",
+                en: "%1 mo",
+                ja: "%1か月"
+            },
+            "agoYear": {
+                ro: "%1 ani",
+                en: "%1 y",
+                ja: "%1年"
+            },
+            "nwTitle": {
+                ro: "Noutăți",
+                en: "News",
+                ja: "ニュース"
+            },
+            "nwAll": {
+                ro: "Toate",
+                en: "All",
+                ja: "すべて"
+            },
+            "nwPick": {
+                ro: "Alege surse",
+                en: "Pick sources",
+                ja: "配信元を選ぶ"
+            },
+            "nwNoFeeds": {
+                ro: "Nicio sursă aleasă",
+                en: "No source chosen",
+                ja: "配信元が選ばれていません"
+            },
+            "nwReading": {
+                ro: "Citesc noutățile…",
+                en: "Reading the news…",
+                ja: "読込中…"
+            },
+            "nwNone": {
+                ro: "Nu ajung la surse acum. Încerc din nou în câteva minute.",
+                en: "The sources cannot be reached now. Trying again in a few minutes.",
+                ja: "配信元に接続できません。数分後に再試行します。"
+            },
+            "newsFrom": {
+                ro: "Surse",
+                en: "Sources",
+                ja: "配信元"
+            },
+            "newsFromDesc": {
+                ro: "Citite la o jumătate de oră, doar cât noutățile sunt pe ecran. GitHub aduce notificările tale.",
+                en: "Read every half an hour, only while the news are on the screen. GitHub brings your notifications.",
+                ja: "ニュース表示中のみ30分ごとに読込。GitHub は通知を表示します。"
+            },
+            "newsOwn": {
+                ro: "Site-urile tale",
+                en: "Your own sites",
+                ja: "自分の配信元"
+            },
+            "newsOwnDesc": {
+                ro: "Adresa oricărui site. Noutățile lui le găsesc singur.",
+                en: "The address of any site. Its news are found by themselves.",
+                ja: "どのサイトのアドレスでも。新着は自動で見つけます。"
+            },
+            "mpOn": {
+                ro: "Player peste jocuri",
+                en: "Player over games",
+                ja: "ゲーム上のプレーヤー"
+            },
+            "mpOnDesc": {
+                ro: "Vine din margine peste orice, și peste un joc pe tot ecranul. Rotița pe el trece la următorul, iar jos, pe volum, dă volumul.",
+                en: "Comes from the edge over anything, a full-screen game too. The wheel over it goes to the next one, and low, over the volume, turns the volume.",
+                ja: "全画面のゲーム上にも画面端から現れます。上でホイールを回すと次へ、下の音量の上では音量が変わります。"
+            },
+            "mpTry": {
+                ro: "Arată",
+                en: "Show",
+                ja: "表示"
+            },
+            "mpButtons": {
+                ro: "Butoane",
+                en: "Buttons",
+                ja: "ボタン"
+            },
+            "mpButtonsDesc": {
+                ro: "Pe lângă înapoi, pauză și înainte: amestecă, repetă, volum, alt player",
+                en: "Besides back, pause and next: shuffle, repeat, volume, other player",
+                ja: "戻る・再生・次へに加えて：シャッフル・リピート・音量・切替"
+            },
+            "mpVolume": {
+                ro: "Volum",
+                en: "Volume",
+                ja: "音量"
+            },
+            "mpPlayers": {
+                ro: "Alt player",
+                en: "Other player",
+                ja: "プレーヤー切替"
+            },
+            "mpSide": {
+                ro: "Vine din",
+                en: "Comes from",
+                ja: "現れる側"
+            },
+            "mpSideDesc": {
+                ro: "Marginea ecranului",
+                en: "Which edge of the screen",
+                ja: "画面のどちらの端か"
+            },
+            "mpStay": {
+                ro: "Cât stă",
+                en: "How long it stays",
+                ja: "表示時間"
+            },
+            "mpStayDesc": {
+                ro: "Nu pleacă cât ții mouse-ul pe el",
+                en: "It does not go while the pointer is on it",
+                ja: "ポインターを乗せている間は消えません"
+            },
+            "mpStays": {
+                ro: "Rămâne",
+                en: "Stays",
+                ja: "そのまま"
+            },
+            "mpSong": {
+                ro: "La melodie nouă",
+                en: "At a new song",
+                ja: "曲が変わったら"
+            },
+            "mpSongDesc": {
+                ro: "Apare singur când se schimbă melodia",
+                en: "It comes by itself when the song changes",
+                ja: "曲が変わると自動で現れます"
+            },
+            "mpKeys": {
+                ro: "Taste",
+                en: "Keys",
+                ja: "キー"
+            },
+            "mpKeysDesc": {
+                ro: "Merg și din joc. Chemat cu tasta lui, playerul se dă din săgeți, Spațiu și Esc, iar mouse-ul e liber.",
+                en: "They work from a game too. Called by its key, the player answers to the arrows, Space and Esc, and the mouse is free.",
+                ja: "ゲーム中も使えます。キーで呼ぶと矢印・スペース・Esc で操作でき、マウスも使えます。"
+            },
+            "mpKeysOwn": {
+                ro: "Pune comanda lângă tastele dorite, în fișierul compozitorului tău",
+                en: "Put the command next to the keys you want, in your compositor's file",
+                ja: "使いたいキーに、このコマンドをコンポジターの設定で割り当ててください"
+            },
+            "mp_toggle": {
+                ro: "Arată sau ascunde",
+                en: "Show or hide",
+                ja: "表示・非表示"
+            },
+            "mp_play": {
+                ro: "Redă sau pauză",
+                en: "Play or pause",
+                ja: "再生・一時停止"
+            },
+            "mp_next": {
+                ro: "Următoarea",
+                en: "Next",
+                ja: "次の曲"
+            },
+            "mp_previous": {
+                ro: "Anterioara",
+                en: "Previous",
+                ja: "前の曲"
+            },
+            "mp_up": {
+                ro: "Mai tare",
+                en: "Louder",
+                ja: "音量を上げる"
+            },
+            "mp_down": {
+                ro: "Mai încet",
+                en: "Quieter",
+                ja: "音量を下げる"
+            },
+            "mp_player": {
+                ro: "Alt player",
+                en: "Other player",
+                ja: "プレーヤー切替"
+            },
+            "mpPress": {
+                ro: "Apasă tastele…",
+                en: "Press the keys…",
+                ja: "キーを押して…"
+            },
+            "mpAlone": {
+                ro: "Ține și SUPER, CTRL sau ALT: %1 singură nu ar mai merge la scris",
+                en: "Hold SUPER, CTRL or ALT too: %1 alone would be lost for writing",
+                ja: "SUPER・CTRL・ALT と一緒に押してください（%1 だけでは入力できなくなります）"
+            },
+            "mpOdd": {
+                ro: "Tasta asta nu poate fi folosită. Încearcă alta.",
+                en: "This key cannot be used. Try another.",
+                ja: "このキーは使えません。別のキーを押してください"
+            },
+            "mpNoKey": {
+                ro: "Nicio tastă",
+                en: "No keys",
+                ja: "未設定"
+            },
+            "mpTaken": {
+                ro: "Ocupată deja: %1",
+                en: "Taken already: %1",
+                ja: "使用中：%1"
+            },
+            "mpNoBind": {
+                ro: "Ryoku nu a putut pune tasta",
+                en: "Ryoku could not set the keys",
+                ja: "設定できませんでした"
+            },
+            "mpNothing": {
+                ro: "Nu cântă nimic",
+                en: "Nothing plays",
+                ja: "再生なし"
+            },
+            "mpNothingDesc": {
+                ro: "Pornește muzica în orice aplicație",
+                en: "Start music in any app",
+                ja: "どのアプリでも再生できます"
+            },
+            "playPause": {
+                ro: "Redă sau pauză",
+                en: "Play or pause",
+                ja: "再生・一時停止"
+            },
+            "live": {
+                ro: "În direct",
+                en: "Live",
+                ja: "ライブ"
+            },
+            "add": {
+                ro: "Adaugă",
+                en: "Add",
+                ja: "追加"
             }
         })
 }

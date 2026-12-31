@@ -17,7 +17,9 @@ Singleton {
     // [{ id, kind, at (ms), span (s), hour, minute, every, label }], soonest first
     property var list: []
     property bool loaded: false
-    property var ringing: null
+    // The file is there and cannot be read: it is not written over.
+    property bool sealed: false
+    property var ringing: []
     readonly property int count: root.list.length
 
     function read(text) {
@@ -41,7 +43,7 @@ Singleton {
     function put(list) {
         root.list = list.slice().sort((a, b) => a.at - b.at).slice(0, 50);
         saved.items = root.list;
-        if (!ShellState.retired)
+        if (!ShellState.retired && !root.sealed)
             file.writeAdapter();
         root.aim();
     }
@@ -129,13 +131,13 @@ Singleton {
             {
                 identifier: "stop",
                 text: I18n.t("alStop"),
-                invoke: () => root.quiet()
+                invoke: () => root.hush(card)
             },
             {
                 identifier: "later",
                 text: I18n.t("alLater"),
                 invoke: () => {
-                    root.quiet();
+                    root.hush(card);
                     root.add({
                         kind: "timer",
                         span: 300,
@@ -145,12 +147,19 @@ Singleton {
             }
         ];
         Notifs.show(card);
-        root.ringing = card;
-        if (!late)
-            root.play();
+        if (late)
+            return;
+        root.ringing = root.ringing.concat([card]);
+        root.play();
+    }
+    // Stopping one leaves another that rings with it ringing.
+    function hush(card) {
+        root.ringing = root.ringing.filter(c => c !== card && Notifs.popups.includes(c));
+        if (root.ringing.length === 0)
+            root.quiet();
     }
     function quiet() {
-        root.ringing = null;
+        root.ringing = [];
         root.playing = false;
         player.running = false;
         limit.stop();
@@ -200,10 +209,7 @@ Singleton {
     Timer {
         id: limit
         interval: 120000
-        onTriggered: {
-            root.playing = false;
-            player.running = false;
-        }
+        onTriggered: root.quiet()
     }
     Process {
         id: player
@@ -242,11 +248,21 @@ Singleton {
         path: root.stateDir + "/alarms.json"
         printErrors: false
         onLoaded: {
+            root.sealed = false;
+            // Cut short or not ours: kept beside before anything is written.
+            try {
+                JSON.parse(file.text());
+            } catch (e) {
+                Quickshell.execDetached(["cp", "-p", file.path, file.path + ".broken"]);
+            }
             root.list = Array.from(saved.items ?? []).filter(a => a && isFinite(a.at)).sort((a, b) => a.at - b.at);
             root.loaded = true;
             root.aim();
         }
-        onLoadFailed: root.loaded = true
+        onLoadFailed: error => {
+            root.sealed = error !== FileViewError.FileNotFound;
+            root.loaded = true;
+        }
         JsonAdapter {
             id: saved
             property var items: []

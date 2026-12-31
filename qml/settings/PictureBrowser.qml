@@ -37,7 +37,12 @@ Item {
 
     readonly property string home: Quickshell.env("HOME") || "/"
 
+    // Which opening this is: what was still being prepared for an earlier
+    // one is not handed to it.
+    property int visit: 0
     function open(cb) {
+        root.visit++;
+        clips.forget();
         root.callback = cb ?? null;
         root.selected = "";
         if (root.folder === "")
@@ -60,10 +65,10 @@ Item {
     function take(path) {
         if (clips.preparing === 1)
             return;
-        const wall = root.engine ? clips.walls.find(w => w.path === path) : null;
+        const wall = root.engine ? clips.walls.find(w => w.path === path) : null, visit = root.visit;
         if (wall && wall.pack && !root.cover) {
             clips.scene(wall.pack, found => {
-                if (root.shown)
+                if (root.shown && visit === root.visit)
                     root.use(found || wall.preview);
             });
             return;
@@ -72,9 +77,9 @@ Item {
     }
     function use(path) {
         if (clips.isClip(path)) {
-            const from = path;
+            const from = path, visit = root.visit;
             clips.ready(path, made => {
-                if (root.shown)
+                if (root.shown && visit === root.visit)
                     root.give(made, from);
             });
             return;
@@ -198,7 +203,7 @@ true
     FolderListModel {
         id: files
         folder: root.shown && root.folder !== "" ? root.urlOf(root.folder) : ""
-        nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.gif", "*.bmp", "*.avif", "*.mp4", "*.webm", "*.mkv", "*.mov", "*.m4v"]
+        nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.gif", "*.bmp", "*.avif", "*.mp4", "*.webm", "*.mkv", "*.mov", "*.m4v", "*.avi"]
         caseSensitive: false
         showDirs: true
         showDirsFirst: true
@@ -388,7 +393,7 @@ true
                 placeholderText: I18n.t("pbPath")
                 onEditingFinished: {
                     const t = pathField.text.trim();
-                    if (/\.(png|jpe?g|webp|gif|bmp|avif|mp4|webm|mkv|mov|m4v)$/i.test(t))
+                    if (/\.(png|jpe?g|webp|gif|bmp|avif|mp4|webm|mkv|mov|m4v|avi)$/i.test(t))
                         root.take(t.startsWith("~") ? root.home + t.slice(1) : t);
                     else if (t !== root.shortPath(root.folder))
                         root.go(t);

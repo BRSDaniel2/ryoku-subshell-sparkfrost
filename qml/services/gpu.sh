@@ -11,7 +11,7 @@ SYS=${SPARKFROST_SYS:-/sys}
 one() { cat "$1" 2>/dev/null; }
 say() { [ -n "$2" ] && echo "$1 $2"; }
 asleep() { case "$(one "$1/device/power/runtime_status")" in suspended | suspending) return 0 ;; esac; return 1; }
-ask() { nvidia-smi --query-gpu=name,utilization.gpu,temperature.gpu,memory.used,memory.total,clocks.gr,power.draw,power.limit,fan.speed,pstate,driver_version --format=csv,noheader,nounits; }
+ask() { nvidia-smi -i 0 --query-gpu=name,utilization.gpu,temperature.gpu,memory.used,memory.total,clocks.gr,power.draw,power.limit,fan.speed,pstate,driver_version --format=csv,noheader,nounits; }
 
 find_card() {
     best= most=-1 nv= intel= cards=0

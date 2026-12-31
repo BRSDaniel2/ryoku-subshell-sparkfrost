@@ -480,8 +480,11 @@ Singleton {
         return false;
     }
 
+    property int made: 0
     function newId() {
-        return "t" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+        // Many can be made in one millisecond (a file of tags).
+        root.made += 1;
+        return "t" + Date.now().toString(36) + root.made.toString(36) + "x" + Math.floor(Math.random() * 1296).toString(36);
     }
     function store(list) {
         Settings.o.tags = list;

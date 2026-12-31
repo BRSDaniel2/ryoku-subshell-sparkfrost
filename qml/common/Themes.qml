@@ -56,9 +56,14 @@ Singleton {
         root.put(was);
     }
     function save(name) {
-        root.add(name, root.capture());
+        return root.add(name, root.capture());
     }
+    readonly property int most: 24
     function add(name, look) {
+        if (root.saved.length >= root.most) {
+            root.note = I18n.t("themeFull").replace("%1", root.most);
+            return false;
+        }
         const base = Look.title(name) || I18n.t("themeMine");
         let title = base;
         for (let n = 2; root.saved.some(t => t.name === title); n++)
@@ -66,7 +71,9 @@ Singleton {
         Settings.o.themes = root.saved.concat([{
                     name: title,
                     look: Look.clean(look)
-                }]).slice(-24);
+                }]);
+        root.note = "";
+        return true;
     }
     function drop(name) {
         Settings.o.themes = root.saved.filter(t => t.name !== name);
@@ -78,20 +85,21 @@ Singleton {
         return "sparkfrost-" + (Look.slug(name) || "tema") + ".json";
     }
     function give(theme) {
-        const to = (Quickshell.env("HOME") ?? "") + "/" + root.fileOf(theme.name);
-        writer.run(["sh", "-c", "printf '%s\\n' \"$1\" > \"$2\" && echo ok", "sh", JSON.stringify({
+        // Under a name nothing has yet.
+        writer.run(["sh", "-c", "b=${2%.json}; f=$b.json; n=2; while [ -e \"$HOME/$f\" ]; do f=$b-$n.json; n=$((n + 1)); done; printf '%s\\n' \"$1\" > \"$HOME/$f\" && printf '%s' \"$f\"", "sh", JSON.stringify({
                 sparkfrostTheme: 1,
                 name: theme.name,
                 look: Look.clean(theme.look)
-            }, null, 2), to], out => root.note = I18n.t(String(out).trim() === "ok" ? "themeGiven" : "themeFailed").replace("%1", "~/" + root.fileOf(theme.name)));
+            }, null, 2), root.fileOf(theme.name)], out => root.note = I18n.t(String(out).trim() !== "" ? "themeGiven" : "themeFailed").replace("%1", "~/" + String(out).trim()));
     }
     function fetch(path) {
         const from = String(path).trim().replace(/^~/, Quickshell.env("HOME") ?? "");
         reader.run(["head", "-c", "20000", "--", from], text => {
             const t = Look.read(text);
-            if (t)
-                root.add(t.name, t.look);
-            root.note = I18n.t(t ? "themeTaken" : "themeFailed");
+            if (!t)
+                root.note = I18n.t("themeFailed");
+            else if (root.add(t.name, t.look))
+                root.note = I18n.t("themeTaken");
         });
     }
     Cmd {

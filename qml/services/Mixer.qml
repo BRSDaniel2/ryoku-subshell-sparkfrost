@@ -136,7 +136,7 @@ Singleton {
         const path = String(Settings.o.programArt?.[root.programKey(n)] ?? "");
         if (path === "")
             return "";
-        return path.startsWith("/") ? "file://" + encodeURI(path) : path;
+        return path.startsWith("/") ? "file://" + path.split("/").map(encodeURIComponent).join("/") : path;
     }
     function hasCustomArt(n) {
         return root.customArt(n) !== "";

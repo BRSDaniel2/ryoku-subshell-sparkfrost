@@ -15,9 +15,11 @@ Item {
     property bool here: false
 
     parent: root.page
-    z: 11
+    z: 10
     x: 0
-    y: root.here ? 0 : -height - 4
+    // Under the page's own tabs.
+    readonly property real under: root.page?.tabbed ? root.page.tabsHeight + 6 : 0
+    y: root.here ? root.under : -height - 4
     width: root.page?.width ?? 0
     height: 78
     visible: root.y > -height
@@ -34,7 +36,7 @@ Item {
             root.here = false;
             return;
         }
-        root.here = root.after.mapToItem(p, 0, root.after.height).y < 24 && root.within.mapToItem(p, 0, root.within.height).y > root.height + 60;
+        root.here = root.after.mapToItem(p, 0, root.after.height).y < root.under + 24 && root.within.mapToItem(p, 0, root.within.height).y > root.under + root.height + 60;
     }
     Connections {
         target: root.page

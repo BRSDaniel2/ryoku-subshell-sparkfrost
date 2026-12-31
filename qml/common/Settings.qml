@@ -26,9 +26,11 @@ Singleton {
     // read: reading a file leaves alone whatever the file does not name.
     property var defaults: ({})
     // What is going on now rather than a choice: never taken from a copy.
-    readonly property var live: ["eqEnabled", "eqRestoreSink", "eqGamePreset", "eqBeforeGame", "gameByUs", "dndByStream", "healthTold", "waveMoved", "starMoved", "guide", "updateTold"]
+    readonly property var live: ["eqEnabled", "eqRestoreSink", "eqGamePreset", "eqBeforeGame", "gameByUs", "dndByStream", "healthTold", "waveMoved", "starMoved", "guide", "updateTold", "mpKeys"]
+    // Of these, the ones that hold only for the moment they were written in.
+    readonly property var passing: ["eqEnabled", "eqRestoreSink", "gameByUs", "dndByStream"]
     // Yours alone: left out of a file made to be given away.
-    readonly property var personal: ["profileName", "avatar", "banner", "avatarFrame", "bannerFrame", "recentPicDirs", "bio", "profileId", "profileRows", "shortcuts", "titleTag", "ribbon", "ribbonTag", "tags", "tagCurrent", "tagExtra", "city", "latitude", "longitude", "wallpaper", "wallMotionPath", "wallPicks", "panelArt", "alarmFile", "weFolder", "hiddenDrives", "programArt", "gameGenres", "launcherPins", "dockPins", "dockPinned", "dockBefore", "launcherUses", "eqLayers", "volLock", "editionBefore", "themeBefore"]
+    readonly property var personal: ["ghName", "ghPic", "meBanner", "newsOwn", "profileName", "avatar", "banner", "avatarFrame", "bannerFrame", "recentPicDirs", "bio", "profileId", "profileRows", "shortcuts", "titleTag", "ribbon", "ribbonTag", "tags", "tagCurrent", "tagExtra", "city", "latitude", "longitude", "wallpaper", "wallMotionPath", "wallPicks", "panelArt", "alarmFile", "weFolder", "hiddenDrives", "programArt", "gameGenres", "launcherPins", "dockPins", "dockPinned", "dockBefore", "launcherUses", "eqLayers", "volLock", "editionBefore", "themeBefore", "mpKeys"]
 
     function snapshot() {
         const out = {};
@@ -54,6 +56,9 @@ Singleton {
         let changed = 0;
         for (const k of Object.keys(root.defaults)) {
             if (root.live.includes(k))
+                continue;
+            // The highest volume under a PIN changes only with the PIN.
+            if (adapter.volLock !== "" && (k === "volCap" || k === "volLock"))
                 continue;
             const has = Object.prototype.hasOwnProperty.call(from, k) && root.fits(k, from[k]);
             if (!has && !whole)
@@ -137,6 +142,7 @@ Singleton {
             adapter.starMoved = true;
             // Someone new: the guide comes up once.
             adapter.guide = "wait";
+            root.whole = true;
             root.writeNow();
         }
     }
@@ -150,7 +156,7 @@ Singleton {
     function writeNow() {
         saveLater.stop();
         // Left behind: the file belongs to the shell that took over.
-        if (ShellState.retired)
+        if (ShellState.retired || root.mending || root.unread)
             return;
         root.lastWrite = Date.now();
         const all = root.snapshot(), sorted = {};
@@ -199,16 +205,65 @@ Singleton {
     }
     // Somebody else's change. `file` passes over a file that is again as it
     // last read it (a copy put back by hand), so each value is looked at.
-    function adopt(text) {
+    // From a copy (`old`), what was going on then is left out.
+    function adopt(text, old) {
         let from = null;
         try {
             from = JSON.parse(text);
         } catch (e) {}
         if (!from || typeof from !== "object" || Array.isArray(from))
-            return;
+            return false;
         for (const k of Object.keys(root.defaults))
-            if (Object.prototype.hasOwnProperty.call(from, k) && root.fits(k, from[k]) && JSON.stringify(adapter[k]) !== JSON.stringify(from[k]))
+            if (!(old && root.passing.includes(k)) && Object.prototype.hasOwnProperty.call(from, k) && root.fits(k, from[k]) && JSON.stringify(adapter[k]) !== JSON.stringify(from[k]))
                 adapter[k] = from[k];
+        return true;
+    }
+    // The file cannot be read at the start (a comma too many, cut short when
+    // the power went): writing now would put the first values in its place.
+    // It is kept beside as settings.broken.json, the newest copy that can be
+    // read comes back, and nothing is written until then.
+    property bool whole: false
+    property bool mending: false
+    // It is there and would not open (no right to read it, a disk that
+    // fails): it is tried again, and not written over meanwhile.
+    property bool unread: false
+    Timer {
+        interval: 5000
+        repeat: true
+        running: root.unread && !ShellState.retired
+        onTriggered: file.reload()
+    }
+    Process {
+        id: mend
+        command: ["sh", "-c", '[ -s "$1" ] && cp -p "$1" "$2/settings.broken.json" && echo kept; printf "\\036"; ls -1 "$2/backups" 2>/dev/null | grep -E "^[0-9]{8}-[0-9]{6}-(mine|day|before)\\.json$" | sort -r | head -n 8 | while read -r n; do cat "$2/backups/$n"; printf "\\036"; done', "sh", root.path, root.dir]
+        stdout: StdioCollector {
+            id: copies
+            onStreamFinished: {
+                // The file itself was put right meanwhile.
+                if (root.whole) {
+                    root.mending = false;
+                    saveLater.restart();
+                    return;
+                }
+                const parts = copies.text.split("\u001e");
+                mended.kept = parts[0].trim() === "kept";
+                const back = parts.slice(1).some(t => root.adopt(t, true));
+                root.whole = true;
+                root.mending = false;
+                root.migrate();
+                saveLater.restart();
+                mended.body = back ? "cfgBack" : "cfgFirst";
+                mended.start();
+            }
+        }
+    }
+    // Once the desktop is there to show it.
+    Timer {
+        id: mended
+        property string body: ""
+        property bool kept: false
+        interval: 6000
+        onTriggered: Quickshell.execDetached(["notify-send", "-a", "SparkFrost", "-i", "dialog-warning", I18n.t("cfgBroken"), I18n.t(mended.body) + (mended.kept ? " " + I18n.t("cfgKept") : "")])
     }
     FileView {
         id: out
@@ -229,12 +284,21 @@ Singleton {
         }
         onAdapterUpdated: saveLater.restart()
         onLoaded: {
-            root.adopt(file.text());
-            root.migrate();
+            root.unread = false;
+            firstWrite.stop();
+            if (root.adopt(file.text())) {
+                root.whole = true;
+                root.mending = false;
+                root.migrate();
+            } else if (!root.whole && !root.mending) {
+                root.mending = true;
+                mend.running = true;
+            }
         }
         onLoadFailed: error => {
             if (error === FileViewError.FileNotFound)
                 firstWrite.restart();
+            root.unread = error !== FileViewError.FileNotFound;
         }
 
         JsonAdapter {
@@ -688,6 +752,41 @@ Singleton {
                     "run": "lock"
                 }
             ]
+
+            // On the desktop, under the windows (desktop/Widgets.qml): off at
+            // first. Where each stands: "output across down", in shares of the
+            // room left; "" is its first place.
+            property bool wgClock: false
+            property bool wgGit: false
+            property bool wgNews: false
+            property bool wgMe: false
+            property string wgClockShape: "day"         // "day" | "dial" | "plate"
+            property int wgSize: 100                    // per cent, 70..160
+            property string wgClockAt: ""
+            property string wgGitAt: ""
+            property string wgNewsAt: ""
+            property string wgMeAt: ""
+            // The banner with the drawer: "" is the profile's, and how high
+            // up in it to look; what comes out first.
+            property string meBanner: ""
+            property int meBannerY: 50
+            property string meFrame: "auto"
+            property string meFirst: "notes"            // notes news git sites last
+            property string meLast: "notes"
+            // GitHub: the name to show without the gh program; public only.
+            property string ghName: ""
+            property string ghPic: ""                   // "" is GitHub's own
+            property string ghFrame: "auto"             // see Frames.forCard
+            // News: which of NewsFeeds are read, and addresses of your own.
+            property list<string> newsFrom: ["ryoku", "arch"]
+            property list<string> newsOwn: []
+            // The player over everything, games too (desktop/PlayerOver.qml).
+            property bool mpOn: false
+            property bool mpSong: false                 // comes at a new song
+            property string mpSide: "right"             // "right" | "left"
+            property int mpStay: 6                      // seconds, 0 stays
+            property list<string> mpButtons: ["shuffle", "loop", "volume", "players"]
+            property var mpKeys: ({})                   // action → keys, inside Ryoku
 
             // Weather
             // Empty: the city of this computer's time zone (Weather.guess).

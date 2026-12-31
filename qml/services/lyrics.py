@@ -88,7 +88,10 @@ def choose(hits, title, artist, seconds):
     good = [h for h in hits if isinstance(h, dict) and same_song(h, title, artist)]
 
     def off(h):
-        return abs(float(h.get("duration") or 0) - seconds) if seconds > 0 else 0
+        try:
+            return abs(float(h.get("duration") or 0) - seconds) if seconds > 0 else 0
+        except (TypeError, ValueError):
+            return abs(seconds)
 
     # An exact title before one that only holds it.
     good.sort(key=lambda h: (flat(h.get("trackName")) != flat(title), off(h)))
@@ -527,7 +530,7 @@ def get(cache, folder, song, seconds, video, pairs):
     try:
         result = from_video(result, video, seconds)
     except (OSError, ValueError, TypeError, AttributeError, subprocess.SubprocessError):
-        pass
+        lost = True
     if lost and not result:
         return {"kind": "offline", "lines": []}
     result = dict({"from": "web"}, **(result or {"kind": "none", "lines": []}))

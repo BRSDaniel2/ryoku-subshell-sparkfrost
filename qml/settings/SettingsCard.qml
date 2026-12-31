@@ -74,6 +74,11 @@ Crystal {
             icon: "search"
         },
         {
+            group: "",
+            key: "desk",
+            icon: "monitor"
+        },
+        {
             group: "grpDaily",
             key: "identity",
             icon: "user"
@@ -398,6 +403,8 @@ Crystal {
                 return gamePage;
             case "dock":
                 return dockPage;
+            case "desk":
+                return deskPage;
             case "motion":
                 return motionPage;
             case "region":
@@ -489,6 +496,7 @@ Crystal {
                     appearance: appearancePage,
                     bar: barPage,
                     dock: dockPage,
+                    desk: deskPage,
                     launcher: launcherPage,
                     identity: identityPage,
                     sound: soundPage,
@@ -564,8 +572,8 @@ Crystal {
                             id: themeKeep
                             text: I18n.t("save")
                             onClicked: {
-                                Themes.save(themeName.text);
-                                themeName.text = "";
+                                if (Themes.save(themeName.text))
+                                    themeName.text = "";
                             }
                         }
                     }
@@ -1373,6 +1381,7 @@ Crystal {
                     onPicked: v => ShellState.tryDay(v)
                 }
                 PictureRow {
+                    last: true
                     visible: win.hasSky
                     index: 4
                     baseDelay: win.rowDelay
@@ -1653,7 +1662,6 @@ Crystal {
                 }
 
                 SettingRow {
-                    last: true
                     index: 3
                     baseDelay: win.rowDelay
                     key: "tempSensor"
@@ -1676,6 +1684,29 @@ Crystal {
                         ]
                         current: Settings.o.tempSensor
                         onPicked: v => Settings.o.tempSensor = v
+                    }
+                }
+                SettingRow {
+                    index: 1
+                    baseDelay: win.rowDelay
+                    key: "trayButton"
+                    desc: I18n.t("trayButtonDesc")
+                    OnOff {
+                        current: Settings.o.trayButton
+                        onPicked: v => Settings.o.trayButton = v
+                    }
+                }
+
+                SettingRow {
+                    last: true
+                    visible: Settings.o.trayButton
+                    index: 2
+                    baseDelay: win.rowDelay
+                    key: "trayPassive"
+                    desc: I18n.t("trayPassiveDesc")
+                    OnOff {
+                        current: Settings.o.trayPassive
+                        onPicked: v => Settings.o.trayPassive = v
                     }
                 }
             }
@@ -1803,34 +1834,6 @@ Crystal {
                     OnOff {
                         current: Settings.o.clockFlourish
                         onPicked: v => Settings.o.clockFlourish = v
-                    }
-                }
-            }
-
-            SettingsSection {
-                key: "secTray"
-
-                SettingRow {
-                    index: 1
-                    baseDelay: win.rowDelay
-                    key: "trayButton"
-                    desc: I18n.t("trayButtonDesc")
-                    OnOff {
-                        current: Settings.o.trayButton
-                        onPicked: v => Settings.o.trayButton = v
-                    }
-                }
-
-                SettingRow {
-                    last: true
-                    visible: Settings.o.trayButton
-                    index: 2
-                    baseDelay: win.rowDelay
-                    key: "trayPassive"
-                    desc: I18n.t("trayPassiveDesc")
-                    OnOff {
-                        current: Settings.o.trayPassive
-                        onPicked: v => Settings.o.trayPassive = v
                     }
                 }
             }
@@ -2196,6 +2199,7 @@ Crystal {
 
         SettingsPage {
             pageKey: "identity"
+            ownPicture: ["secTags", "secFrame"]
             title: I18n.t("tab_identity")
             desc: I18n.t("identityDesc")
             kana: "印"
@@ -2437,7 +2441,6 @@ Crystal {
                     }
                 }
                 SettingRow {
-                    last: true
                     index: 5
                     baseDelay: win.rowDelay
                     key: "tagFile"
@@ -2623,6 +2626,7 @@ Crystal {
                     id: edgeDemo
                 }
                 PictureRow {
+                    last: true
                     index: 4
                     baseDelay: win.rowDelay
                     key: "artEdge"
@@ -2636,16 +2640,11 @@ Crystal {
                     current: Settings.o.artEdge
                     onPicked: v => Settings.o.artEdge = v
                 }
-                SettingRow {
-                    index: 4
-                    baseDelay: win.rowDelay
-                    key: "webCovers"
-                    desc: I18n.t("webCoversDesc")
-                    OnOff {
-                        current: Settings.o.webCovers
-                        onPicked: v => Settings.o.webCovers = v
-                    }
-                }
+            }
+
+            SettingsSection {
+                key: "secVolume"
+
                 SettingRow {
                     index: 5
                     baseDelay: win.rowDelay
@@ -2692,16 +2691,6 @@ Crystal {
                 SettingRow {
                     index: 5
                     baseDelay: win.rowDelay
-                    key: "mediaHideTitles"
-                    desc: I18n.t("mediaHideTitlesDesc")
-                    OnOff {
-                        current: Settings.o.mediaHideTitles
-                        onPicked: v => Settings.o.mediaHideTitles = v
-                    }
-                }
-                SettingRow {
-                    index: 5
-                    baseDelay: win.rowDelay
                     key: "mixer"
                     desc: I18n.t("mixerDesc")
                     Btn {
@@ -2715,7 +2704,6 @@ Crystal {
                     }
                 }
                 SettingRow {
-                    last: true
                     index: 5
                     baseDelay: win.rowDelay
                     key: "programArt"
@@ -2727,6 +2715,27 @@ Crystal {
                         text: I18n.t("clearAllArt")
                         icon: "trash"
                         onClicked: Settings.o.programArt = ({})
+                    }
+                }
+                SettingRow {
+                    index: 4
+                    baseDelay: win.rowDelay
+                    key: "webCovers"
+                    desc: I18n.t("webCoversDesc")
+                    OnOff {
+                        current: Settings.o.webCovers
+                        onPicked: v => Settings.o.webCovers = v
+                    }
+                }
+                SettingRow {
+                    last: true
+                    index: 5
+                    baseDelay: win.rowDelay
+                    key: "mediaHideTitles"
+                    desc: I18n.t("mediaHideTitlesDesc")
+                    OnOff {
+                        current: Settings.o.mediaHideTitles
+                        onPicked: v => Settings.o.mediaHideTitles = v
                     }
                 }
             }
@@ -2761,7 +2770,6 @@ Crystal {
                     }
                 }
                 SettingRow {
-                    last: true
                     visible: Eq.deviceLayer === "speakers"
                     index: 7
                     baseDelay: win.rowDelay
@@ -2772,11 +2780,6 @@ Crystal {
                         onPicked: v => Settings.o.eqDeskDip = v
                     }
                 }
-            }
-
-            SettingsSection {
-                key: "secLoud"
-
                 SettingRow {
                     index: 8
                     baseDelay: win.rowDelay
@@ -3288,7 +3291,7 @@ Crystal {
                     index: 2
                     baseDelay: win.rowDelay
                     key: "hikari"
-                    desc: Hikari.on ? I18n.t("hikariOn").replace("%1", Object.keys(Hikari.games).length) : I18n.t("hikariDesc")
+                    desc: Hikari.on ? I18n.many("hikariOn", Object.keys(Hikari.games).length) : I18n.t("hikariDesc")
                     OnOff {
                         current: Settings.o.hikari
                         onPicked: v => Settings.o.hikari = v
@@ -3414,14 +3417,13 @@ Crystal {
                     index: 0
                     baseDelay: win.rowDelay
                     key: "gameNow"
-                    desc: GameMode.auto ? I18n.t("gameNowAuto").replace("%1", GameMode.gameWindow?.name || "") : (GameMode.manual ? I18n.t("gameNowManual") : I18n.t("gameNowOff"))
+                    desc: GameMode.auto ? I18n.t("gameNowAuto").replace("%1", () => GameMode.gameWindow?.name || "") : (GameMode.manual ? I18n.t("gameNowManual") : I18n.t("gameNowOff"))
                     OnOff {
                         current: GameMode.active
                         onPicked: v => GameMode.set(v)
                     }
                 }
                 SettingRow {
-                    last: true
                     index: 1
                     baseDelay: win.rowDelay
                     key: "gameAuto"
@@ -3431,11 +3433,6 @@ Crystal {
                         onPicked: v => Settings.o.gameAuto = v
                     }
                 }
-            }
-
-            SettingsSection {
-                key: "secGameWhat"
-
                 SettingRow {
                     index: 2
                     baseDelay: win.rowDelay
@@ -3522,7 +3519,6 @@ Crystal {
                     visible: Settings.o.gameLog
                 }
                 SettingRow {
-                    last: true
                     index: 6
                     baseDelay: win.rowDelay
                     key: "gameLog"
@@ -3548,11 +3544,6 @@ Crystal {
                         }
                     }
                 }
-            }
-
-            SettingsSection {
-                key: "secGameCost"
-
                 SettingRow {
                     last: true
                     index: 7
@@ -3562,6 +3553,7 @@ Crystal {
                     CpuNow {}
                 }
             }
+
         }
     }
 
@@ -3597,6 +3589,14 @@ Crystal {
                 cpu.ticks = t;
                 cpu.at = now;
             }
+        }
+    }
+
+    Component {
+        id: deskPage
+
+        DeskPage {
+            rowDelay: win.rowDelay
         }
     }
 
@@ -3800,9 +3800,9 @@ Crystal {
                     desc: I18n.t("ambientFpsDesc")
                     Seg {
                         label: I18n.t("ambientFps")
-                        options: [20, 30, 60].map(v => ({
-                                    label: v + " fps",
-                                    value: v
+                        options: [[20, "fpsLow"], [30, "fpsMid"], [60, "fpsHigh"]].map(o => ({
+                                    label: I18n.t(o[1]),
+                                    value: o[0]
                                 }))
                         current: Settings.o.ambientFps
                         onPicked: v => Settings.o.ambientFps = v
@@ -4073,7 +4073,7 @@ Crystal {
                     index: 0
                     baseDelay: win.rowDelay
                     key: "city"
-                    desc: Privacy.on ? Privacy.dots : Settings.o.city + " · " + Settings.o.latitude.toFixed(2) + ", " + Settings.o.longitude.toFixed(2)
+                    desc: Weather.searched !== "" ? I18n.t(Weather.searched) : Privacy.on ? Privacy.dots : Settings.o.city + " · " + Settings.o.latitude.toFixed(2) + ", " + Settings.o.longitude.toFixed(2)
                     Row {
                         spacing: Theme.s2
                         Field {
@@ -4287,6 +4287,102 @@ Crystal {
                     }
                 }
                 SettingRow {
+                    last: true
+                    index: 3
+                    baseDelay: win.rowDelay
+                    key: "streamAuto"
+                    desc: I18n.t("streamAutoDesc")
+                    OnOff {
+                        current: Settings.o.streamAuto
+                        onPicked: v => Settings.o.streamAuto = v
+                    }
+                }
+            }
+
+            SettingsSection {
+                key: "secUpdates"
+
+                SettingRow {
+                    index: 1
+                    baseDelay: win.rowDelay
+                    key: "updates"
+                    desc: I18n.t(!Updates.able ? "updatesStore" : Updates.test ? "updatesDesc" : "updatesTell")
+                    Seg {
+                        visible: Updates.able
+                        label: I18n.t("updates")
+                        options: [["auto", "upAuto"], ["tell", "upTell"], ["off", "upOff"]].filter(o => Updates.test || o[0] !== "auto").map(o => ({
+                                    value: o[0],
+                                    label: I18n.t(o[1])
+                                }))
+                        current: Updates.mode
+                        onPicked: v => Settings.o.updates = v
+                    }
+                }
+                SettingRow {
+                    index: 2
+                    baseDelay: win.rowDelay
+                    key: "upRow"
+                    label: "SparkFrost " + Updates.version
+                    desc: !Updates.able ? "" : Updates.applying ? I18n.t("upBusy") : Updates.checking ? I18n.t("healthChecking") : Updates.held !== "" ? I18n.t("upHeld_" + Updates.held) : Updates.there ? I18n.t("upThere").arg(Updates.next) + (Updates.title !== "" ? ": " + Updates.title : "") : Updates.looked ? I18n.t("upNone") : I18n.t("upNotYet")
+                    Row {
+                        visible: Updates.able
+                        spacing: Theme.s2
+                        Btn {
+                            ends: false
+                            visible: Updates.there
+                            enabledState: !Updates.applying
+                            primary: true
+                            text: I18n.t("upGo")
+                            onClicked: Updates.apply()
+                        }
+                        Btn {
+                            ends: false
+                            enabledState: !Updates.checking && !Updates.applying
+                            text: I18n.t("healthCheck")
+                            onClicked: Updates.check()
+                        }
+                    }
+                }
+                SettingRow {
+                    index: 2
+                    baseDelay: win.rowDelay
+                    key: "healthRow"
+                    desc: !Health.known ? I18n.t("healthChecking") : Health.broken !== "" ? I18n.t("healthBrokenBody") : Health.mismatch ? I18n.t("healthQtBody").arg(Health.builtQt).arg(Health.systemQt) : Health.stale ? I18n.t("healthStaleBody") : I18n.t("healthOk")
+                    Row {
+                        spacing: Theme.s2
+                        Btn {
+                            ends: false
+                            visible: Health.stale && Health.canRestart
+                            primary: true
+                            text: I18n.t("healthRestart")
+                            onClicked: Health.restart()
+                        }
+                        Btn {
+                            ends: false
+                            text: Health.checking ? I18n.t("healthChecking") : I18n.t("healthCheck")
+                            onClicked: Health.check()
+                        }
+                    }
+                }
+                SettingRow {
+                    last: true
+                    index: 3
+                    baseDelay: win.rowDelay
+                    key: "crashRow"
+                    desc: !Health.known ? I18n.t("healthChecking") : (Health.lastCrash === null ? I18n.t("crashNone") : I18n.t("crashLast").arg(Health.crashes.length).arg(I18n.cap(I18n.shortDate(new Date(Health.lastCrash.time))) + " " + I18n.time(new Date(Health.lastCrash.time), false)).arg((Health.lastCrash.signal || "?") + (Health.lastCrash.where !== "" ? " · " + Health.lastCrash.where : "")))
+                    Txt {
+                        text: Health.crashes.length
+                        mono: true
+                        font.pixelSize: 18
+                        color: Health.crashes.length > 0 ? Theme.critical : Theme.text2
+                    }
+                }
+            }
+
+            SettingsSection {
+                key: "secPower"
+
+                SettingRow {
                     index: 0
                     baseDelay: win.rowDelay
                     key: "lockOwn"
@@ -4329,115 +4425,13 @@ Crystal {
                     }
                 }
                 SettingRow {
-                    last: true
-                    index: 3
-                    baseDelay: win.rowDelay
-                    key: "streamAuto"
-                    desc: I18n.t("streamAutoDesc")
-                    OnOff {
-                        current: Settings.o.streamAuto
-                        onPicked: v => Settings.o.streamAuto = v
-                    }
-                }
-            }
-
-            SettingsSection {
-                key: "secUpdates"
-
-                SettingRow {
-                    index: 1
-                    baseDelay: win.rowDelay
-                    key: "updates"
-                    desc: I18n.t(!Updates.able ? "updatesStore" : Updates.test ? "updatesDesc" : "updatesTell")
-                    Seg {
-                        visible: Updates.able
-                        label: I18n.t("updates")
-                        options: [["auto", "upAuto"], ["tell", "upTell"], ["off", "upOff"]].filter(o => Updates.test || o[0] !== "auto").map(o => ({
-                                    value: o[0],
-                                    label: I18n.t(o[1])
-                                }))
-                        current: Updates.mode
-                        onPicked: v => Settings.o.updates = v
-                    }
-                }
-                SettingRow {
-                    last: true
-                    index: 2
-                    baseDelay: win.rowDelay
-                    key: "upRow"
-                    label: "SparkFrost " + Updates.version
-                    desc: !Updates.able ? "" : Updates.applying ? I18n.t("upBusy") : Updates.checking ? I18n.t("healthChecking") : Updates.held !== "" ? I18n.t("upHeld_" + Updates.held) : Updates.there ? I18n.t("upThere").arg(Updates.next) + (Updates.title !== "" ? ": " + Updates.title : "") : Updates.looked ? I18n.t("upNone") : I18n.t("upNotYet")
-                    Row {
-                        visible: Updates.able
-                        spacing: Theme.s2
-                        Btn {
-                            ends: false
-                            visible: Updates.there
-                            enabledState: !Updates.applying
-                            primary: true
-                            text: I18n.t("upGo")
-                            onClicked: Updates.apply()
-                        }
-                        Btn {
-                            ends: false
-                            enabledState: !Updates.checking && !Updates.applying
-                            text: I18n.t("healthCheck")
-                            onClicked: Updates.check()
-                        }
-                    }
-                }
-            }
-
-            SettingsSection {
-                key: "secHealth"
-
-                SettingRow {
-                    index: 2
-                    baseDelay: win.rowDelay
-                    key: "healthRow"
-                    desc: !Health.known ? I18n.t("healthChecking") : Health.broken !== "" ? I18n.t("healthBrokenBody") : Health.mismatch ? I18n.t("healthQtBody").arg(Health.builtQt).arg(Health.systemQt) : Health.stale ? I18n.t("healthStaleBody") : I18n.t("healthOk")
-                    Row {
-                        spacing: Theme.s2
-                        Btn {
-                            ends: false
-                            visible: Health.stale && Health.canRestart
-                            primary: true
-                            text: I18n.t("healthRestart")
-                            onClicked: Health.restart()
-                        }
-                        Btn {
-                            ends: false
-                            text: Health.checking ? I18n.t("healthChecking") : I18n.t("healthCheck")
-                            onClicked: Health.check()
-                        }
-                    }
-                }
-                SettingRow {
-                    last: true
-                    index: 3
-                    baseDelay: win.rowDelay
-                    key: "crashRow"
-                    desc: !Health.known ? I18n.t("healthChecking") : (Health.lastCrash === null ? I18n.t("crashNone") : I18n.t("crashLast").arg(Health.crashes.length).arg(I18n.cap(I18n.shortDate(new Date(Health.lastCrash.time))) + " " + I18n.time(new Date(Health.lastCrash.time), false)).arg((Health.lastCrash.signal || "?") + (Health.lastCrash.where !== "" ? " · " + Health.lastCrash.where : "")))
-                    Txt {
-                        text: Health.crashes.length
-                        mono: true
-                        font.pixelSize: 18
-                        color: Health.crashes.length > 0 ? Theme.critical : Theme.text2
-                    }
-                }
-            }
-
-            SettingsSection {
-                key: "secPower"
-
-                SettingRow {
                     index: 16
                     baseDelay: win.rowDelay
                     key: "powerTry"
                     desc: I18n.t("powerTryDesc")
                     Btn {
                         ends: false
-                        text: I18n.t("powerTry")
+                        text: I18n.t("lockTry")
                         onClicked: {
                             const on = ShellState.settingsScreen?.name ?? "";
                             ShellState.settingsOpen = false;
@@ -4628,53 +4622,6 @@ Crystal {
                 Settings.o.banner = win.framingPath;
                 Settings.o.bannerFrame = frame;
             }
-        }
-    }
-
-    component OnOff: Seg {
-        label: ""
-        options: [
-            {
-                label: I18n.t("on"),
-                value: true
-            },
-            {
-                label: I18n.t("off"),
-                value: false
-            }
-        ]
-    }
-
-    component ValueSlider: Row {
-        id: vs
-        property real from: 0
-        property real to: 100
-        property real step: 1
-        property real value: 0
-        property string unit: ""
-        property string label: ""
-        signal moved(real value)
-
-        spacing: Theme.s4
-
-        Slider {
-            wheels: false
-            anchors.verticalCenter: parent.verticalCenter
-            width: 264
-            from: vs.from
-            to: vs.to
-            step: vs.step
-            value: vs.value
-            label: vs.label
-            onMoved: v => vs.moved(v)
-        }
-        Txt {
-            anchors.verticalCenter: parent.verticalCenter
-            width: 56
-            horizontalAlignment: Text.AlignRight
-            text: Math.round(vs.value) + vs.unit
-            mono: true
-            color: Theme.text2
         }
     }
 }

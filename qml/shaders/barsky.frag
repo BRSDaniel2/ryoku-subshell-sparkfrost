@@ -80,7 +80,7 @@ vec3 strands(vec2 p, vec2 gap, float from) {
     }
     if (beat >= 0.0) {
         float b = (beat * 1.1 - s) * w;
-        col += accent.rgb * exp(-b * b / 260.0) * exp(-abs(y) / 5.0) * (1.0 - beat) * 0.9;
+        col += accent.rgb * exp(-b * b / 260.0) * exp(-abs(y) / 5.0) * (1.0 - beat) * min(1.0, beat * 11.0) * 0.9;
     }
     // Beads stand where the threads begin and end.
     vec2 e = vec2(min(p.x - gap.x, gap.y - p.x) - 3.0, y);

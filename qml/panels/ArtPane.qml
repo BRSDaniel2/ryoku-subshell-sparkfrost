@@ -430,6 +430,7 @@ Item {
         spacing: 6
 
         Txt {
+            width: parent.width
             text: root.mode === "game" ? I18n.cap(Games.store || I18n.t("game")) : (root.mode === "music" && !Media.hidden ? (Media.site !== "" ? Media.site : Media.source) : I18n.t("sound"))
             font.pixelSize: 13
             weight: Font.Medium

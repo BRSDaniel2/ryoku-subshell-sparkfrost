@@ -44,7 +44,7 @@ Item {
     // Only a window over the whole screen keeps it away; beside a maximized
     // one it comes to the pointer as anywhere else.
     readonly property bool full: Compositor.covers(root.output)
-    readonly property bool wanted: root.stageEditing || !Docked.hides || (!root.full && (near.hovered || plate.held || root.pop !== null || Docked.showEmpty && Docked.bare(root.output)))
+    readonly property bool wanted: root.stageEditing || ShellState.windowsOn !== root.output && (!Docked.hides || (!root.full && (near.hovered || plate.held || root.pop !== null || Docked.showEmpty && Docked.bare(root.output))))
     // Shown at first, so that one knows it is there; then it goes as asked.
     property bool out: true
     Timer {
@@ -261,6 +261,10 @@ Item {
         }
         function onSettingsOpenChanged() {
             if (ShellState.settingsOpen)
+                root.pop = null;
+        }
+        function onWindowsOnChanged() {
+            if (ShellState.windowsOn !== "")
                 root.pop = null;
         }
     }

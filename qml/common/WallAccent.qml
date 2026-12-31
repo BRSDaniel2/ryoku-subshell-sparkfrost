@@ -75,7 +75,7 @@ Singleton {
         } catch (e) {
             root.ryokuRoles = {};
         }
-        if (root.fromRyoku) {
+        if (root.fromRyoku && /^#[0-9a-fA-F]{6}$/.test(String(root.ryokuRoles.primary ?? ""))) {
             root.roles = root.ryokuRoles;
             root.color = root.ryokuRoles.primary;
             root.ready = true;

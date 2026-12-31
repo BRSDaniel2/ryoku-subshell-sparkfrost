@@ -29,8 +29,21 @@ Singleton {
     function summaryOf(n) {
         return root.sealed ? I18n.t("contentHidden") : n?.summary ?? "";
     }
+    // As plain words: a body may hold a little markup (<b>, <a>, <img>, &amp;).
     function bodyOf(n) {
-        return root.sealed ? "" : n?.body ?? "";
+        if (root.sealed)
+            return "";
+        const named = {
+            lt: "<",
+            gt: ">",
+            quot: "\"",
+            apos: "'",
+            nbsp: " ",
+            amp: "&"
+        };
+        const point = (m, code) => code > 0 && code < 0x110000 ? String.fromCodePoint(code) : m;
+        // Only what is markup: "Ana <ana@…>" and "List<Text>" stay.
+        return String(n?.body ?? "").replace(/<(br|hr|\/p|\/div|\/li|\/tr|\/h[1-6])(\s[^<>]*)?\/?>/gi, "\n").replace(/<\/?(a|b|i|u|s|p|em|strong|img|span|font|small|big|sub|sup|tt|del|ins|code|pre|div|ul|ol|li|table|tr|td|th|h[1-6])(\s+[a-z-]+\s*=[^<>]*)?\s*\/?>/gi, "").replace(/&(?:#x([0-9a-f]{1,6})|#([0-9]{1,7})|(lt|gt|quot|apos|nbsp|amp));/gi, (m, h, d, k) => k ? named[k.toLowerCase()] : point(m, h ? parseInt(h, 16) : Number(d))).trim();
     }
     function follow() {
         if (!root.bridged)
@@ -62,7 +75,23 @@ Singleton {
         return n?.urgency === NotificationUrgency.Critical;
     }
     function show(n) {
-        root.popups = [n, ...root.popups.filter(p => p !== n)].slice(0, 4);
+        const list = [n, ...root.popups.filter(p => p !== n)];
+        // No room for all: the oldest goes, an urgent one or an alarm (with
+        // its Stop button) after all the others. The new one always shows.
+        while (list.length > 4) {
+            let at = list.length - 1;
+            for (const keep of [p => p.alarm === true || root.urgent(p), p => p.alarm === true]) {
+                let i = list.length - 1;
+                while (i > 0 && keep(list[i]))
+                    i--;
+                if (i > 0) {
+                    at = i;
+                    break;
+                }
+            }
+            list.splice(at, 1);
+        }
+        root.popups = list;
     }
     function dismissPopup(n) {
         root.popups = root.popups.filter(p => p !== n);

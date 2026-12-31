@@ -320,7 +320,7 @@ Item {
                 active: root.d.icon === "image" && (root.d.image ?? "") !== ""
                 anchors.fill: parent
                 sourceComponent: Art {
-                    source: String(root.d.image ?? "").startsWith("/") ? "file://" + encodeURI(root.d.image) : String(root.d.image ?? "")
+                    source: String(root.d.image ?? "").startsWith("/") ? "file://" + root.d.image.split("/").map(encodeURIComponent).join("/") : String(root.d.image ?? "")
                     loadHeight: 32
                     play: root.moving
                 }

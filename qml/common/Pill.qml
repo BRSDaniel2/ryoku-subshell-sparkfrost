@@ -79,6 +79,13 @@ Rectangle {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: root.clicked(root.mapToItem(null, root.width / 2, 0).x)
-        onWheel: wheel => root.scrolled(wheel.angleDelta.y > 0 ? 1 : -1)
+        onWheel: wheel => {
+            const n = notches.take(wheel);
+            if (n !== 0)
+                root.scrolled(n);
+        }
+        Notches {
+            id: notches
+        }
     }
 }

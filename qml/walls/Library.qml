@@ -26,6 +26,8 @@ Item {
     function ask(method, params, cb) {
         const id = ++root.serial;
         root.asked[id] = cb ?? null;
+        if (!line.connected)
+            nobody.restart();
         root.queue.push(JSON.stringify({
             id: id,
             method: method,
@@ -128,6 +130,22 @@ Item {
                 if (cb)
                     cb(m.error ? null : m.result ?? {}, m.error?.message ?? "");
             }
+        }
+    }
+    // No line after a while: who asked is told so, and nothing is kept to be
+    // done behind their back once Ryogami is up.
+    Timer {
+        id: nobody
+        interval: 3500
+        onTriggered: {
+            if (line.connected)
+                return;
+            const waits = Object.values(root.asked);
+            root.asked = {};
+            root.queue = [];
+            for (const cb of waits)
+                if (cb)
+                    cb(null, "");
         }
     }
     // Nobody answers: Ryogami is off, or not here.

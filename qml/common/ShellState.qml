@@ -42,6 +42,8 @@ Singleton {
     property real anchorX: 0
     // Where the open panel stands across its screen, unscaled: from, to, of.
     property var panelSpan: null
+    // The screen the page of all windows is open on; the dock there steps aside.
+    property string windowsOn: ""
     property bool settingsOpen: false
     // The first-run guide (guide/).
     property bool guideOpen: false
@@ -56,6 +58,8 @@ Singleton {
             language: "region",
             weather: "region"
         })
+    // The section each page was left on (SettingsPage.qml).
+    property var settingsPart: ({})
     // Sections shown whole (SettingsSection.qml).
     property var settingsMore: ({})
     // A section to go to on that page ("secTags"), once.
@@ -104,6 +108,8 @@ Singleton {
     property var coveredOutputs: []
     // Something plays (Media keeps it up to date).
     property bool playing: false
+    // The player over everything is out (services/MiniPlayer.qml).
+    property bool playerOpen: false
     // The computer is busy, or on its battery (services/Load.qml).
     property bool easing: false
 
@@ -188,8 +194,9 @@ Singleton {
     // The sound panel on a given page; from another panel it opens in place.
     function openSound(tab, screen, x) {
         root.soundTab = tab;
-        if (root.openPanel !== "media")
-            root.toggle("media", screen ?? root.panelScreen, x ?? -1);
+        const at = screen ?? root.panelScreen;
+        if (root.openPanel !== "media" || root.panelScreen !== at)
+            root.toggle("media", at, x ?? -1);
     }
 
     function openSettings(tab, section) {
