@@ -391,11 +391,16 @@ true
                 width: plate.width - 40 - 44 - 8
                 text: root.shortPath(root.folder)
                 placeholderText: I18n.t("pbPath")
+                // A picture is taken with Enter only, not by leaving the field.
+                readonly property bool picture: /\.(png|jpe?g|webp|gif|bmp|avif|mp4|webm|mkv|mov|m4v|avi)$/i.test(pathField.text.trim())
+                onAccepted: {
+                    const t = pathField.text.trim();
+                    if (pathField.picture)
+                        root.take(t.startsWith("~") ? root.home + t.slice(1) : t);
+                }
                 onEditingFinished: {
                     const t = pathField.text.trim();
-                    if (/\.(png|jpe?g|webp|gif|bmp|avif|mp4|webm|mkv|mov|m4v|avi)$/i.test(t))
-                        root.take(t.startsWith("~") ? root.home + t.slice(1) : t);
-                    else if (t !== root.shortPath(root.folder))
+                    if (!pathField.picture && t !== root.shortPath(root.folder))
                         root.go(t);
                 }
             }

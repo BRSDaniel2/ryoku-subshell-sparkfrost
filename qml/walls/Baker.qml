@@ -85,12 +85,14 @@ Singleton {
             every.running = true;
     }
     property var after: null
+    property var tried: ({})
     // This one before the others: somebody is looking at it.
     function hurry(e) {
-        if (!e)
+        if (!e || root.gaming)
             return;
         if (root.made[e.key]) {
-            if (root.free && e.type !== "static" && !root.moving[e.key] && !shot.running) {
+            if (root.free && e.type !== "static" && !root.moving[e.key] && !shot.running && !root.tried["film " + e.key]) {
+                root.tried["film " + e.key] = true;
                 shot.command = root.order("--move").concat([e.key]);
                 shot.running = true;
             }
@@ -101,6 +103,11 @@ Singleton {
             root.after = e;
             return;
         }
+        // Once in a session: one that cannot be made is not asked for again
+        // at every stop on it.
+        if (root.tried[e.key])
+            return;
+        root.tried[e.key] = true;
         one.command = root.order(e.key);
         one.running = true;
     }

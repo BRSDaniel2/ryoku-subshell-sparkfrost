@@ -72,6 +72,12 @@ Crystal {
             root.home();
         else
             root.col = Math.min(root.col, root.rows[root.row].items.length - 1);
+        // What could be done with one that is gone is not for the next.
+        if (id && root.picked?.id !== id) {
+            root.inSteps = false;
+            root.inWays = false;
+            root.armed = "";
+        }
         root.settle();
     }
     readonly property var picked: root.rows[root.row]?.items?.[root.col] ?? null
@@ -94,11 +100,12 @@ Crystal {
                 kind: "head",
                 text: I18n.t(key)
             });
-        const list = items => items.forEach((it, i) => out.push({
+        // Alt and a number picks by the place in the whole list.
+        const list = items => items.forEach(it => out.push({
                     kind: "item",
                     items: [it],
                     per: 1,
-                    n: i + 1
+                    n: out.reduce((n, r) => n + (r.items?.length ?? 0), 0) + 1
                 }));
         if (q === "") {
             if (tab === "all") {
@@ -559,7 +566,7 @@ Crystal {
     constellation: Theme.ryoku
     sceneRunning: root.shown
     anchor: 0.5
-    art: Settings.o.panelArt !== "" ? "file://" + Settings.o.panelArt.split("/").map(encodeURIComponent).join("/") : ""
+    art: Profile.expand(Settings.o.panelArt)
     artOpacity: Settings.o.panelArtOpacity / 100
     artPlay: root.shown
     width: Math.min(root.leading ? root.size[0] : Math.round(root.size[0] * 0.72), root.areaWidth - 48)

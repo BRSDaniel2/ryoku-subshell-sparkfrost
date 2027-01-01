@@ -147,7 +147,7 @@ Singleton {
         return screens.length > 0 ? screens[0] : null;
     }
 
-    readonly property var panels: ["cc", "media", "network", "thermals", "storage", "gpu", "calendar", "terminal", "tray", "battery"]
+    readonly property var panels: ["cc", "media", "network", "thermals", "storage", "gpu", "calendar", "terminal", "tray", "battery", "ai"]
     function toggle(name, screen, x) {
         if (!root.panels.includes(name)) {
             console.warn("SparkFrost: no panel called " + name + "; there are: " + root.panels.join(", "));
@@ -158,6 +158,9 @@ Singleton {
             root.openPanel = "";
             return;
         }
+        // On another screen: this one closes first, or it would be built there.
+        if (root.openPanel !== "" && root.panelScreen !== target)
+            root.openPanel = "";
         root.panelScreen = target;
         root.anchorX = x ?? -1;
         root.openPanel = name;
@@ -205,6 +208,8 @@ Singleton {
         if (tab)
             root.settingsTab = root.settingsMoved[tab] ?? tab;
         root.settingsScreen = root.focusedScreen();
+        // A file window they stepped aside for may have been forgotten.
+        root.settingsAside = false;
         root.settingsOpen = true;
     }
 

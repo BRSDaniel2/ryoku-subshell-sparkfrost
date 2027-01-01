@@ -194,8 +194,11 @@ Singleton {
 
     // ── The week on disk.
     readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/sparkfrost"
+    // Not before it was read, nor over one that is there and would not open.
+    property bool loaded: false
+    property bool sealed: false
     function store() {
-        if (ShellState.retired)
+        if (ShellState.retired || root.sealed || !root.loaded)
             return;
         const all = Object.assign({}, root.days);
         if (root.day !== "")
@@ -227,7 +230,18 @@ Singleton {
         id: file
         path: root.stateDir + "/hearing.json"
         printErrors: false
+        onLoadFailed: error => {
+            root.sealed = error !== FileViewError.FileNotFound;
+            root.loaded = true;
+        }
         onLoaded: {
+            root.sealed = false;
+            root.loaded = true;
+            try {
+                JSON.parse(file.text());
+            } catch (e) {
+                Quickshell.execDetached(["cp", "-p", file.path, file.path + ".broken"]);
+            }
             const days = Object.assign({}, saved.days ?? {});
             // Before 0.57.3 the peak itself was summed.
             if (saved.crest !== root.crest)

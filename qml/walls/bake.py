@@ -438,7 +438,8 @@ def move(e, cache, scenepic):
     end, none = (os.path.join(cache, name + x) for x in (".mkv", ".still"))
     if os.path.exists(end):
         return name
-    if os.path.exists(none) or not os.path.exists(os.path.join(cache, name + ".jpg")):
+    # Three tries in all: a full disk or a busy machine says nothing about it.
+    if os.path.exists(none) and os.path.getsize(none) >= 3 or not os.path.exists(os.path.join(cache, name + ".jpg")):
         return None
     # On the disk, not in memory as /tmp is: a scene's frames are large.
     tmp = tempfile.mkdtemp(prefix="making-", dir=cache)
@@ -470,7 +471,9 @@ def move(e, cache, scenepic):
         if done:
             os.replace(out, end)
             return name
-        open(none, "w").close()
+        if shutil.disk_usage(cache).free > 300e6:
+            with open(none, "a") as f:
+                f.write("x")
         return None
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

@@ -83,10 +83,18 @@ function next(h, min, every, now) {
     for (let i = 0; i < 8; i++) {
         const d = new Date(from.getFullYear(), from.getMonth(), from.getDate() + i, h, min, 0, 0);
         const day = d.getDay();
-        if (d.getTime() > now && !(every === "work" && (day === 0 || day === 6)))
+        if (d.getTime() > now && !(every === "work" && (day === 0 || day === 6)) && !(/^d[0-6]+$/.test(every ?? "") && !every.includes(String(day))))
             return d.getTime();
     }
     return now + 86400000;
+}
+// "d135": the days by number, Sunday 0. All seven are every day, none once.
+function days(every) {
+    return every === "day" ? [0, 1, 2, 3, 4, 5, 6] : every === "work" ? [1, 2, 3, 4, 5] : /^d[0-6]+$/.test(every ?? "") ? every.slice(1).split("").map(Number) : [];
+}
+function everyOf(list) {
+    const s = list.slice().sort((a, b) => a - b).join("");
+    return s === "" ? "" : s === "0123456" ? "day" : s === "12345" ? "work" : "d" + s;
 }
 function read(text, now) {
     const t = String(text ?? "").trim().replace(/\s+/g, " ");

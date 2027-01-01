@@ -56,8 +56,8 @@ Singleton {
         return {
             id: String(n.id ?? root.newId()),
             text: String(n.text ?? "").slice(0, root.longest),
-            made: num(n.made, Date.now()),
-            edited: num(n.edited, Date.now()),
+            made: Math.max(0, Math.min(Date.now(), num(n.made, Date.now()))),
+            edited: Math.max(0, Math.min(Date.now(), num(n.edited, Date.now()))),
             pin: n.pin === true,
             tone: typeof n.tone === "string" && /^(auto|[a-z]+|h[01](\.\d+)?)$/.test(n.tone) ? n.tone : "auto",
             paper: root.papers.includes(n.paper) ? n.paper : Theme.ryoku ? "sea" : "aurora",

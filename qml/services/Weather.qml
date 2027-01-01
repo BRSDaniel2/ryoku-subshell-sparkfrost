@@ -203,5 +203,17 @@ Singleton {
         function onUnitsChanged() {
             root.refresh();
         }
+        function onLatitudeChanged() {
+            moved.restart();
+        }
+        function onLongitudeChanged() {
+            moved.restart();
+        }
+    }
+    // Another place, from a copy put back or a file: once for both numbers.
+    Timer {
+        id: moved
+        interval: 600
+        onTriggered: root.refresh()
     }
 }

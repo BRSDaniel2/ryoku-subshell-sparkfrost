@@ -79,6 +79,10 @@ Singleton {
             return;
         const p = root.player, title = String(p.trackTitle ?? ""), length = Media.length;
         root.asked = root.song;
+        // What was being read was for the song before.
+        root.reading = false;
+        if (reader.running)
+            reader.running = false;
         root.index = -1;
         root.unsure = !(length > 0);
         // A broadcast or an hour's recording is not a song.
@@ -90,7 +94,7 @@ Singleton {
             root.state = "browser";
             return;
         }
-        const page = String(p.metadata?.["xesam:url"] ?? "");
+        const page = Media.pageOf(p);
         let file = "";
         if (page.startsWith("file:///")) {
             try {
@@ -103,9 +107,6 @@ Singleton {
         const mine = root.song;
         root.state = "search";
         const ask = [root.cache, root.own, file, String(Math.round(length)), video ? title : "", video ? String(p.trackArtist ?? "") : ""].concat(...pairs);
-        root.reading = false;
-        if (reader.running)
-            reader.running = false;
         finder.run(["python3", "-I", root.script, "get"].concat(ask), out => {
             if (mine !== root.asked)
                 return;

@@ -44,7 +44,7 @@ Singleton {
 
     function keyFor(w, by) {
         const p = Media.player;
-        return Match.pageKey(w?.title, p?.length ?? 0, by, p?.metadata?.["xesam:url"]);
+        return Match.pageKey(w?.title, p?.length ?? 0, by, Media.pageOf(p));
     }
     function pageOf(p) {
         if (!root.able)
@@ -140,6 +140,7 @@ Singleton {
         onTriggered: root.due !== 0 && root.page ? root.press() : root.end()
     }
     function end() {
+        hand.pending = null;
         feel.stop();
         aim.stop();
         root.due = 0;

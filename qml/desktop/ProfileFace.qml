@@ -15,17 +15,21 @@ WidgetCard {
     readonly property real tallBanner: 196
     // The portrait stands on the edge the drawer comes out of.
     readonly property real over: root.face + 22
-    rim: 24
-    crown: root.flipped ? root.over : 22
-    foot: root.flipped ? 22 : root.over
-    head: 22 + root.tallBanner + root.over
+    // A dragon takes more room than a line does.
+    readonly property bool rounded: root.design !== null && Frames.living.includes(root.design.style)
+    readonly property real edge: root.rounded ? 36 : 22
+    bare: root.rounded
+    rim: root.edge + 2
+    crown: root.flipped ? root.over : root.edge
+    foot: root.flipped ? root.edge : root.over
+    head: root.edge + root.tallBanner + root.over
     implicitWidth: 560 + 2 * root.rim
     tuck: root.over + root.gap - 20
-    tall: 452
+    tall: 484
     seed: 0.29
 
     // It has words to type: the sheet may take the keyboard.
-    readonly property bool types: root.page === "notes" || root.page === "sites"
+    readonly property bool types: root.page !== ""
     readonly property bool still: Notes.under || News.under
     readonly property var pages: ["notes", "news", "git", "sites"]
     // What the drawer shows on its way back.
@@ -84,7 +88,7 @@ WidgetCard {
                     strokeColor: "transparent"
                     fillColor: "white"
                     PathSvg {
-                        path: `M 14 0 H ${cutting.width} V ${cutting.height - 14} L ${cutting.width - 14} ${cutting.height} H 0 V 14 Z`
+                        path: root.rounded ? `M 22 0 H ${cutting.width - 22} A 22 22 0 0 1 ${cutting.width} 22 V ${cutting.height - 22} A 22 22 0 0 1 ${cutting.width - 22} ${cutting.height} H 22 A 22 22 0 0 1 0 ${cutting.height - 22} V 22 A 22 22 0 0 1 22 0 Z` : `M 14 0 H ${cutting.width} V ${cutting.height - 14} L ${cutting.width - 14} ${cutting.height} H 0 V 14 Z`
                     }
                 }
             }
@@ -95,6 +99,13 @@ WidgetCard {
                 Accessible.role: Accessible.Button
                 Accessible.name: Profile.name
                 onClicked: root.turn()
+            }
+            ProfileWords {
+                anchors.fill: parent
+                up: root.flipped
+                away: root.page !== ""
+                middle: 2 * root.face + 44
+                onAsked: page => root.page = page
             }
         },
         CardPortrait {
@@ -114,6 +125,7 @@ WidgetCard {
             card: Qt.size(parent.width, parent.height)
             at: Qt.point(parent.width / 2, root.flipped ? 0 : parent.height)
             radius: root.face
+            rounded: root.rounded
             design: root.design
         }
     ]

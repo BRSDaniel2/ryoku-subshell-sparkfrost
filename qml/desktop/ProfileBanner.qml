@@ -1,6 +1,7 @@
 import QtQuick
 import "../common"
 import "../services"
+import "../panels"
 
 // The banner lying down: the picture set here or the profile's own, with the
 // effect chosen for it; with none, the place the clock lives in.
@@ -13,6 +14,31 @@ Item {
     readonly property string source: root.own ? Profile.expand(Settings.o.meBanner) : Profile.bannerUrl
     // A file that is gone or no picture: the sky, as with none.
     property string broken: ""
+    onSourceChanged: {
+        root.broken = "";
+        root.away = false;
+    }
+    // One whose drive was not there comes once the file is back.
+    property bool away: false
+    property bool again: false
+    Timer {
+        interval: 20000
+        repeat: true
+        running: root.broken !== "" && Theme.live && !ShellState.covered
+        onTriggered: look.run(["sh", "-c", '[ -s "$1" ] && echo here', "sh", decodeURIComponent(root.broken.replace(/^file:\/\//, ""))], out => {
+            if (String(out).trim() !== "here") {
+                root.away = true;
+            } else if (root.away) {
+                root.away = false;
+                root.again = true;
+                root.broken = "";
+                Qt.callLater(() => root.again = false);
+            }
+        })
+    }
+    Cmd {
+        id: look
+    }
     readonly property bool shows: root.source !== "" && root.source !== root.broken
     readonly property bool engraved: Settings.o.bannerFx === "engrave" && root.shows
 
@@ -36,15 +62,16 @@ Item {
         visible: root.shows
         layer.enabled: root.engraved
         layer.mipmap: true
+        layer.textureSize: Qt.size(Math.ceil(width * root.fine), Math.ceil(height * root.fine))
         layer.smooth: true
         layer.effect: ShaderEffect {
             property var source
             readonly property vector2d size: Qt.vector2d(root.width, root.height)
-            readonly property vector4d lens: Qt.vector4d(-99, -99, 0, 0)
+            readonly property vector4d lens: glass.box
             readonly property real amount: Settings.o.bannerFxAmount / 100
             readonly property real t: drift.t
-            readonly property real cut: 1
-            readonly property real leg: 0
+            readonly property real cut: glass.cut
+            readonly property real leg: Math.floor(glass.leg)
             readonly property color ink: "#CDC4BA"
             readonly property color accent: Theme.accent
             fragmentShader: Qt.resolvedUrl("../shaders/engraving.frag.qsb")
@@ -55,7 +82,7 @@ Item {
         }
         FramedArt {
             anchors.fill: parent
-            source: root.source
+            source: root.again ? "" : root.source
             onFailedChanged: if (failed)
                 root.broken = root.source
             play: Theme.live && !ShellState.covered
@@ -67,6 +94,16 @@ Item {
                     flip: !root.own && Profile.bannerFrame.flip === true
                 })
         }
+    }
+    // As in the Terminal: a box goes about it, or follows the pointer.
+    ReadingBox {
+        id: glass
+        anchors.fill: parent
+        on: root.engraved && GraphicsInfo.api !== GraphicsInfo.Software
+        play: !ShellState.covered
+        t: drift.t
+        mag: 1.5
+        low: root.portraitUp
     }
     ShaderEffect {
         anchors.fill: parent

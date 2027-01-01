@@ -85,7 +85,7 @@ var pages = [
             ["statSize", "info visual", "citiri cpu ram gpu mai mic smaller"],
             ["statusSize", "info visual", "icoane icons mai mic"],
             ["statDials", "info visual", ""],
-            ["inBar", "info", "cpu ram gpu temperatura disc retea"],
+            ["inBar", "info", "ai cpu ram gpu temperatura disc retea"],
             ["barDrives", "info system", "ssd hdd nvme"],
             ["tempSensor", "info system", "grade cpu"],
             ["trayButton", "system", ""],
@@ -95,7 +95,6 @@ var pages = [
             ["clockFormat", "info text", "24 12 ora"],
             ["seconds", "info", ""],
             ["barSky", "info visual sky", ""],
-            ["barThreads", "info visual motion sound", ""],
             ["barIce", "visual", "gheata turturi zapada ice icicles off"],
             ["barIceParts", "visual", "gheata turturi cristale icicles crystals sheet"],
             ["barEnds", "visual motion", "gheata margini capete ice frost edges"],
@@ -146,6 +145,15 @@ var pages = [
         { key: "secNews", tags: "info", words: "noutati stiri rss atom feed", extra: false, rows: [
             ["newsFrom", "info", "surse sources ryoku arch phoronix"],
             ["newsOwn", "info", "rss atom adresa address"],
+            ["newsWords", "info", "cuvinte speciale special important keywords"],
+            ["newsPics", "info visual", "poze imagini pictures images"],
+        ] },
+        { key: "secHeed", tags: "info system", words: "notificari alerte anunturi github stiri site-uri notifications alerts bell clopotel", extra: false, rows: [
+            ["ntOn", "info system", "notificari alerte github stiri pornit on"],
+            ["ntWhen", "system", "ore zile program cand hours days schedule"],
+            ["ntSound", "sound", "sunet mp3 ton sound tone"],
+            ["ntVolume", "sound", "volum"],
+            ["ntEvery", "system", "minute des interval often"],
         ] },
         { key: "secPlayer", tags: "sound game", words: "player muzica music spotify overlay joc fullscreen", extra: false, rows: [
             ["mpOn", "sound game", "muzica peste joc overlay fullscreen"],
@@ -153,7 +161,20 @@ var pages = [
             ["mpSide", "visual", "stanga dreapta left right"],
             ["mpStay", "motion", "secunde ascunde timp hide"],
             ["mpSong", "sound", "melodie noua track"],
+            ["mpLink", "app sound", "browser extensie youtube shorts urmatorul coperta helium chrome extension cover next"],
             ["mpKeys", "game system", "taste scurtaturi shortcut keybind volum skip"],
+        ] },
+    ] },
+    { page: "ai", sections: [
+        { key: "secAiHave", tags: "system", words: "claude chatgpt codex gemini ryoni oni ollama lansator launcher program", extra: true, rows: [
+            ["barAi", "info", "buton bara button bar"],
+            ["barAiPct", "info", "procent limita saptamana usage limit week percent"],
+            ["aiAdd", "system", "adauga manual comanda custom rust add command"],
+        ] },
+        { key: "secAiAsk", tags: "system", words: "notificari accept aproba permisiune permission approve hook", extra: false, rows: [
+            ["aiTie", "system", "leaga claude code codex hooks link"],
+            ["aiAuto", "system", "auto accept automat continua singur allow"],
+            ["aiTell", "system", "notificari anunturi sunet notify sound"],
         ] },
     ] },
     { page: "dock", sections: [
@@ -334,6 +355,9 @@ var pages = [
         { key: "secAlarms", tags: "system sound", words: "alarma cronometru timer ceas desteptator", extra: true, rows: [
             ["alarmSound", "sound", "sonerie ringtone melodie mp3"],
             ["alarmVolume", "sound", "volum"],
+            ["alarmRise", "sound", "treptat incet crescator gradual fade"],
+            ["alarmSnooze", "system", "amana snooze minute"],
+            ["alarmLength", "system", "cat suna durata minute"],
         ] },
         { key: "secPrivacy", tags: "system", words: "", extra: false, rows: [
             ["streaming", "system visual", "obs discord twitch ip privacy ascunde hide screenshot poza adresa parola"],
@@ -368,15 +392,15 @@ var pages = [
 // Seldom changed: these rows wait behind "More" at the foot of their section. The search finds them all the same.
 var fine = {
     appearance: "themeKeep themeFetch paletteFollow accentCustom wallpaper solidPanels frost hyprBlur lightSweep highContrast",
-    bar: "skyShow skyBranch yearShow skyScene skyFill barJoin skyMoon skyMist skyDays skyBirthday skyDayTry skyTry waveLook waveColor waveSize iceCold barScene statusSize statDials barDrives tempSensor barSky barThreads barIce barIceParts barEnds clockFlourish starRings starDisc starTails starMotes starGlow starSpeed starGlint starMusic wsMin wsWindows wsTrail wsFlow wsTwinkle wsMusic",
-    desk: "mpSong mpStay",
+    bar: "skyShow skyBranch yearShow skyScene skyFill barJoin skyMoon skyMist skyDays skyBirthday skyDayTry skyTry waveLook waveColor waveSize iceCold barScene statusSize statDials barDrives tempSensor barSky barIce barIceParts barEnds clockFlourish starRings starDisc starTails starMotes starGlow starSpeed starGlint starMusic wsMin wsWindows wsTrail wsFlow wsTwinkle wsMusic",
+    desk: "newsPics ntVolume ntEvery mpSong mpStay",
     dock: "winLive winDim",
     launcher: "launcherOpenSpeed launcherDim launcherSky launcherFall launcherHome launcherShelf launcherIcons launcherLead launcherWays launcherHideTitles launcherLearn",
-    identity: "avatarSize weFolder bannerFxAmount bannerShade profileId tagCentre tagLock ribbon",
+    identity: "avatarSize weFolder bannerFxAmount bannerShade profileId tagCentre tagLock ribbon tagFile",
     sound: "smoothing peakMeters artEdge webCovers osdPlace mediaHideTitles programArt hearMode hearMaxSpl volCap lyricsRead lyricsLine lyricsSize lyricsShift",
     game: "gameHyprFx gameSky gameStats",
     motion: "sceneStars sceneOrbits sceneHaze plateFlare plateRunners sweepEvery sweepStrength sweepColor plateRim",
-    system: "popStay popEffect lockBreak streamAuto powerSkip powerDim exportPreset importPreset"
+    system: "popStay popEffect alarmRise alarmSnooze alarmLength lockBreak streamAuto powerSkip powerDim exportPreset importPreset"
 };
 function has(list, key) {
     return (" " + list + " ").indexOf(" " + key + " ") >= 0;

@@ -160,12 +160,13 @@ Singleton {
     // pavucontrol: the gain is its cube, 60·log10 in dB.
     readonly property real volumeDb: {
         const a = Audio.sink?.audio;
-        if (!a || a.muted)
+        // Muted counts as it was: the bass must not jump when it comes back.
+        if (!a)
             return -Infinity;
         let db = 60 * Math.log10(Math.max(1e-4, a.volume));
         const d = root.device?.audio;
         if (Settings.o.eqEnabled && d && root.device !== Audio.sink)
-            db += d.muted ? -Infinity : 60 * Math.log10(Math.max(1e-4, d.volume));
+            db += 60 * Math.log10(Math.max(1e-4, d.volume));
         return db;
     }
     readonly property real loudDb: Settings.o.eqLoudness ? Presets.loudnessDb(root.volumeDb, Settings.o.eqLoudRef) : 0

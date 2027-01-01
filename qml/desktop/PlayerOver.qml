@@ -29,6 +29,13 @@ Scope {
             rest.restart();
         }
     }
+    // Another page came up and wants the keys.
+    Connections {
+        target: ShellState
+        function onFronted() {
+            MiniPlayer.hands = false;
+        }
+    }
     // Its screen was taken away.
     Connections {
         target: Quickshell

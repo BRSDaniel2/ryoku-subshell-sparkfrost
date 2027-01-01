@@ -61,9 +61,53 @@ Item {
             }
         }
     }
+    // Its picture, where it has one; its sign until that is here, or never is.
+    readonly property string pic: root.row.pic ?? ""
+    readonly property bool pictured: shot.status === Image.Ready
+    readonly property real indent: root.pic !== "" && shot.status !== Image.Error ? 76 : 46
+    Rectangle {
+        visible: root.indent > 46
+        x: 10
+        anchors.verticalCenter: parent.verticalCenter
+        width: 56
+        height: 38
+        color: Theme.deepest
+        border.width: root.hot ? 1 : 0
+        border.color: Theme.select
+        clip: true
+        Image {
+            id: shot
+            anchors.fill: parent
+            anchors.margins: root.hot ? 1 : 0
+            source: root.pic
+            sourceSize.width: 168
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            smooth: true
+            mipmap: true
+            opacity: root.pictured ? 1 : 0
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: Theme.t300
+                }
+            }
+        }
+    }
+    // New, over the picture's corner.
+    Rectangle {
+        visible: root.indent > 46 && root.pictured && (root.row.mark ?? false)
+        x: 62
+        y: 4
+        width: 7
+        height: 7
+        rotation: 45
+        antialiasing: true
+        color: Theme.accent
+    }
     Icon {
         id: sign
-        x: 14
+        visible: root.indent === 46 || !root.pictured
+        x: root.indent > 46 ? 29 : 14
         anchors.verticalCenter: parent.verticalCenter
         name: root.row.icon ?? "folder"
         size: 18
@@ -71,16 +115,16 @@ Item {
     }
     ReadOn {
         id: title
-        x: 46
+        x: root.indent
         y: 8
-        width: Math.min(implicitWidth, root.width - 46 - side.width - 24)
+        width: Math.min(implicitWidth, root.width - root.indent - side.width - 24)
         text: root.row.title ?? ""
         font.pixelSize: 14
         weight: Font.Medium
         color: root.hot ? Theme.select : Theme.text1
     }
     Row {
-        x: 46
+        x: root.indent
         y: 28
         spacing: 6
         Rectangle {
@@ -92,7 +136,7 @@ Item {
             color: root.row.tint || "transparent"
         }
         Txt {
-            width: Math.min(implicitWidth, root.width - 46 - side.width - 40)
+            width: Math.min(implicitWidth, root.width - root.indent - side.width - 40)
             text: root.copied ? I18n.t("ghCopied") : root.told !== "" ? root.told : root.row.sub ?? ""
             font.pixelSize: 12
             color: root.copied || root.told !== "" ? Theme.select : Theme.text2

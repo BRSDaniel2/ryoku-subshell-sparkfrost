@@ -20,6 +20,12 @@ SettingsPage {
         const rest = Array.from(list).filter(k => k !== key);
         return on ? rest.concat([key]) : rest;
     }
+    readonly property var hours: Array.from({
+        length: 24
+    }, (x, h) => ({
+                value: h,
+                label: I18n.time(new Date(2000, 0, 1, h, 0), false)
+            }))
 
     SettingsSection {
         key: "secDesk"
@@ -148,6 +154,7 @@ SettingsPage {
                     spacing: 8
                     Field {
                         id: who
+                        secret: true
                         width: 190
                         visible: GitHub.way !== "gh"
                         text: Settings.o.ghName
@@ -214,7 +221,6 @@ SettingsPage {
         SettingRow {
             index: 1
             baseDelay: root.rowDelay
-            last: true
             key: "newsOwn"
             desc: I18n.t("newsOwnDesc")
             Column {
@@ -262,6 +268,188 @@ SettingsPage {
                         }
                     }
                 }
+            }
+        }
+        SettingRow {
+            index: 2
+            baseDelay: root.rowDelay
+            key: "newsWords"
+            desc: I18n.t("newsWordsDesc")
+            Column {
+                spacing: 6
+                Flow {
+                    width: 300
+                    spacing: 6
+                    layoutDirection: Qt.RightToLeft
+                    Repeater {
+                        model: Settings.o.newsWords
+                        delegate: Btn {
+                            required property string modelData
+                            ends: false
+                            icon: "close"
+                            text: modelData
+                            Accessible.name: I18n.t("remove") + " " + modelData
+                            onClicked: News.dropWord(modelData)
+                        }
+                    }
+                }
+                Row {
+                    anchors.right: parent.right
+                    spacing: 6
+                    Field {
+                        id: word
+                        width: 250
+                        placeholderText: I18n.t("nwWordField")
+                        onAccepted: wording.clicked()
+                    }
+                    Btn {
+                        id: wording
+                        ends: false
+                        enabledState: word.text.trim().length > 1
+                        text: I18n.t("add")
+                        onClicked: {
+                            News.addWord(word.text);
+                            word.text = "";
+                        }
+                    }
+                }
+            }
+        }
+        SettingRow {
+            index: 3
+            baseDelay: root.rowDelay
+            last: true
+            key: "newsPics"
+            desc: I18n.t("newsPicsDesc")
+            OnOff {
+                current: Settings.o.newsPics
+                onPicked: v => Settings.o.newsPics = v
+            }
+        }
+    }
+
+    // What to be told of, how loudly and when.
+    SettingsSection {
+        key: "secHeed"
+
+        SettingRow {
+            index: 0
+            baseDelay: root.rowDelay
+            key: "ntOn"
+            desc: I18n.t("ntOnDesc")
+            Row {
+                spacing: 10
+                Btn {
+                    ends: false
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: Settings.o.ntOn
+                    text: I18n.t("ntTry")
+                    onClicked: Alerts.sample()
+                }
+                OnOff {
+                    current: Settings.o.ntOn
+                    onPicked: v => Settings.o.ntOn = v
+                }
+            }
+        }
+        AlertKinds {
+            x: 20
+            width: parent.width - 40
+            visible: Settings.o.ntOn
+        }
+        SettingRow {
+            off: !Settings.o.ntOn
+            index: 1
+            baseDelay: root.rowDelay
+            key: "ntWhen"
+            desc: I18n.t("ntWhenDesc")
+            Column {
+                spacing: 8
+                Seg {
+                    anchors.right: parent.right
+                    label: I18n.t("ntWhen")
+                    options: ["always", "hours"].map(k => ({
+                                label: I18n.t("ntWhen_" + k),
+                                value: k
+                            }))
+                    current: Settings.o.ntWhen
+                    onPicked: v => Settings.o.ntWhen = v
+                }
+                Row {
+                    visible: Settings.o.ntWhen === "hours"
+                    anchors.right: parent.right
+                    spacing: 8
+                    Stepper {
+                        width: 130
+                        label: I18n.t("ntFrom")
+                        options: root.hours
+                        current: Settings.o.ntFrom
+                        onPicked: v => Settings.o.ntFrom = v
+                    }
+                    Txt {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "–"
+                        color: Theme.text2
+                    }
+                    Stepper {
+                        width: 130
+                        label: I18n.t("ntTo")
+                        options: root.hours
+                        current: Settings.o.ntTo
+                        onPicked: v => Settings.o.ntTo = v
+                    }
+                }
+                WeekDays {
+                    visible: Settings.o.ntWhen === "hours"
+                    anchors.right: parent.right
+                    days: Array.from(Settings.o.ntDays).map(Number)
+                    onPicked: days => Settings.o.ntDays = days.sort().join("")
+                }
+            }
+        }
+        SettingRow {
+            off: !Settings.o.ntOn
+            index: 2
+            baseDelay: root.rowDelay
+            key: "ntSound"
+            desc: I18n.t("ntSoundDesc")
+            SoundPick {
+                label: I18n.t("ntSound")
+                value: Settings.o.ntSound
+                volume: Settings.o.ntVolume
+                onPicked: v => Settings.o.ntSound = v
+            }
+        }
+        SettingRow {
+            off: !Settings.o.ntOn
+            index: 3
+            baseDelay: root.rowDelay
+            key: "ntVolume"
+            ValueSlider {
+                from: 10
+                to: 100
+                step: 5
+                value: Settings.o.ntVolume
+                unit: "%"
+                label: I18n.t("ntVolume")
+                onMoved: v => Settings.o.ntVolume = v
+            }
+        }
+        SettingRow {
+            off: !Settings.o.ntOn
+            index: 4
+            baseDelay: root.rowDelay
+            last: true
+            key: "ntEvery"
+            desc: I18n.t("ntEveryDesc")
+            Seg {
+                label: I18n.t("ntEvery")
+                options: [5, 15, 30, 60].map(n => ({
+                            label: n + " min",
+                            value: n
+                        }))
+                current: Settings.o.ntEvery
+                onPicked: v => Settings.o.ntEvery = v
             }
         }
     }
@@ -359,8 +547,43 @@ SettingsPage {
             }
         }
         SettingRow {
-            off: !Settings.o.mpOn
             index: 5
+            baseDelay: root.rowDelay
+            key: "mpLink"
+            desc: I18n.t("mpLinkDesc")
+            Column {
+                spacing: 8
+                Row {
+                    spacing: 10
+                    Btn {
+                        ends: false
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: I18n.t("mpLinkGet")
+                        onClicked: BrowserLink.prepare()
+                    }
+                    Txt {
+                        visible: text !== ""
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: BrowserLink.linked ? I18n.t("mpLinkOn") : BrowserLink.failed ? I18n.t("mpLinkNo") : ""
+                        font.pixelSize: 12
+                        color: BrowserLink.linked ? Theme.gold : Theme.text2
+                    }
+                }
+                Txt {
+                    visible: BrowserLink.ready && !BrowserLink.linked
+                    width: 410
+                    wrapMode: Text.WordWrap
+                    elide: Text.ElideNone
+                    lineHeight: 1.25
+                    text: I18n.t("mpLinkSteps")
+                    font.pixelSize: 12
+                    color: Theme.text2
+                }
+            }
+        }
+        SettingRow {
+            off: !Settings.o.mpOn
+            index: 6
             baseDelay: root.rowDelay
             last: true
             key: "mpKeys"

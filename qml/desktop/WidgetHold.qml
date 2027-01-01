@@ -66,7 +66,15 @@ Item {
             }
         }
     }
+    // Its screen was taken away with it in hand: nothing else says so.
+    Component.onDestruction: {
+        if (drag.active)
+            root.spot?.drop(false);
+        if (hover.hovered && root.spot)
+            root.spot.near = false;
+    }
     HoverHandler {
+        id: hover
         enabled: root.home
         onHoveredChanged: root.spot.near = hovered
     }

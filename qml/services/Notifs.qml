@@ -33,6 +33,9 @@ Singleton {
     function bodyOf(n) {
         if (root.sealed)
             return "";
+        // A command is shown letter for letter.
+        if (n?.plain === true)
+            return String(n.body ?? "");
         const named = {
             lt: "<",
             gt: ">",
@@ -74,13 +77,22 @@ Singleton {
     function urgent(n) {
         return n?.urgency === NotificationUrgency.Critical;
     }
+    // One of the Claude app's own that waits for you (it marks a finished task
+    // as low): it stays until you answer, put it away or look at the app. The
+    // app puts its own buttons on the ones that may be answered from here.
+    function ofClaude(n) {
+        return !!n && n.own !== true && n.alarm !== true && (/^com\.anthropic\.claude(\.desktop)?$/i.test(String(n.desktopEntry ?? "")) || n.appName === "Claude");
+    }
+    function waits(n) {
+        return n?.hold === true || (root.ofClaude(n) && n.urgency !== NotificationUrgency.Low && Alerts.mode("ai:ask") > 0);
+    }
     function show(n) {
         const list = [n, ...root.popups.filter(p => p !== n)];
         // No room for all: the oldest goes, an urgent one or an alarm (with
         // its Stop button) after all the others. The new one always shows.
         while (list.length > 4) {
             let at = list.length - 1;
-            for (const keep of [p => p.alarm === true || root.urgent(p), p => p.alarm === true]) {
+            for (const keep of [p => p.alarm === true || root.waits(p) || root.urgent(p), p => p.alarm === true]) {
                 let i = list.length - 1;
                 while (i > 0 && keep(list[i]))
                     i--;
@@ -95,7 +107,7 @@ Singleton {
     }
     function dismissPopup(n) {
         root.popups = root.popups.filter(p => p !== n);
-        if (root.bridged && n && n.alarm !== true)
+        if (root.bridged && n && n.alarm !== true && n.own !== true)
             Host.ryoku.removePopup?.(n);
     }
 
@@ -116,12 +128,15 @@ Singleton {
     function prune() {
         if (!root.bridged)
             return;
-        const kept = root.popups.filter(p => p && (p.alarm === true || root.all.includes(p) || root.theirs.includes(p)));
+        const kept = root.popups.filter(p => p && (p.alarm === true || p.own === true || root.all.includes(p) || root.theirs.includes(p)));
         if (kept.length !== root.popups.length)
             root.popups = kept;
     }
     function dismiss(n) {
         root.dismissPopup(n);
+        // The shell's own are no more than their card.
+        if (n?.own === true || n?.alarm === true)
+            return;
         if (root.bridged)
             Host.ryoku.dismiss(n);
         else
@@ -134,7 +149,7 @@ Singleton {
             for (const n of root.all.slice())
                 n.dismiss();
         }
-        root.popups = root.popups.filter(p => p?.alarm === true);
+        root.popups = root.popups.filter(p => p?.alarm === true || p?.hold === true);
     }
 
     // Only when SparkFrost runs on its own: inside Ryoku the shell already

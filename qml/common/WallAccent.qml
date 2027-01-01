@@ -166,22 +166,26 @@ Singleton {
         });
     }
 
+    // Another picture was chosen here. Ryoku's own colours stay as they are.
+    function anew() {
+        if (root.fromRyoku)
+            return;
+        root.ready = false;
+        root.refresh();
+    }
     onWantedChanged: refresh()
     Component.onCompleted: refresh()
 
     Connections {
         target: Settings.o
         function onWallpaperChanged() {
-            root.ready = false;
-            root.refresh();
+            root.anew();
         }
         function onWallMotionChanged() {
-            root.ready = false;
-            root.refresh();
+            root.anew();
         }
         function onWallMotionPathChanged() {
-            root.ready = false;
-            root.refresh();
+            root.anew();
         }
     }
 

@@ -54,7 +54,9 @@ vec4 over(vec4 o, vec3 c, float a) { return vec4(c * a + o.rgb * (1.0 - a), a + 
 float band(float i) {
     int n = int(clamp(i, 0.0, 15.0));
     vec4 v = n < 4 ? l0 : n < 8 ? l1 : n < 12 ? l2 : l3;
-    return v[n - 4 * (n / 4)];
+    // Old drivers take no number that is not written here.
+    int m = n - 4 * (n / 4);
+    return m < 1 ? v.x : m < 2 ? v.y : m < 3 ? v.z : v.w;
 }
 // A box with its corners cut, negative inside.
 float box(vec2 p, vec2 half_, float cut) {

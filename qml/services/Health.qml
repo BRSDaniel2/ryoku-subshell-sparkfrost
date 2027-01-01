@@ -48,7 +48,7 @@ Singleton {
 
     readonly property string probe: ["p=$1; [ \"$p\" -gt 0 ] 2>/dev/null || p=$PPID",
         // The package manager's log, to look again after each transaction.
-        "for f in /var/log/pacman.log /var/log/dpkg.log /var/log/dnf.rpm.log; do", "    [ -r \"$f\" ] && { echo \"log $f\"; break; }", "done",
+        "for f in /var/log/pacman.log /var/log/dpkg.log /var/log/dnf5.log /var/log/dnf.rpm.log; do", "    [ -r \"$f\" ] && { echo \"log $f\"; break; }", "done",
         // Qt or Quickshell files the running shell maps that an update
         // removed from the disk. Only system paths: Quickshell's own QML
         // cache under ~/.cache is replaced all the time and is harmless.

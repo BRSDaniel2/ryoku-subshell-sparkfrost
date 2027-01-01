@@ -47,6 +47,8 @@ Singleton {
     }
     function apply(look) {
         const was = root.capture();
+        // What the edition would go back to, which trying one on changes.
+        was.editionBefore = Settings.o.editionBefore;
         root.put(look);
         Settings.o.themeBefore = was;
     }
@@ -54,6 +56,8 @@ Singleton {
         const was = Settings.o.themeBefore;
         Settings.o.themeBefore = ({});
         root.put(was);
+        if (was.editionBefore)
+            Settings.o.editionBefore = was.editionBefore;
     }
     function save(name) {
         return root.add(name, root.capture());

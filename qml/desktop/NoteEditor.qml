@@ -196,7 +196,7 @@ Item {
                 onCursorRectangleChanged: paper.see(area.cursorRectangle)
 
                 function start(at) {
-                    return area.text.lastIndexOf("\n", at - 1) + 1;
+                    return at > 0 ? area.text.lastIndexOf("\n", at - 1) + 1 : 0;
                 }
                 // The line becomes something to do, or no longer is.
                 function box() {
@@ -208,7 +208,9 @@ Item {
                     area.forceActiveFocus();
                 }
                 // The next line of a list is one too; an empty one ends it.
-                Keys.onReturnPressed: event => {
+                Keys.onReturnPressed: event => area.enter(event)
+                Keys.onEnterPressed: event => area.enter(event)
+                function enter(event) {
                     const at = area.start(area.cursorPosition), line = area.text.slice(at).split("\n")[0];
                     if (!/^[□■]/.test(line) || area.selectedText !== "") {
                         event.accepted = false;
@@ -216,6 +218,9 @@ Item {
                     }
                     if (line.slice(1).trim() === "")
                         area.remove(at, at + line.length);
+                    else if (area.cursorPosition < at + 2)
+                        // Before its words: a new line above, this one stays.
+                        area.insert(at, "□ \n");
                     else
                         area.insert(area.cursorPosition, "\n□ ");
                 }

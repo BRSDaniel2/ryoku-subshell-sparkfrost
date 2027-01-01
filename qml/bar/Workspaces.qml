@@ -531,7 +531,7 @@ Item {
                 }
                 Txt {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: root.numerals ? Figures.workspace(ws.wsId) : (ws.icon === "" ? "◆" : "")
+                    text: root.numerals ? Figures.workspace(ws.wsId) : (ws.icon === "" || ws.urgent && !ws.active ? "◆" : "")
                     font.pixelSize: root.numerals ? (root.wide ? 12 : (Settings.o.wsNumerals === "kanji" && ws.wsId > 10 ? 13 : 14)) : 8
                     weight: ws.active ? Font.DemiBold : Font.Medium
                     color: ws.urgent && !ws.active ? Theme.critical : (ws.active ? Theme.select : (ws.used ? Theme.text1 : Theme.alpha(Theme.text1, 0.62)))

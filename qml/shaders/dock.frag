@@ -1,7 +1,7 @@
 #version 440
 #extension GL_GOOGLE_include_directive : require
 // The dock's plate, cut by the same hand as the bar (barengrave.frag,
-// barends.frag), the same picture on any edge of the screen: a sea in lines,
+// frostbar.frag), the same picture on any edge of the screen: a sea in lines,
 // the season's bough in from both corners, snow along the foot in winter; in
 // the editions of ice icicles under the rim and crystals by the threads. The
 // light stands behind the program under the pointer, else the one in front,

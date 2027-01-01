@@ -73,9 +73,11 @@ Singleton {
             data = JSON.parse(text);
         } catch (e) {
             root.available = false;
-            return;
+            return false;
         }
         root.available = true;
+        // Whether a chip we know tells the processor's: else the kernel's file.
+        let told = false;
         const drives = [];
         let nvmeIndex = 0;
         for (const chip in data) {
@@ -83,6 +85,7 @@ Singleton {
             if (/^(k10temp|zenpower)/.test(chip)) {
                 const f = c["Tctl"] ?? c["Tdie"] ?? c["Tccd1"];
                 if (f) {
+                    told = true;
                     root.cpu = root.firstTemp(f);
                     root.cpuLimit = 95;
                     root.cpuLabel = "Tctl";
@@ -90,6 +93,7 @@ Singleton {
             } else if (/^coretemp/.test(chip)) {
                 const f = c["Package id 0"];
                 if (f) {
+                    told = true;
                     root.cpu = root.firstTemp(f);
                     const crit = root.tempField(f, "crit");
                     root.cpuLimit = isFinite(crit) ? crit : 100;
@@ -119,6 +123,7 @@ Singleton {
         }
         root.drives = drives;
         root.vain = root.cpu <= 0;
+        return told;
     }
     // lm_sensors knows no processor either: only a panel's list is worth it.
     property bool vain: false
@@ -205,8 +210,8 @@ Singleton {
                 sensors.run(["sh", "-c", "command -v sensors >/dev/null 2>&1 && exec sensors -j; echo none"], text => {
                     if (String(text).trim() === "none")
                         root.bare = true;
-                    else
-                        root.parse(text);
+                    else if (!root.parse(text))
+                        root.readQuick();
                 });
             else
                 root.readQuick();

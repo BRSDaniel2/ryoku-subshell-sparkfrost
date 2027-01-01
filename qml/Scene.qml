@@ -48,9 +48,12 @@ PanelWindow {
         WallAccent.ready;
         GameMode.active;
         Hearing.on;
+        BrowserLink.where;
+        MiniPlayer.on;
         Health.ok;
         Load.heavy;
         Alarms.loaded;
+        Alerts.active;
         ShareWatch.sharing;
         Backups.ready;
         Updates.able;
@@ -180,6 +183,7 @@ PanelWindow {
         function close(): void {
             ShellState.guideOpen = false;
             ShellState.closeAll();
+            ShellState.fronted(null);
         }
         function playPause(): void {
             Media.toggle();

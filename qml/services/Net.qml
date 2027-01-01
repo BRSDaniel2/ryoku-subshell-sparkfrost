@@ -234,8 +234,9 @@ Singleton {
         root.down = 0;
         root.up = 0;
         root.testStep = "ping";
-        test.run(["curl", "-s", "-o", "/dev/null", "-w", "%{time_connect}", "--max-time", "10", "https://speed.cloudflare.com/__down?bytes=0"], t => {
-            root.ping = Number(t) * 1000;
+        test.run(["curl", "-s", "-o", "/dev/null", "-w", "%{time_namelookup} %{time_connect}", "--max-time", "10", "https://speed.cloudflare.com/__down?bytes=0"], t => {
+            const [asked, there] = String(t).split(" ").map(Number);
+            root.ping = there > 0 ? Math.max(0, there - asked) * 1000 : 0;
             root.testStep = "down";
             test.run(["curl", "-s", "-o", "/dev/null", "-w", "%{speed_download}", "--max-time", "15", "https://speed.cloudflare.com/__down?bytes=25000000"], d => {
                 root.down = Number(d) * 8 / 1e6;

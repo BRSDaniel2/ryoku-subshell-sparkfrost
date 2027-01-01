@@ -32,17 +32,14 @@ Item {
 
     // Programs making sound are looked at for a game while this page shows.
     readonly property bool live: ShellState.openPanel === "media"
-    onLiveChanged: Mixer.use(root.live)
+    Watching {
+        panel: "media"
+        onLooking: on => Mixer.use(on)
+    }
     Component.onCompleted: {
         root.findScroller();
         root.fromG = Array.from(Settings.o.eqGains);
         root.toG = Array.from(Settings.o.eqGains);
-        if (root.live)
-            Mixer.use(true);
-    }
-    Component.onDestruction: {
-        if (root.live)
-            Mixer.use(false);
     }
 
     // New gains (a preset, a reset) arrive as a wave across the bands: each

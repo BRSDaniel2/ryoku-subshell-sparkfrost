@@ -39,8 +39,11 @@ FocusScope {
     readonly property int going: Math.max(1, root.drawn ? Math.round(320 * Theme.k) : Theme.t200)
     // See WindowsPlate: nothing moves from inside its own making.
     property bool whole: false
-    onShownChanged: if (root.whole)
-        root.turn()
+    onShownChanged: {
+        stuck.stop();
+        if (root.whole)
+            root.turn();
+    }
     Component.onCompleted: Qt.callLater(() => {
         root.whole = true;
         if (root.shown)

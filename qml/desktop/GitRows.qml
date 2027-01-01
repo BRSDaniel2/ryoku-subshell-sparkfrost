@@ -11,6 +11,11 @@ QtObject {
     readonly property string blank: GitHub.error !== "" && !GitHub.ready ? I18n.t("ghOffline") : I18n.t("ghNone_" + (root.page || "projects"))
     readonly property var pages: [
         {
+            key: "go",
+            icon: "bolt",
+            label: I18n.t("gh_go")
+        },
+        {
             key: "you",
             icon: "eye",
             label: I18n.t("gh_you"),
@@ -58,7 +63,12 @@ QtObject {
             broken: "ghBroken",
             given: "ghGiven"
         })
-    readonly property var rows: root.page === "" ? [] : root.page === "projects" ? GitHub.repos.map(r => ({
+    readonly property var rows: root.page === "" ? [] : root.page === "go" ? GitHub.doors.map(d => ({
+                icon: d.icon,
+                title: d.label,
+                sub: d.url.replace(/^https:\/\//, ""),
+                url: d.url
+            })) : root.page === "projects" ? GitHub.repos.map(r => ({
                 icon: r.hidden ? "lock" : "folder",
                 title: r.name,
                 sub: [r.tongue, r.about].filter(s => s !== "").join("  "),
@@ -79,7 +89,11 @@ QtObject {
                 state: root.page === "asks" ? i.checks ?? "" : "",
                 meta: GitHub.ago(i.when),
                 url: i.url,
-                deeds: root.page === "news" || i.url === "" || i.kind !== "pull" && i.kind !== "review" ? [] : [root.deed("news", "ghFiles", i.url + "/files", 0), root.deed("check", "ghChecks", i.url + "/checks", 0, i.checks === "bad")]
+                deeds: root.page === "news" ? i.thread ? [{
+                        icon: "check",
+                        label: I18n.t("ghRead"),
+                        read: i
+                    }] : [] : i.url === "" || i.kind !== "pull" && i.kind !== "review" ? [] : [root.deed("news", "ghFiles", i.url + "/files", 0), root.deed("check", "ghChecks", i.url + "/checks", 0, i.checks === "bad")]
             }))
     function deed(icon, label, url, count, alert) {
         return {
@@ -98,7 +112,9 @@ QtObject {
         GitHub.open(row.url);
     }
     function done(deed) {
-        if (deed.copy)
+        if (deed.read)
+            GitHub.read(deed.read);
+        else if (deed.copy)
             GitHub.copy(deed.copy);
         else
             GitHub.open(deed.url);

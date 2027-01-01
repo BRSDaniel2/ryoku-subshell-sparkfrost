@@ -233,3 +233,19 @@ function pageKey(windowTitle, seconds, by, url) {
         return ["-k", by > 0 ? "Down" : "Up"];
     return null;
 }
+
+// What the browser's link (assets/browser) put behind the album's name: the
+// page's address and its largest cover. { album, page, cover }
+function linked(album) {
+    // The addresses come in Unicode's tags, which nothing draws (page.js).
+    // Spread, never Array.from: Qt's cuts a string into halves of them.
+    const [name, page, cover] = String(album ?? "").split("\u2063").map((s, i) => i === 0 ? s : [...s].map(c => {
+        const n = c.codePointAt(0);
+        return n >= 0xe0020 && n <= 0xe007e ? String.fromCharCode(n - 0xe0000) : c;
+    }).join("")), web = u => /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}\//i.test(u ?? "") ? u : "";
+    return {
+        album: name,
+        page: web(page),
+        cover: web(cover)
+    };
+}

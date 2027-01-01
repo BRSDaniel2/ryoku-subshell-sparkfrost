@@ -79,6 +79,11 @@ Crystal {
             icon: "monitor"
         },
         {
+            group: "",
+            key: "ai",
+            icon: "spark"
+        },
+        {
             group: "grpDaily",
             key: "identity",
             icon: "user"
@@ -285,9 +290,12 @@ Crystal {
             id: tabCol
             x: 22
             y: find.y + find.height + 10
-            width: parent.width - 44
+            width: (parent.width - 44) / tabCol.scale
             spacing: 3
-            // On a low screen the rows come closer, so all of them fit.
+            // On a low screen the rows come closer, so all of them fit; on a
+            // very low one all of it is drawn smaller.
+            transformOrigin: Item.TopLeft
+            scale: Math.min(1, Math.max(0.5, (parent.height - tabCol.y - 12) / Math.max(1, tabCol.implicitHeight)))
             readonly property int row: Math.max(24, Math.min(34, Math.floor((parent.height - tabCol.y - 18 - 135) / Math.max(1, win.tabs.length))))
 
             Repeater {
@@ -386,7 +394,8 @@ Crystal {
         anchors.leftMargin: Theme.s8
         anchors.rightMargin: Theme.s8
         anchors.topMargin: Theme.s8
-        active: win.visible
+        // Stepped aside for a file window, it waits with what was being written.
+        active: win.visible || ShellState.settingsAside
         sourceComponent: {
             if (win.finding)
                 return findPage;
@@ -405,6 +414,8 @@ Crystal {
                 return dockPage;
             case "desk":
                 return deskPage;
+            case "ai":
+                return aiPage;
             case "motion":
                 return motionPage;
             case "region":
@@ -497,6 +508,7 @@ Crystal {
                     bar: barPage,
                     dock: dockPage,
                     desk: deskPage,
+                    ai: aiPage,
                     launcher: launcherPage,
                     identity: identityPage,
                     sound: soundPage,
@@ -1349,13 +1361,14 @@ Crystal {
                         width: 120
                         placeholderText: Privacy.mask(Settings.o.skyBirthday.split("-").reverse().join(".")) || "24.12"
                         onTextChanged: birthday.wrong = false
-                        onAccepted: {
+                        // Emptied with Enter it is forgotten; left empty, kept.
+                        onAccepted: if (text.trim() === "")
+                            Settings.o.skyBirthday = ""
+                        onEditingFinished: {
                             const m = text.trim().match(/^(\d{1,2})\s*[.\/ -]\s*(\d{1,2})\.?$/);
                             const d = Number(m?.[1] ?? 0), mo = Number(m?.[2] ?? 0);
-                            if (text.trim() === "") {
-                                Settings.o.skyBirthday = "";
+                            if (text.trim() === "")
                                 return;
-                            }
                             // The 29th of February is a day too.
                             if (mo < 1 || mo > 12 || d < 1 || d > new Date(2024, mo, 0).getDate()) {
                                 birthday.wrong = true;
@@ -1446,7 +1459,7 @@ Crystal {
                     onPicked: v => Scenery.chooseWave(v)
                 }
                 SettingRow {
-                    visible: ["waves", "ice"].includes(Scenery.choice)
+                    visible: ["waves", "ice"].includes(Scenery.choice) && !Scenery.aurora
                     index: 2
                     baseDelay: win.rowDelay
                     key: "waveColor"
@@ -1462,7 +1475,7 @@ Crystal {
                     }
                 }
                 SettingRow {
-                    visible: ["waves", "ice"].includes(Scenery.choice)
+                    visible: ["waves", "ice"].includes(Scenery.choice) && !Scenery.aurora
                     index: 3
                     baseDelay: win.rowDelay
                     key: "waveSize"
@@ -1478,7 +1491,7 @@ Crystal {
                     }
                 }
                 SettingRow {
-                    visible: Scenery.choice === "ice"
+                    visible: Scenery.choice === "ice" && !Scenery.aurora
                     index: 4
                     baseDelay: win.rowDelay
                     key: "iceCold"
@@ -1594,6 +1607,10 @@ Crystal {
                                 {
                                     key: "statNet",
                                     label: I18n.t("net")
+                                },
+                                {
+                                    key: "barAi",
+                                    label: "AI"
                                 }
                             ].concat(Battery.present ? [
                                 {
@@ -1762,22 +1779,7 @@ Crystal {
                     }
                 }
                 SettingRow {
-                    index: 4
-                    baseDelay: win.rowDelay
-                    key: "barThreads"
-                    desc: I18n.t("barThreadsDesc")
-                    ValueSlider {
-                        from: 0
-                        to: 150
-                        step: 10
-                        value: Settings.o.barThreads
-                        unit: "%"
-                        label: I18n.t("barThreads")
-                        onMoved: v => Settings.o.barThreads = v
-                    }
-                }
-                SettingRow {
-                    visible: !Theme.ryoku
+                    visible: !Theme.ryoku || Scenery.choice === "ice"
                     index: 4
                     baseDelay: win.rowDelay
                     key: "barIce"
@@ -1788,7 +1790,7 @@ Crystal {
                     }
                 }
                 SettingRow {
-                    visible: !Theme.ryoku && Settings.o.barIce
+                    visible: (!Theme.ryoku || Scenery.choice === "ice") && Settings.o.barIce
                     index: 4
                     baseDelay: win.rowDelay
                     key: "barIceParts"
@@ -1810,7 +1812,7 @@ Crystal {
                     }
                 }
                 SettingRow {
-                    visible: !Theme.ryoku && Settings.o.barIce
+                    visible: (!Theme.ryoku || Scenery.choice === "ice") && Settings.o.barIce
                     index: 4
                     baseDelay: win.rowDelay
                     key: "barEnds"
@@ -3601,6 +3603,14 @@ Crystal {
     }
 
     Component {
+        id: aiPage
+
+        AiPage {
+            rowDelay: win.rowDelay
+        }
+    }
+
+    Component {
         id: dockPage
 
         SettingsPage {
@@ -4207,58 +4217,18 @@ Crystal {
                     index: 5
                     baseDelay: win.rowDelay
                     key: "alarmSound"
-                    desc: Settings.o.alarmSound === "custom" && Settings.o.alarmFile !== "" && !Privacy.on ? Settings.o.alarmFile.split("/").pop() : I18n.t("alarmSoundDesc")
-                    Row {
-                        spacing: 8
-
-                        Stepper {
-                            anchors.verticalCenter: parent.verticalCenter
-                            label: I18n.t("alarmSound")
-                            options: ["auto", "ice", "bell", "soft", "custom", "none"].map(n => ({
-                                        value: n,
-                                        label: I18n.t("snd_" + n)
-                                    }))
-                            current: Settings.o.alarmSound
-                            onPicked: v => {
-                                Settings.o.alarmSound = v;
-                                if (v === "custom" && Settings.o.alarmFile === "")
-                                    soundPick.ask();
-                            }
-                        }
-                        Btn {
-                            ends: false
-                            visible: Settings.o.alarmSound === "custom"
-                            text: I18n.t("alPick")
-                            icon: "music"
-                            onClicked: soundPick.ask()
-                        }
-                        Btn {
-                            ends: false
-                            visible: Settings.o.alarmSound !== "none"
-                            text: I18n.t(Alarms.trying || Alarms.playing ? "alStop" : "alTry")
-                            icon: "play"
-                            onClicked: Alarms.attempt()
-                        }
-                        Cmd {
-                            id: soundPick
-                            function ask() {
-                                ShellState.settingsAside = true;
-                                soundPick.run(["sh", "-c", 'dir=$(xdg-user-dir MUSIC 2>/dev/null); [ -d "$dir" ] || dir="$HOME"; ' + 'if command -v zenity >/dev/null; then zenity --file-selection --title="$1" --filename="$dir/" --file-filter="Audio | *.mp3 *.ogg *.oga *.opus *.wav *.flac *.m4a *.aac *.MP3 *.WAV *.FLAC"; ' + 'elif command -v kdialog >/dev/null; then kdialog --title "$1" --getopenfilename "$dir" "audio/mpeg audio/ogg audio/x-wav audio/flac audio/mp4"; fi', "sh", I18n.t("alPick")], out => {
-                                    ShellState.settingsAside = false;
-                                    const path = String(out).trim();
-                                    if (path !== "") {
-                                        Settings.o.alarmFile = path;
-                                        Settings.o.alarmSound = "custom";
-                                    }
-                                });
-                            }
-                        }
+                    desc: I18n.t("alarmSoundDesc")
+                    SoundPick {
+                        label: I18n.t("alarmSound")
+                        value: Settings.o.alarmSound
+                        volume: Settings.o.alarmVolume
+                        rise: Settings.o.alarmRise ? 15 : 0
+                        onPicked: v => Settings.o.alarmSound = v
                     }
                 }
                 SettingRow {
                     index: 6
                     baseDelay: win.rowDelay
-                    last: true
                     key: "alarmVolume"
                     desc: I18n.t("alarmVolumeDesc")
                     ValueSlider {
@@ -4269,6 +4239,47 @@ Crystal {
                         unit: "%"
                         label: I18n.t("alarmVolume")
                         onMoved: v => Settings.o.alarmVolume = v
+                    }
+                }
+                SettingRow {
+                    index: 7
+                    baseDelay: win.rowDelay
+                    key: "alarmRise"
+                    desc: I18n.t("alarmRiseDesc")
+                    OnOff {
+                        current: Settings.o.alarmRise
+                        onPicked: v => Settings.o.alarmRise = v
+                    }
+                }
+                SettingRow {
+                    index: 8
+                    baseDelay: win.rowDelay
+                    key: "alarmSnooze"
+                    desc: I18n.t("alarmSnoozeDesc")
+                    Seg {
+                        label: I18n.t("alarmSnooze")
+                        options: [3, 5, 10, 15, 30].map(n => ({
+                                    label: n + " min",
+                                    value: n
+                                }))
+                        current: Settings.o.alarmSnooze
+                        onPicked: v => Settings.o.alarmSnooze = v
+                    }
+                }
+                SettingRow {
+                    index: 9
+                    baseDelay: win.rowDelay
+                    last: true
+                    key: "alarmLength"
+                    desc: I18n.t("alarmLengthDesc")
+                    Seg {
+                        label: I18n.t("alarmLength")
+                        options: [1, 2, 5, 10, 20].map(n => ({
+                                    label: n + " min",
+                                    value: n
+                                }))
+                        current: Settings.o.alarmLength
+                        onPicked: v => Settings.o.alarmLength = v
                     }
                 }
             }

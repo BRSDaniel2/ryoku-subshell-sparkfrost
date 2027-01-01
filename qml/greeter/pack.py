@@ -26,7 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MARK = ".sparkfrost-greeter"
 COMMON = ["Txt.qml", "Star.qml", "Sigil.qml", "RyokuMark.qml", "Icon.qml", "Icons.qml", "FramedArt.qml"]
-WORDS = ["lockAsk", "lockBusy", "lockWrong", "reboot", "shutdown"]
+WORDS = ["lockAsk", "lockBusy", "lockWrong", "lockOther", "reboot", "shutdown"]
 OWN = {
     "frost": {
         "files": ["lockspark.frag.qsb", "lockaurora.frag.qsb"],

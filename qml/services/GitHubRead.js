@@ -6,7 +6,7 @@
 
 function own(url) {
     const s = String(url ?? "");
-    return /^https:\/\/github\.com\/[^\s"'<>\\]+$/.test(s) ? s : "";
+    return /^https:\/\/(?:gist\.)?github\.com\/[^\s"'<>\\]*$/.test(s) ? s : "";
 }
 function line(text, most) {
     return String(text ?? "").replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]+/g, " ").trim().slice(0, most ?? 160);
@@ -26,7 +26,7 @@ function login(text) {
 }
 
 // The question asked through the gh program, in one go.
-var QUERY = "query{viewer{login avatarUrl(size:230) contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date contributionCount contributionLevel}}}}"
+var QUERY = "query{viewer{login name bio avatarUrl(size:230) followers{totalCount} following{totalCount} starredRepositories{totalCount} contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date contributionCount contributionLevel}}}}"
     + " repositories(first:24,ownerAffiliations:OWNER,isFork:false,orderBy:{field:PUSHED_AT,direction:DESC}){totalCount nodes{name description url isPrivate stargazerCount pushedAt primaryLanguage{name color} defaultBranchRef{target{... on Commit{statusCheckRollup{state}}}} pullRequests(states:OPEN){totalCount} issues(states:OPEN){totalCount}}}"
     + " pullRequests(first:20,states:OPEN,orderBy:{field:UPDATED_AT,direction:DESC}){totalCount nodes{title url number isDraft updatedAt repository{nameWithOwner isPrivate} reviewDecision commits(last:1){nodes{commit{statusCheckRollup{state}}}}}}"
     + " issues(first:20,states:OPEN,orderBy:{field:UPDATED_AT,direction:DESC}){totalCount nodes{title url number updatedAt repository{nameWithOwner isPrivate}}}}"
@@ -92,6 +92,11 @@ function answer(text) {
     return {
         login: login(v.login),
         face: face(v.avatarUrl),
+        name: line(v.name, 80),
+        bio: line(v.bio, 200),
+        followers: Number(v.followers?.totalCount) || 0,
+        following: Number(v.following?.totalCount) || 0,
+        starred: Number(v.starredRepositories?.totalCount) || 0,
         given: (d.given?.nodes ?? []).filter(n => n?.title).map(n => item(n, "issue")),
         total: Number(cal?.totalContributions) || 0,
         days: days,
@@ -133,6 +138,7 @@ function news(text) {
         const number = (String(n?.subject?.url ?? "").match(/\/(\d+)$/) ?? [])[1] ?? "";
         const page = type === "PullRequest" && number ? "/pull/" + number : type === "Issue" && number ? "/issues/" + number : type === "Release" ? "/releases" : type === "Discussion" ? "/discussions" : type === "CheckSuite" ? "/actions" : "";
         return {
+            thread: /^\d{1,20}$/.test(String(n?.id ?? "")) ? String(n.id) : "",
             kind: ({ PullRequest: "pull", Issue: "issue", Release: "release", CheckSuite: "check" })[type] ?? "note",
             title: line(n?.subject?.title),
             place: place,
@@ -192,6 +198,30 @@ function found(text) {
         kind: r?.pull_request ? "pull" : "issue", title: line(r?.title), place: line(String(r?.repository_url ?? "").replace(/^.*\/repos\//, ""), 100),
         hidden: false, number: Number(r?.number) || 0, draft: !!r?.draft, good: false, when: String(r?.updated_at ?? ""), url: own(r?.html_url)
     }));
+}
+
+// Who a name is, as anybody can see it.
+function person(text) {
+    let p = null;
+    try {
+        p = JSON.parse(text);
+    } catch (e) {
+        return null;
+    }
+    return !p || !login(p.login) ? null : { name: line(p.name, 80), bio: line(p.bio, 200), followers: Number(p.followers) || 0, following: Number(p.following) || 0 };
+}
+// What was typed in the search: a project by its full name, a person, or
+// words to look for.
+function sought(text) {
+    const s = line(text, 200);
+    if (s === "")
+        return "";
+    const whole = own(s);
+    if (whole !== "")
+        return whole;
+    if (/^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[\w.-]{1,100}$/.test(s))
+        return "https://github.com/" + s;
+    return /^@[A-Za-z0-9][A-Za-z0-9-]{0,38}$/.test(s) ? "https://github.com/" + s.slice(1) : "https://github.com/search?type=repositories&q=" + encodeURIComponent(s).replace(/'/g, "%27");
 }
 
 // The code gh prints while an account is being linked.

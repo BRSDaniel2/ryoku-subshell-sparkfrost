@@ -72,3 +72,5 @@ MarkedBox 1.0 MarkedBox.qml
 RyokuMark 1.0 RyokuMark.qml
 singleton Figures 1.0 Figures.qml
 KeyHints 1.0 KeyHints.qml
+AiMark 1.0 AiMark.qml
+AiRing 1.0 AiRing.qml

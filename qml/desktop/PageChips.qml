@@ -5,7 +5,8 @@ import "../common"
 
 // The small buttons over a page's list, one of them chosen, in the middle;
 // more than fit run sideways under the wheel.
-// [{ key, label, icon, count, mark, drop }]: `drop` can be taken away.
+// [{ key, label, icon, count, mark, drop, bell }]: `drop` can be taken away;
+// `bell` "on" or "off" has one to be told of it, or not.
 Flickable {
     id: root
 
@@ -13,6 +14,7 @@ Flickable {
     property string chosen: ""
     signal picked(string key)
     signal dropped(string key)
+    signal rung(string key)
 
     height: 34
     contentWidth: Math.max(root.width, line.width)
@@ -53,7 +55,8 @@ Flickable {
         id: line
         x: Math.max(0, (root.width - width) / 2)
         y: 2
-        spacing: 7
+        // Closer when that is what it takes to show them whole.
+        spacing: root.chips.length > 5 ? 4 : 7
         Repeater {
             model: root.chips.length
             delegate: Row {
@@ -85,6 +88,14 @@ Flickable {
                     on: chip.on
                     longest: 150
                     onClicked: root.picked(chip.it.key)
+                }
+                GlyphBtn {
+                    visible: chip.on && (chip.it.bell ?? "") !== ""
+                    icon: chip.it.bell === "on" ? "bell" : "bellOff"
+                    iconSize: 14
+                    alert: chip.it.bell === "on"
+                    label: I18n.t(chip.it.bell === "on" ? "ntTurnOff" : "ntTurnOn")
+                    onClicked: root.rung(chip.it.key)
                 }
                 GlyphBtn {
                     visible: chip.on && (chip.it.drop ?? false)

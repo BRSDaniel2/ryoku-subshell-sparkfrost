@@ -119,7 +119,10 @@ function byAppId(appid) {
 // "civilization vi" is not "civilization vii": a number goes to its end.
 function holds(text, word) {
     const at = text.indexOf(word);
-    if (at < 0)
+    // A launcher is not its game; Unreal's own ending is the name of many.
+    if (at < 0 || /launcher(\.exe)?\s*$/.test(text))
+        return false;
+    if (word === "client-win64-shipping" && /[^\s\/\\]/.test(text[at - 1] ?? " "))
         return false;
     const next = text[at + word.length] ?? "";
     return !(/\d$/.test(word) && /\d/.test(next) || /[ivx]$/.test(word) && /[ivx]/.test(next));

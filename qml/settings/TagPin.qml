@@ -9,7 +9,7 @@ Item {
     id: root
 
     property Item page: null
-    // Shown once `after` has gone by, until `within` has too.
+    // Shown once most of `after` has gone by, until `within` has too.
     property Item after: null
     property Item within: null
     property bool here: false
@@ -36,7 +36,7 @@ Item {
             root.here = false;
             return;
         }
-        root.here = root.after.mapToItem(p, 0, root.after.height).y < root.under + 24 && root.within.mapToItem(p, 0, root.within.height).y > root.under + root.height + 60;
+        root.here = root.after.mapToItem(p, 0, root.after.height * 0.62).y < root.under + 24 && root.within.mapToItem(p, 0, root.within.height).y > root.under + root.height + 60;
     }
     Connections {
         target: root.page

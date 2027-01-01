@@ -23,7 +23,16 @@ Item {
     signal asked(string kind, string key, real at)
 
     readonly property bool upright: root.edge === "left" || root.edge === "right"
-    readonly property var keys: Docked.keys
+    // Once the icons are at their smallest, no more than the screen's edge
+    // has room for: the pinned, then the newest of the others.
+    readonly property int fits: Math.max(1, Math.floor((root.most - 2 * root.pad - 2 * root.between) / 34) - 2)
+    readonly property var keys: {
+        const all = Docked.keys;
+        if (all.length <= root.fits)
+            return all;
+        const pins = all.filter(k => Docked.pinned(k)).slice(0, root.fits), rest = all.filter(k => !Docked.pinned(k));
+        return pins.concat(rest.slice(rest.length - (root.fits - pins.length)));
+    }
     // Smaller icons once a full row would not fit.
     readonly property real full: Docked.size
     readonly property real size: Math.max(20, Math.min(root.full, (root.most - 2 * root.pad - 34) / Math.max(1, root.keys.length + 2) - 14))
@@ -299,6 +308,9 @@ Item {
     }
     function sync() {
         const keys = root.keys;
+        // Closed while it was carried: nothing says the button was let go.
+        if (root.dragged !== "" && !keys.includes(root.dragged))
+            root.dragged = "";
         for (let i = rows.count - 1; i >= 0; i--)
             if (!keys.includes(rows.get(i).key))
                 rows.remove(i);

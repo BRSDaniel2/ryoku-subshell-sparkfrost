@@ -17,6 +17,8 @@ Item {
     // the room kept for it on each side, above and below.
     property alias dress: dressed.data
     property real rim: 0
+    // What is put on it covers it whole: no plate under that.
+    property bool bare: false
     property real crown: 0
     property real foot: 0
     property real head: 200
@@ -137,6 +139,7 @@ Item {
         height: root.head - root.crown - root.foot
         Crystal {
             id: plate
+            visible: !root.bare
             anchors.fill: parent
             cut: 14
             tint: Theme.panel

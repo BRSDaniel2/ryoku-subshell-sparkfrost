@@ -251,10 +251,16 @@ Item {
         what: root.pop
         clear: plate.depth + Docked.gap + 10
         dockLength: plate.length
+        // Beside the bar a dock that stays has less than the whole height.
+        shift: root.upright && !Docked.hides && win.height > 0 ? Math.max(0, (root.screen?.height ?? win.height) - win.height) / 2 / root.zoom : 0
         onDismissed: root.pop = null
     }
     Connections {
         target: ShellState
+        // The launcher, the wallpapers, the power menu, the guide.
+        function onFronted() {
+            root.pop = null;
+        }
         function onOpenPanelChanged() {
             if (ShellState.openPanel !== "")
                 root.pop = null;

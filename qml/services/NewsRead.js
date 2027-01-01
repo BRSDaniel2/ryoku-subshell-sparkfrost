@@ -66,7 +66,7 @@ function inner(block, tags) {
     return "";
 }
 function page(url) {
-    const s = String(url ?? "").trim();
+    const s = String(url ?? "").trim().replace(/'/g, "%27");
     return /^https:\/\/[A-Za-z0-9.-]+(?::\d+)?(?:\/[^\s"'<>\\]*)?$/.test(s) ? s : "";
 }
 function linkOf(block) {
@@ -95,11 +95,24 @@ function read(text, from) {
         if (title === "")
             continue;
         const when = Date.parse(plain(inner(b, ["pubDate", "published", "updated", "dc:date"]), 60));
-        out.push({ from: from, title: title, about: plain(inner(b, ["description", "summary", "content"]), 260), url: linkOf(b), when: isFinite(when) ? Math.min(when, Date.now()) : 0 });
+        out.push({ from: from, title: title, about: plain(inner(b, ["description", "summary", "content"]), 260), url: linkOf(b), pic: pictureOf(b), when: isFinite(when) ? Math.min(when, Date.now()) : 0 });
         if (out.length >= 20)
             break;
     }
     return out;
+}
+// Its picture: the one the feed names, or the first in its words.
+function pictureOf(block) {
+    const s = block.slice(0, 60000);
+    for (const m of every(s, /<(media:thumbnail|media:content|enclosure)\b([^<>]{0,1500})>/gi)) {
+        if (m[1].toLowerCase() !== "media:thumbnail" && !/type\s*=\s*["']image\/|medium\s*=\s*["']image/i.test(m[2]) && !/\.(jpe?g|png|webp)\b/i.test(m[2]))
+            continue;
+        const u = outside(letters((m[2].match(/\burl\s*=\s*["']([^"']+)["']/i) ?? [])[1] ?? ""));
+        if (u !== "")
+            return u;
+    }
+    const img = letters(s).match(/<img\b[^<>]{0,900}?\bsrc\s*=\s*["'](https:[^"']+)["']/i);
+    return img ? outside(letters(img[1])) : "";
 }
 function titleOf(text) {
     const head = String(text ?? "").slice(0, 200000).split(/<(?:item|entry)\b/i)[0];
@@ -110,11 +123,16 @@ function host(url) {
 }
 // Newest first, each once. A page dated ahead of now is from now.
 function woven(lists) {
-    const seen = {}, all = [].concat(...lists).filter(i => {
+    const seen = Object.create(null), few = Object.create(null), all = [].concat(...lists).filter(i => {
         const k = i.url || i.title;
         return seen[k] ? false : (seen[k] = true);
     });
-    return all.sort((a, b) => b.when - a.when).slice(0, 60);
+    // A place that seldom writes, or gives no dates, keeps its latest eight.
+    return all.sort((a, b) => b.when - a.when).filter((i, n) => {
+        const k = String(i.key ?? i.from);
+        few[k] = (few[k] ?? 0) + 1;
+        return n < 60 || few[k] <= 8;
+    });
 }
 
 // ── A site given by its address: where its news are.
@@ -162,6 +180,34 @@ function feedOf(html, base) {
             return u;
     }
     return "";
+}
+// A page's own words in one number, for a page that has neither feed nor
+// headings: hours, counters and dates are left out, for they change by
+// themselves. "" when there is too little of it to go by.
+function print(html) {
+    const t = plain(String(html ?? "").slice(0, 400000).replace(/[\s\S]*?<body\b[^<>]*>/i, ""), 20000).replace(/[\d\s.,:;%/+-]+/g, "").toLowerCase();
+    if (t.length < 160)
+        return "";
+    let a = 5381, b = 52711;
+    for (let i = 0; i < t.length; i++) {
+        const c = t.charCodeAt(i);
+        a = (a * 33 ^ c) >>> 0;
+        b = (b * 31 + c) >>> 0;
+    }
+    return a.toString(36) + b.toString(36);
+}
+// Worth telling by itself: it holds one of your words, or its own place says
+// that you have something to do.
+function special(item, words) {
+    const s = " " + (item.title + " " + (item.about ?? "")).toLowerCase() + " ";
+    const mine = words.find(w => {
+        const k = w.toLowerCase().trim();
+        // A short one stands alone: "ai" is not in "maintainer".
+        return k !== "" && (k.length > 3 || /[^\x00-\x7f]/.test(k) ? s.includes(k) : new RegExp("[^a-z0-9]" + k.replace(/[^a-z0-9]/g, "\\$&") + "[^a-z0-9]").test(s));
+    });
+    if (mine)
+        return mine.trim();
+    return /manual intervention|action required|requires? intervention|security (?:advisory|incident)|compromised|end of life/i.test(item.title) ? "!" : "";
 }
 // The usual places, for a page that names none.
 function guesses(url) {

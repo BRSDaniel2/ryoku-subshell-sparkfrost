@@ -13,24 +13,27 @@ ShaderEffect {
     property point at: Qt.point(root.card.width / 2, 0)
     property real radius: 46
     property bool want: true
+    // Round corners (22 px), for what goes round them; the card must have them too.
+    property bool rounded: false
 
     readonly property var d: root.design ?? Frames.templates[0]
     readonly property var tones: Tags.colorsOf(root.d)
     readonly property real room: root.radius + 26
 
-    visible: root.design !== null
+    visible: root.design !== null && (root.d.style === "burin" || root.art.status === Image.Ready)
     width: root.card.width + 2 * root.room
     height: root.card.height + 2 * root.room
 
     readonly property vector2d size: Qt.vector2d(width, height)
     readonly property vector4d box: Qt.vector4d(root.room, root.room, root.card.width, root.card.height)
     readonly property vector3d face: Qt.vector3d(root.room + root.at.x, root.room + root.at.y, root.radius)
-    readonly property real cutBox: 6
+    readonly property real cutBox: root.rounded ? 1 : 6
     readonly property real cutFace: Math.max(0, Frames.avatarShapes.indexOf(root.d.avatar))
     readonly property real style: Math.max(0, Frames.styles.indexOf(root.d.style))
     readonly property real t: turn.t * (root.d.speed ?? 100) / 100
     readonly property real wide: (root.d.width ?? 45) / 100
-    readonly property real reach: 6 + 11 * (root.d.size ?? 55) / 100
+    // What lives on a frame has to be big enough to be known for what it is.
+    readonly property real reach: Frames.living.includes(root.d.style) ? 12 + 14 * (root.d.size ?? 55) / 100 : 6 + 11 * (root.d.size ?? 55) / 100
     readonly property real glow: (root.d.glow ?? 45) / 100
     readonly property real gems: (root.d.gems ?? 100) / 100
     // Out here it does not listen to the sound: that has its price.
@@ -44,7 +47,12 @@ ShaderEffect {
     readonly property vector4d l3: root.l0
     readonly property color deep: root.tones[0]
     readonly property color light: root.tones[1]
-    fragmentShader: Qt.resolvedUrl("../shaders/frame.frag.qsb")
+    readonly property Image art: Image {
+        source: root.design ? Frames.sheet(root.d.style) : ""
+        asynchronous: true
+        mipmap: true
+    }
+    fragmentShader: Frames.shader(root.d.style)
 
     Pulse {
         id: turn

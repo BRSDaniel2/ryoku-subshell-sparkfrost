@@ -30,7 +30,7 @@ Singleton {
     // Of these, the ones that hold only for the moment they were written in.
     readonly property var passing: ["eqEnabled", "eqRestoreSink", "gameByUs", "dndByStream"]
     // Yours alone: left out of a file made to be given away.
-    readonly property var personal: ["ghName", "ghPic", "meBanner", "newsOwn", "profileName", "avatar", "banner", "avatarFrame", "bannerFrame", "recentPicDirs", "bio", "profileId", "profileRows", "shortcuts", "titleTag", "ribbon", "ribbonTag", "tags", "tagCurrent", "tagExtra", "city", "latitude", "longitude", "wallpaper", "wallMotionPath", "wallPicks", "panelArt", "alarmFile", "weFolder", "hiddenDrives", "programArt", "gameGenres", "launcherPins", "dockPins", "dockPinned", "dockBefore", "launcherUses", "eqLayers", "volLock", "editionBefore", "themeBefore", "mpKeys"]
+    readonly property var personal: ["ghName", "ghPic", "meBanner", "newsOwn", "newsWords", "ntKinds", "profileName", "avatar", "banner", "avatarFrame", "bannerFrame", "recentPicDirs", "bio", "profileId", "profileRows", "shortcuts", "titleTag", "ribbon", "ribbonTag", "tags", "tagCurrent", "tagExtra", "city", "latitude", "longitude", "wallpaper", "wallMotionPath", "wallPicks", "panelArt", "alarmFile", "alarmSound", "ntSound", "weFolder", "hiddenDrives", "programArt", "gameGenres", "launcherPins", "dockPins", "dockPinned", "dockBefore", "launcherUses", "eqLayers", "volLock", "editionBefore", "themeBefore", "mpKeys", "skyBirthday", "launcherWays", "wgClockAt", "wgGitAt", "wgNewsAt", "wgMeAt", "aiOwn", "aiHidden", "aiLast", "aiAuto"]
 
     function snapshot() {
         const out = {};
@@ -87,6 +87,12 @@ Singleton {
     // and a named preset plays its curve as it is today (the values can
     // change from one version to the next); only "custom" keeps yours.
     function migrate() {
+        // Lists of things, whatever the file held.
+        for (const k of ["tags", "frames", "themes", "shortcuts"]) {
+            const good = Array.from(adapter[k] ?? []).filter(t => t && typeof t === "object");
+            if (good.length !== adapter[k]?.length)
+                adapter[k] = good;
+        }
         // Ten numbers, whatever the file held.
         for (const k of ["eqGains", "eqCustom"]) {
             const g = adapter[k];
@@ -153,16 +159,19 @@ Singleton {
     // what it wrote once it is on the disk, and a choice made in those few
     // milliseconds went back to what it was.
     property real lastWrite: 0
+    property string lastText: ""
+    property bool lost: false
     function writeNow() {
         saveLater.stop();
         // Left behind: the file belongs to the shell that took over.
-        if (ShellState.retired || root.mending || root.unread)
+        if (ShellState.retired || root.mending || root.unread || !root.whole)
             return;
         root.lastWrite = Date.now();
         const all = root.snapshot(), sorted = {};
         for (const k of Object.keys(all).sort())
             sorted[k] = all[k];
-        out.setText(JSON.stringify(sorted, null, 4) + "\n");
+        root.lastText = JSON.stringify(sorted, null, 4) + "\n";
+        out.setText(root.lastText);
     }
     // Before the shell restarts on purpose, so the last change is kept.
     function flush() {
@@ -213,6 +222,10 @@ Singleton {
         } catch (e) {}
         if (!from || typeof from !== "object" || Array.isArray(from))
             return false;
+        // What does not fit has been taken by the view already.
+        for (const k of Object.keys(root.defaults))
+            if (typeof root.defaults[k] === "object" && Object.prototype.hasOwnProperty.call(from, k) && !root.fits(k, from[k]))
+                adapter[k] = JSON.parse(JSON.stringify(root.defaults[k]));
         for (const k of Object.keys(root.defaults))
             if (!(old && root.passing.includes(k)) && Object.prototype.hasOwnProperty.call(from, k) && root.fits(k, from[k]) && JSON.stringify(adapter[k]) !== JSON.stringify(from[k]))
                 adapter[k] = from[k];
@@ -270,6 +283,34 @@ Singleton {
         path: root.path
         preload: false
         printErrors: false
+        onSaved: root.lost = false
+        onSaveFailed: {
+            again.restart();
+            if (!root.lost)
+                Quickshell.execDetached(["notify-send", "-a", "SparkFrost", "-i", "dialog-warning", I18n.t("cfgNoSave"), I18n.t("cfgNoSaveWhy")]);
+            root.lost = true;
+        }
+    }
+    // A full disk, a file that may not be written: again, a little later.
+    Timer {
+        id: again
+        interval: 60000
+        onTriggered: root.writeNow()
+    }
+    // A change right after our own write may be ours or not: looked at once
+    // that write is over.
+    Timer {
+        id: peekLater
+        interval: 600
+        onTriggered: peek.reload()
+    }
+    FileView {
+        id: peek
+        path: root.path
+        preload: false
+        printErrors: false
+        onLoaded: if (!ShellState.retired && !root.lost && Date.now() - root.lastWrite > 400 && !saveLater.running && peek.text() !== root.lastText)
+            settle.restart()
     }
     FileView {
         id: file
@@ -279,8 +320,10 @@ Singleton {
         onFileChanged: {
             if (Date.now() - root.lastWrite > 400)
                 settle.restart();
-            else
+            else {
                 Qt.callLater(root.watchAnew);
+                peekLater.restart();
+            }
         }
         onAdapterUpdated: saveLater.restart()
         onLoaded: {
@@ -378,6 +421,16 @@ Singleton {
             // The tray: programs that keep running in the background
             // (Vesktop, Steam, …), listed in a small panel off the bar.
             property bool trayButton: true
+            // The AI button (services/Ai.qml), programs added by hand
+            // ({app} or {name, cmd}), ones taken out of the list, and what may
+            // go on unasked: "ask" nothing, "look" what only reads, "most" all
+            // but the risky (AiAsk.js).
+            property bool barAi: true
+            property bool barAiPct: true
+            property var aiOwn: []
+            property list<string> aiHidden: []
+            property string aiLast: ""
+            property string aiAuto: "ask"
             property bool trayPassive: true
 
             // The Terminal star at the left of the bar (Settings → Bar →
@@ -440,7 +493,6 @@ Singleton {
             property string waveTheme: "ice"
             // The bar's night sky and the threads of light, percent.
             property real barSky: 100
-            property real barThreads: 100
             property real barEnds: 100
             property bool barIce: true
             property bool barIceSheet: true
@@ -780,6 +832,19 @@ Singleton {
             // News: which of NewsFeeds are read, and addresses of your own.
             property list<string> newsFrom: ["ryoku", "arch"]
             property list<string> newsOwn: []
+            property list<string> newsWords: []         // what makes one special
+            property bool newsPics: true
+            // To be told of them (services/Alerts.qml): which ("review": 0 no,
+            // 1 a card, 2 with a sound), and when.
+            property bool ntOn: false
+            property var ntKinds: ({})
+            property string ntWhen: "always"            // "always" | "hours"
+            property int ntFrom: 9                      // o'clock
+            property int ntTo: 22
+            property string ntDays: "0123456"           // Sunday is 0
+            property int ntEvery: 15                    // minutes between two looks
+            property string ntSound: "soft"             // see Sounds
+            property int ntVolume: 50
             // The player over everything, games too (desktop/PlayerOver.qml).
             property bool mpOn: false
             property bool mpSong: false                 // comes at a new song
@@ -811,9 +876,12 @@ Singleton {
             property bool powerAsk: true
             property real powerDim: 72
             property list<string> powerSkip: []
-            property string alarmSound: "auto"          // "auto" | "ice" | "bell" | "soft" | "custom" | "none"
+            property string alarmSound: "auto"          // see Sounds
             property string alarmFile: ""
             property int alarmVolume: 70
+            property bool alarmRise: false              // from nothing to full in half a minute
+            property int alarmSnooze: 5                 // minutes
+            property int alarmLength: 2                 // minutes
         }
     }
 }

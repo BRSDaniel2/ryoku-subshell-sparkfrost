@@ -2657,6 +2657,16 @@ Singleton {
                 en: "The copy could not be made, so nothing was changed. Check the free space on the disk.",
                 ja: "コピーを作成できなかったため、何も変更していません。ディスクの空き容量を確認してください。"
             },
+            "cfgNoSave": {
+                ro: "Setările nu se pot salva",
+                en: "The settings cannot be saved",
+                ja: "設定を保存できません"
+            },
+            "cfgNoSaveWhy": {
+                ro: "Verifică spațiul de pe disc și dreptul de scriere în ~/.config/sparkfrost. Încerc din nou peste un minut.",
+                en: "Check the free disk space and that ~/.config/sparkfrost can be written. It is tried again in a minute.",
+                ja: "ディスクの空き容量と ~/.config/sparkfrost の書き込み権限を確認してください。1分後に再試行します。"
+            },
             "cfgBroken": {
                 ro: "Fișierul de setări nu a putut fi citit",
                 en: "The settings file could not be read",
@@ -2693,9 +2703,9 @@ Singleton {
                 ja: "書き込めませんでした。"
             },
             "bkHeld": {
-                ro: "Fișierul are și scurtături care pornesc comenzi. Le-am lăsat deoparte; citește-le și ia-le doar dacă ai încredere în ele:",
-                en: "The file also has shortcuts that run commands. They were left out; read them and take them only if you trust them:",
-                ja: "このファイルにはコマンドを実行するショートカットが含まれます。除外しました。信頼できる場合のみ追加してください："
+                ro: "Fișierul are și lucruri care pornesc comenzi sau lasă un AI să lucreze singur. Le-am lăsat deoparte; ia-le doar dacă ai încredere în ele:",
+                en: "The file also has things that run commands or let an AI work by itself. They were left out; take them only if you trust them:",
+                ja: "このファイルには、コマンドを実行するものやAIに自動作業を許す設定が含まれます。除外しました。信頼できる場合のみ追加してください："
             },
             "bkTakeHeld": {
                 ro: "Ia-le și pe ele",
@@ -3397,11 +3407,6 @@ Singleton {
                 en: "Stars and living mist in the bar and its shards",
                 ja: "バーと結晶の中の星と霧"
             },
-            "barThreads": {
-                ro: "Firele de lumină",
-                en: "Threads of light",
-                ja: "光の糸"
-            },
             "barJoin": {
                 ro: "Peisaj legat de bară",
                 en: "Landscape joined to the bar",
@@ -3418,9 +3423,9 @@ Singleton {
                 ja: "バーの氷"
             },
             "barIceDesc": {
-                ro: "Gheața de la spațiile de lucru și de la indicatori, cu tot cu țurțuri și cristale",
-                en: "The ice by the workspaces and the status, icicles and crystals included",
-                ja: "ワークスペースとステータスの氷。氷柱と結晶も含みます"
+                ro: "Aurora care se mișcă pe muzică, țurțurii și cristalele",
+                en: "The aurora that moves with the music, the icicles and the crystals",
+                ja: "音楽に合わせて動くオーロラ、氷柱、結晶"
             },
             "barIceParts": {
                 ro: "Ce are gheața",
@@ -3433,9 +3438,9 @@ Singleton {
                 ja: "それぞれをオン・オフします"
             },
             "barIceSheet": {
-                ro: "Sub cifre",
-                en: "Under the words",
-                ja: "文字の下"
+                ro: "Auroră",
+                en: "Aurora",
+                ja: "オーロラ"
             },
             "barIcicles": {
                 ro: "Țurțuri",
@@ -3456,11 +3461,6 @@ Singleton {
                 ro: "Cât de mari și de vii sunt țurțurii, cristalele și gheața",
                 en: "How large and how bright the icicles, crystals and ice are",
                 ja: "氷柱、結晶、氷の大きさと鮮やかさ"
-            },
-            "barThreadsDesc": {
-                ro: "Firele care pleacă de la ceas, scala de pe margine și luminile care aleargă",
-                en: "The threads that leave the clock, the scale on the edge and the lights that run",
-                ja: "時計から伸びる糸、縁の目盛り、走る光"
             },
             "secFrame": {
                 ro: "Rama",
@@ -6113,9 +6113,9 @@ Singleton {
                 ja: "止める"
             },
             "alLater": {
-                ro: "Încă 5 min",
-                en: "5 more min",
-                ja: "あと5分"
+                ro: "Încă %1 min",
+                en: "%1 more min",
+                ja: "あと%1分"
             },
             "alStart": {
                 ro: "Pornește",
@@ -6147,6 +6147,11 @@ Singleton {
                 en: "Add",
                 ja: "追加"
             },
+            "alFull": {
+                ro: "Ai deja 50 de alarme. Șterge una ca să pui alta.",
+                en: "You have 50 alarms already. Delete one to add another.",
+                ja: "アラームは50件までです。追加するには1件削除してください。"
+            },
             "alNone": {
                 ro: "Nicio alarmă. Scrie una aici sau direct în lansator.",
                 en: "None set. Write one here, or straight in the launcher.",
@@ -6163,9 +6168,9 @@ Singleton {
                 ja: "着信音"
             },
             "alarmSoundDesc": {
-                ro: "A noastră sau orice fișier de pe PC: mp3, ogg, wav, flac, m4a. Sună cel mult două minute.",
-                en: "One of ours, or any file on your PC: mp3, ogg, wav, flac, m4a. It rings for two minutes at most.",
-                ja: "内蔵の音、またはPC内の好きな音声ファイル（mp3、ogg、wav、flac、m4a）。最長2分間鳴ります。"
+                ro: "A noastră sau orice fișier de pe PC: mp3, video, orice. Fiecare alarmă poate avea alta.",
+                en: "One of ours, or any file on your PC: mp3, video, anything. Each alarm can have its own.",
+                ja: "内蔵の音、またはPC内の好きな音声ファイル（mp3、動画など）。アラームごとに変えられます。"
             },
             "snd_auto": {
                 ro: "Ca ediția",
@@ -7013,9 +7018,9 @@ Singleton {
                 ja: "枠"
             },
             "tagFrameDesc": {
-                ro: "Zece feluri, arătate chiar pe eticheta ta. Un clic o pune",
-                en: "Ten kinds, shown on your own tag. Click one to put it on",
-                ja: "10種類を今のタグで表示。クリックで付けます"
+                ro: "Toate ramele, chiar pe eticheta ta. Un clic o pune",
+                en: "Every frame, shown on your own tag. Click one to put it on",
+                ja: "すべての枠を今のタグで表示。クリックで付けます"
             },
             "frame_none": {
                 ro: "Fără",
@@ -7066,6 +7071,81 @@ Singleton {
                 ro: "Lac",
                 en: "Lacquer",
                 ja: "漆"
+            },
+            "frame_dial": {
+                ro: "Astrolab",
+                en: "Astrolabe",
+                ja: "天文盤"
+            },
+            "frame_lava": {
+                ro: "Lavă",
+                en: "Lava",
+                ja: "溶岩"
+            },
+            "frame_wings": {
+                ro: "Aripi",
+                en: "Wings",
+                ja: "翼"
+            },
+            "tagTab_look": {
+                ro: "Modele",
+                en: "Looks",
+                ja: "見本"
+            },
+            "tagTab_colour": {
+                ro: "Culori",
+                en: "Colours",
+                ja: "色"
+            },
+            "tagTab_form": {
+                ro: "Formă și ramă",
+                en: "Shape and frame",
+                ja: "形と枠"
+            },
+            "tagTab_text": {
+                ro: "Scris",
+                en: "Writing",
+                ja: "文字"
+            },
+            "tagTab_fx": {
+                ro: "Efecte",
+                en: "Effects",
+                ja: "効果"
+            },
+            "tagMore": {
+                ro: "Mai multe reglaje",
+                en: "More settings",
+                ja: "詳しい設定"
+            },
+            "tagLess": {
+                ro: "Mai puține",
+                en: "Fewer",
+                ja: "閉じる"
+            },
+            "tagOther": {
+                ro: "Arată și celălalt stil",
+                en: "Show the other style too",
+                ja: "もう一方のスタイルも表示"
+            },
+            "tagMany": {
+                ro: "Mai multe etichete deodată, copiere, ștergere",
+                en: "Several tags at once, copy, delete",
+                ja: "複数のタグ・複製・削除"
+            },
+            "tagFxOn": {
+                ro: "Pornite acum",
+                en: "On now",
+                ja: "現在オン"
+            },
+            "tagFxNone": {
+                ro: "Niciun efect pornit",
+                en: "No effect is on",
+                ja: "効果はオフです"
+            },
+            "tagFxHint": {
+                ro: "Un clic pe un efect îl pornește sau îl oprește. Ține mouse-ul pe el ca să-l vezi în mișcare.",
+                en: "A click turns an effect on or off. Hold the mouse over one to see it move.",
+                ja: "クリックでオン・オフ。マウスを重ねると動きを確認できます。"
             },
             "tagFrameColor": {
                 ro: "Culoarea ramei",
@@ -7731,6 +7811,11 @@ Singleton {
                 ro: "Se verifică…",
                 en: "Checking…",
                 ja: "確認中…"
+            },
+            "lockOther": {
+                ro: "Alt utilizator",
+                en: "Another user",
+                ja: "別のユーザー"
             },
             "lockWrong": {
                 ro: "Parola nu e bună",
@@ -8802,6 +8887,41 @@ Singleton {
                 en: "It comes by itself when the song changes",
                 ja: "曲が変わると自動で現れます"
             },
+            "mpLink": {
+                ro: "Legătura cu browserul",
+                en: "Link with the browser",
+                ja: "ブラウザとの連携"
+            },
+            "mpLinkDesc": {
+                ro: "YouTube, Shorts și alte pagini cu muzică primesc „următorul” și „înapoi” chiar cu browserul ascuns, iar coperta vine la calitatea ei adevărată. Pentru Chrome, Helium, Brave, Edge și Vivaldi. Nu strânge și nu trimite nimănui nimic: totul rămâne pe calculatorul tău.",
+                en: "YouTube, Shorts and other music pages take next and previous even with the browser out of sight, and the cover comes at its real size. For Chrome, Helium, Brave, Edge and Vivaldi. It collects nothing and sends nothing to anyone: all of it stays on your computer.",
+                ja: "ブラウザが隠れていても YouTube やショートで次・前が使え、カバーも本来の画質になります。Chrome、Helium、Brave、Edge、Vivaldi 向け。何も収集せず、誰にも送信しません。すべてこのPC内で完結します。"
+            },
+            "mpLinkGet": {
+                ro: "Pune în browser",
+                en: "Put it in the browser",
+                ja: "ブラウザに入れる"
+            },
+            "mpLinkSteps": {
+                ro: "Browserul și folderul se deschid singure. Ultimii doi pași îi lasă doar în mâna ta:\n1. Pornește Developer mode, în colțul din dreapta sus\n2. Trage folderul SparkFrost-browser peste pagina aceea\nApoi reîncarcă paginile de muzică deja deschise. Dacă pagina de extensii nu a apărut, lipește-i adresa: e deja copiată.",
+                en: "The browser and the folder open by themselves. Browsers leave the last two steps to your own hand:\n1. Turn on Developer mode, top right\n2. Drag the SparkFrost-browser folder onto that page\nThen reload the music pages already open. If the page of extensions did not come up, paste its address: it is copied already.",
+                ja: "ブラウザとフォルダーは自動で開きます。最後の2つだけはご自身の操作が必要です。\n1. 右上のデベロッパーモードをオン\n2. SparkFrost-browser フォルダーをそのページへドラッグ\nその後、開いている音楽ページを再読み込みしてください。拡張機能のページが開かない場合は、コピー済みのアドレスを貼り付けてください。"
+            },
+            "mpLinkHand": {
+                ro: "1. Pornește Developer mode, în dreapta sus. 2. Trage folderul SparkFrost-browser peste pagina de extensii. Dacă pagina nu a apărut, lipește-i adresa: e copiată.",
+                en: "1. Turn on Developer mode, top right. 2. Drag the SparkFrost-browser folder onto the page of extensions. If that page did not come up, paste its address: it is copied.",
+                ja: "1. 右上のデベロッパーモードをオン。2. SparkFrost-browser フォルダーを拡張機能ページへドラッグ。ページが開かない場合は、コピー済みのアドレスを貼り付けてください。"
+            },
+            "mpLinkOn": {
+                ro: "Legat",
+                en: "Linked",
+                ja: "連携中"
+            },
+            "mpLinkNo": {
+                ro: "Folderul nu s-a putut face",
+                en: "The folder could not be made",
+                ja: "フォルダーを作成できませんでした"
+            },
             "mpKeys": {
                 ro: "Taste",
                 en: "Keys",
@@ -8906,6 +9026,916 @@ Singleton {
                 ro: "Adaugă",
                 en: "Add",
                 ja: "追加"
+            },
+            "gh_go": {
+                ro: "Scurtături",
+                en: "Shortcuts",
+                ja: "ショートカット"
+            },
+            "ghInbox": {
+                ro: "Notificări",
+                en: "Notifications",
+                ja: "通知"
+            },
+            "ghMine": {
+                ro: "Cererile mele",
+                en: "My pull requests",
+                ja: "自分のPR"
+            },
+            "ghMyIssues": {
+                ro: "Problemele mele",
+                en: "My issues",
+                ja: "自分のIssue"
+            },
+            "ghGist": {
+                ro: "Gist",
+                en: "Gist",
+                ja: "Gist"
+            },
+            "ghTrending": {
+                ro: "În vogă",
+                en: "Trending",
+                ja: "トレンド"
+            },
+            "ghSpaces": {
+                ro: "Codespaces",
+                en: "Codespaces",
+                ja: "Codespaces"
+            },
+            "ghKeys": {
+                ro: "Chei SSH",
+                en: "SSH keys",
+                ja: "SSHキー"
+            },
+            "ghSettings": {
+                ro: "Setări",
+                en: "Settings",
+                ja: "設定"
+            },
+            "ghRead": {
+                ro: "Citită",
+                en: "Mark read",
+                ja: "既読にする"
+            },
+            "ghReadAll": {
+                ro: "Marchează tot ca citit",
+                en: "Mark all as read",
+                ja: "すべて既読にする"
+            },
+            "ghSeek": {
+                ro: "Caută pe GitHub: cont/proiect sau cuvinte",
+                en: "Search GitHub: owner/project or words",
+                ja: "GitHubで検索: ユーザー/リポジトリ または言葉"
+            },
+            "ghFollowers": {
+                ro: "%1 urmăritori",
+                en: "%1 followers",
+                ja: "フォロワー %1人"
+            },
+            "ghStreakShort": {
+                ro: "zile la rând",
+                en: "days in a row",
+                ja: "日連続"
+            },
+            "ghStarsGot": {
+                ro: "stele primite",
+                en: "stars earned",
+                ja: "もらったスター"
+            },
+            "ghYear": {
+                ro: "într-un an",
+                en: "in a year",
+                ja: "年間"
+            },
+            "nwFree": {
+                ro: "Jocuri gratuite",
+                en: "Free games",
+                ja: "無料ゲーム"
+            },
+            "nwSpecial": {
+                ro: "Speciale",
+                en: "Special",
+                ja: "特別"
+            },
+            "nwKept": {
+                ro: "Păstrate",
+                en: "Kept",
+                ja: "保存済み"
+            },
+            "nwKeep": {
+                ro: "Păstrează",
+                en: "Keep",
+                ja: "保存"
+            },
+            "nwUnkeep": {
+                ro: "Nu mai păstra",
+                en: "Stop keeping",
+                ja: "保存をやめる"
+            },
+            "nwSeek": {
+                ro: "Caută în noutăți",
+                en: "Search the news",
+                ja: "ニュースを検索"
+            },
+            "nwWordField": {
+                ro: "Un cuvânt, de ex. Hyprland",
+                en: "A word, e.g. Hyprland",
+                ja: "言葉 例 Hyprland"
+            },
+            "nwWordsHint": {
+                ro: "Scrie jos un cuvânt care te interesează. Știrile care îl conțin se adună aici.",
+                en: "Write a word you care about below. News with it in gathers here.",
+                ja: "気になる言葉を下に書くと、それを含むニュースがここに集まります。"
+            },
+            "nwKeptHint": {
+                ro: "Apasă steaua unei știri ca să o păstrezi aici.",
+                en: "Press the star on a story to keep it here.",
+                ja: "記事の星を押すと、ここに保存されます。"
+            },
+            "nwNotFound": {
+                ro: "Nicio știre nu se potrivește.",
+                en: "No story matches.",
+                ja: "一致する記事がありません。"
+            },
+            "nwChanged": {
+                ro: "S-a schimbat ceva pe %1",
+                en: "Something changed on %1",
+                ja: "%1が更新されました"
+            },
+            "meSiteWatched": {
+                ro: "Pagina nu are o listă de noutăți, așa că o urmăresc: îți arăt aici când se schimbă.",
+                en: "This page has no list of news, so it is watched: you see here when it changes.",
+                ja: "このページにはニュース一覧がないため、変化を見張ってここに表示します。"
+            },
+            "meAsks": {
+                ro: "%1 te așteaptă pe GitHub",
+                en: "%1 waiting for you on GitHub",
+                ja: "GitHubで%1件が待っています"
+            },
+            "meFresh": {
+                ro: "%1 noutăți",
+                en: "%1 new stories",
+                ja: "新着%1件"
+            },
+            "ntTurnOn": {
+                ro: "Anunță-mă de aici",
+                en: "Tell me of these",
+                ja: "ここを通知する"
+            },
+            "ntTurnOff": {
+                ro: "Nu mă mai anunța de aici",
+                en: "Stop telling me of these",
+                ja: "ここの通知をやめる"
+            },
+            "nt_review": {
+                ro: "Ți se cere o părere (review)",
+                en: "Your review is asked for",
+                ja: "レビュー依頼"
+            },
+            "nt_talk": {
+                ro: "Mențiuni și răspunsuri",
+                en: "Mentions and replies",
+                ja: "メンションと返信"
+            },
+            "nt_given": {
+                ro: "Ți s-a dat ceva de făcut",
+                en: "Something is assigned to you",
+                ja: "割り当て"
+            },
+            "nt_failed": {
+                ro: "Verificări picate",
+                en: "Checks that failed",
+                ja: "失敗したチェック"
+            },
+            "nt_answer": {
+                ro: "Răspuns la cererea ta",
+                en: "An answer to your pull request",
+                ja: "自分のPRへの返答"
+            },
+            "nt_release": {
+                ro: "Versiuni noi",
+                en: "New releases",
+                ja: "新しいリリース"
+            },
+            "nt_stars": {
+                ro: "Stele și urmăritori noi",
+                en: "New stars and followers",
+                ja: "新しいスターとフォロワー"
+            },
+            "nt_other": {
+                ro: "Restul notificărilor",
+                en: "All other notifications",
+                ja: "その他の通知"
+            },
+            "nt_special": {
+                ro: "Știri cu cuvintele tale",
+                en: "News with your words",
+                ja: "登録した言葉を含むニュース"
+            },
+            "nt_all": {
+                ro: "Tot de la %1",
+                en: "Everything from %1",
+                ja: "%1のすべて"
+            },
+            "ntNo": {
+                ro: "Nu",
+                en: "No",
+                ja: "なし"
+            },
+            "ntCard": {
+                ro: "Card",
+                en: "Card",
+                ja: "カード"
+            },
+            "ntLoud": {
+                ro: "Card cu sunet",
+                en: "Card with sound",
+                ja: "音つき"
+            },
+            "ntFollowed": {
+                ro: "%1 urmăritori noi",
+                en: "%1 new followers",
+                ja: "新しいフォロワー%1人"
+            },
+            "ntStarred": {
+                ro: "%1 stele noi",
+                en: "%1 new stars",
+                ja: "新しいスター%1個"
+            },
+            "ntMany": {
+                ro: "%1 lucruri noi",
+                en: "%1 new things",
+                ja: "新着%1件"
+            },
+            "ntOpen": {
+                ro: "Deschide",
+                en: "Open",
+                ja: "開く"
+            },
+            "ntSample": {
+                ro: "Așa arată un anunț",
+                en: "This is how an alert looks",
+                ja: "通知はこのように表示されます"
+            },
+            "ntSampleWords": {
+                ro: "Cu sunetul și locul alese de tine.",
+                en: "With the sound and the place you chose.",
+                ja: "選んだ音と場所で表示します。"
+            },
+            "ntTry": {
+                ro: "Arată unul",
+                en: "Show one",
+                ja: "試す"
+            },
+            "ntNeedsLink": {
+                ro: "se leagă contul mai sus, la GitHub",
+                en: "link your account above, under GitHub",
+                ja: "上のGitHubでアカウントを連携"
+            },
+            "ntNoSites": {
+                ro: "niciun site adăugat",
+                en: "no sites added",
+                ja: "サイト未登録"
+            },
+            "secHeed": {
+                ro: "Anunțuri",
+                en: "Alerts",
+                ja: "お知らせ"
+            },
+            "ntOn": {
+                ro: "Anunță-mă",
+                en: "Tell me",
+                ja: "知らせる"
+            },
+            "ntOnDesc": {
+                ro: "Un card pe ecran când apare ceva nou pe GitHub, la știri sau pe site-urile tale. Alegi mai jos ce și cum.",
+                en: "A card on screen when something new comes on GitHub, in the news or on your sites. Choose what and how below.",
+                ja: "GitHub、ニュース、登録サイトに新着があるとカードを表示します。内容と方法は下で選べます。"
+            },
+            "ntWhen": {
+                ro: "Când",
+                en: "When",
+                ja: "いつ"
+            },
+            "ntWhenDesc": {
+                ro: "În afara orelor, în joc sau pe „Nu deranja” se strâng și vin la urmă într-un singur card.",
+                en: "Outside these hours, in a game or on Do Not Disturb they wait, then come as one card.",
+                ja: "時間外、ゲーム中、おやすみモード中はためておき、あとで1枚にまとめます。"
+            },
+            "ntWhen_always": {
+                ro: "Oricând",
+                en: "Any time",
+                ja: "いつでも"
+            },
+            "ntWhen_hours": {
+                ro: "Între orele",
+                en: "Between",
+                ja: "時間指定"
+            },
+            "ntFrom": {
+                ro: "De la",
+                en: "From",
+                ja: "開始"
+            },
+            "ntTo": {
+                ro: "Până la",
+                en: "To",
+                ja: "終了"
+            },
+            "ntSound": {
+                ro: "Sunetul anunțurilor",
+                en: "Alert sound",
+                ja: "通知音"
+            },
+            "ntSoundDesc": {
+                ro: "Pentru cele puse pe „Card cu sunet”. Se aud cel mult câteva secunde.",
+                en: "For those set to “Card with sound”. A few seconds at most.",
+                ja: "「音つき」の通知で鳴ります。数秒だけです。"
+            },
+            "ntVolume": {
+                ro: "Volumul anunțurilor",
+                en: "Alert volume",
+                ja: "通知の音量"
+            },
+            "ntEvery": {
+                ro: "Cât de des caut",
+                en: "How often to look",
+                ja: "確認の間隔"
+            },
+            "ntEveryDesc": {
+                ro: "Mai rar înseamnă mai puțin internet folosit.",
+                en: "Less often uses less of your connection.",
+                ja: "間隔が長いほど通信量が減ります。"
+            },
+            "newsWords": {
+                ro: "Cuvintele tale",
+                en: "Your words",
+                ja: "気になる言葉"
+            },
+            "newsWordsDesc": {
+                ro: "O știre care le conține e „specială”: iese în față și te poate anunța.",
+                en: "A story with one of them is “special”: it stands out and can alert you.",
+                ja: "含む記事は「特別」になり、目立ち、通知もできます。"
+            },
+            "newsPics": {
+                ro: "Pozele știrilor",
+                en: "News pictures",
+                ja: "ニュースの画像"
+            },
+            "newsPicsDesc": {
+                ro: "Se descarcă de pe site-ul fiecărei știri.",
+                en: "They are loaded from each story's own site.",
+                ja: "各記事のサイトから読み込みます。"
+            },
+            "alNew": {
+                ro: "Alarmă nouă",
+                en: "New alarm",
+                ja: "新しいアラーム"
+            },
+            "alName": {
+                ro: "Pentru ce e (opțional)",
+                en: "What it is for (optional)",
+                ja: "内容（任意）"
+            },
+            "alHour": {
+                ro: "Ora",
+                en: "Hour",
+                ja: "時"
+            },
+            "alMinute": {
+                ro: "Minutul",
+                en: "Minute",
+                ja: "分"
+            },
+            "alOnce": {
+                ro: "o singură dată",
+                en: "once",
+                ja: "1回だけ"
+            },
+            "alResting": {
+                ro: "oprită",
+                en: "off",
+                ja: "オフ"
+            },
+            "alChange": {
+                ro: "Schimbă",
+                en: "Change",
+                ja: "変更"
+            },
+            "alOwn": {
+                ro: "Adaugă melodie",
+                en: "Add a song",
+                ja: "曲を追加"
+            },
+            "alForget": {
+                ro: "Scoate melodia din listă",
+                en: "Take this song off the list",
+                ja: "この曲をリストから外す"
+            },
+            "alNoPicker": {
+                ro: "Lipsește fereastra de ales fișiere. Instalează zenity sau kdialog.",
+                en: "No file window here. Install zenity or kdialog.",
+                ja: "ファイル選択画面がありません。zenityかkdialogを入れてください。"
+            },
+            "alTooBig": {
+                ro: "Fișierul trece de 300 MB. Alege unul mai mic.",
+                en: "That file is over 300 MB. Choose a smaller one.",
+                ja: "300MBを超えています。小さいファイルを選んでください。"
+            },
+            "alNotKept": {
+                ro: "Nu am putut copia fișierul. Verifică spațiul liber.",
+                en: "The file could not be copied. Check the free space.",
+                ja: "コピーできませんでした。空き容量を確認してください。"
+            },
+            "alarmRise": {
+                ro: "Pornește încet",
+                en: "Start quietly",
+                ja: "だんだん大きく"
+            },
+            "alarmRiseDesc": {
+                ro: "Crește de la liniște la volumul ales.",
+                en: "Grows from silence to the chosen volume.",
+                ja: "無音から設定音量まで上がります。"
+            },
+            "alarmSnooze": {
+                ro: "Amânarea",
+                en: "Snooze",
+                ja: "スヌーズ"
+            },
+            "alarmSnoozeDesc": {
+                ro: "Cât mai dormi când apeși „Încă…”.",
+                en: "How much longer you get from the snooze button.",
+                ja: "スヌーズで延びる時間です。"
+            },
+            "alarmLength": {
+                ro: "Cât sună",
+                en: "Rings for",
+                ja: "鳴る長さ"
+            },
+            "alarmLengthDesc": {
+                ro: "Apoi tace singură, dacă nu o oprești.",
+                en: "Then it falls silent by itself.",
+                ja: "止めなければ自動で止まります。"
+            },
+            "frame_sakura": {
+                ro: "Cireș",
+                en: "Cherry",
+                ja: "桜の枝"
+            },
+            "frame_waves": {
+                ro: "Val",
+                en: "Wave",
+                ja: "波"
+            },
+            "frame_moon": {
+                ro: "Luna",
+                en: "Moon road",
+                ja: "月の道"
+            },
+            "frame_dragon": {
+                ro: "Dragon",
+                en: "Dragon",
+                ja: "龍"
+            },
+            "frame_kintsugi": {
+                ro: "Kintsugi",
+                en: "Kintsugi",
+                ja: "金継ぎ"
+            },
+            "frame_storm": {
+                ro: "Fulger",
+                en: "Lightning",
+                ja: "雷"
+            },
+            "ntOpenAll": {
+                ro: "Deschide-le pe toate",
+                en: "Open all",
+                ja: "すべて開く"
+            },
+            "ntOpenSome": {
+                ro: "Deschide primele 8",
+                en: "Open the first 8",
+                ja: "最初の8件を開く"
+            },
+            "tab_ai": {
+                ro: "AI",
+                en: "AI",
+                ja: "AI"
+            },
+            "secAiHave": {
+                ro: "Programele AI",
+                en: "AI programs",
+                ja: "AIプログラム"
+            },
+            "secAiAsk": {
+                ro: "Cereri și anunțuri",
+                en: "Requests and news",
+                ja: "確認と通知"
+            },
+            "aiPageDesc": {
+                ro: "Butonul AI din bară, programele din el și ce pot face fără să te întrebe",
+                en: "The AI button in the bar, the programs in it and what they may do unasked",
+                ja: "バーのAIボタン、そこに並ぶプログラム、確認なしで許すこと"
+            },
+            "aiNewChat": {
+                ro: "Conversație nouă",
+                en: "New chat",
+                ja: "新しいチャット"
+            },
+            "aiNewWork": {
+                ro: "Lucru nou în Code",
+                en: "New Code session",
+                ja: "新しいCodeセッション"
+            },
+            "aiInbox": {
+                ro: "Mesaje primite",
+                en: "Inbox",
+                ja: "受信箱"
+            },
+            "aiBots": {
+                ro: "Boți",
+                en: "Bots",
+                ja: "ボット"
+            },
+            "aiVision": {
+                ro: "Vision",
+                en: "Vision",
+                ja: "Vision"
+            },
+            "aiSelection": {
+                ro: "Întreabă despre ce ai selectat",
+                en: "Ask about the selection",
+                ja: "選択した内容について聞く"
+            },
+            "aiResume": {
+                ro: "Alege o conversație veche",
+                en: "Pick an earlier session",
+                ja: "以前のセッションを選ぶ"
+            },
+            "aiGoOn": {
+                ro: "Continuă ultima",
+                en: "Continue the last one",
+                ja: "最後の続きから"
+            },
+            "aiOn": {
+                ro: "Pornit",
+                en: "Running",
+                ja: "実行中"
+            },
+            "aiTerminal": {
+                ro: "În terminal",
+                en: "In the terminal",
+                ja: "ターミナル"
+            },
+            "aiApp": {
+                ro: "Aplicație",
+                en: "App",
+                ja: "アプリ"
+            },
+            "aiLocal": {
+                ro: "Rulează pe calculatorul tău",
+                en: "Runs on this computer",
+                ja: "このパソコンで動作"
+            },
+            "aiOwn": {
+                ro: "Adăugat de tine",
+                en: "Added by you",
+                ja: "自分で追加"
+            },
+            "aiNone": {
+                ro: "Nu am găsit niciun program AI. Îl poți adăuga din Setări, pagina AI.",
+                en: "No AI program found. You can add one in Settings, on the AI page.",
+                ja: "AIプログラムが見つかりません。設定のAIページで追加できます。"
+            },
+            "aiWaits": {
+                ro: "așteaptă răspunsul tău",
+                en: "waits for your answer",
+                ja: "回答待ち"
+            },
+            "aiWeek": {
+                ro: "săptămâna",
+                en: "week",
+                ja: "週"
+            },
+            "aiDays": {
+                ro: "%1 zile",
+                en: "%1 days",
+                ja: "%1日"
+            },
+            "aiHours": {
+                ro: "%1 ore",
+                en: "%1 hours",
+                ja: "%1時間"
+            },
+            "aiRenews": {
+                ro: "Se reînnoiește la %1.",
+                en: "Renews at %1.",
+                ja: "%1 に更新。"
+            },
+            "aiRenewsShort": {
+                ro: "din nou la %1",
+                en: "renews %1",
+                ja: "%1 更新"
+            },
+            "aiNearFull": {
+                ro: "Ai folosit %1 din limita pe %2",
+                en: "%1 of the %2 limit is used",
+                ja: "%2の上限の%1を使用"
+            },
+            "aiRenewed": {
+                ro: "Limita pe %1 s-a reînnoit",
+                en: "The %1 limit has renewed",
+                ja: "%1の上限が更新されました"
+            },
+            "aiPace": {
+                ro: "În ritmul ăsta se termină pe la %1",
+                en: "At this pace it runs out around %1",
+                ja: "このペースだと %1 頃に尽きます"
+            },
+            "aiFull": {
+                ro: "Limita e atinsă",
+                en: "The limit is reached",
+                ja: "上限に達しました"
+            },
+            "aiOld": {
+                ro: "Cifre de la %1, încă neîmprospătate",
+                en: "Figures from %1, not refreshed yet",
+                ja: "%1 時点の値（未更新）"
+            },
+            "aiToday": {
+                ro: "Azi %1 tokenuri",
+                en: "%1 tokens today",
+                ja: "今日 %1 トークン"
+            },
+            "aiDone": {
+                ro: "A terminat",
+                en: "Finished",
+                ja: "完了しました"
+            },
+            "aiDoneIn": {
+                ro: "În %1, după %2",
+                en: "In %1, after %2",
+                ja: "%1、%2"
+            },
+            "aiIn": {
+                ro: "în %1",
+                en: "in %1",
+                ja: "%1 で"
+            },
+            "aiAsk_run": {
+                ro: "Vrea să ruleze o comandă",
+                en: "Wants to run a command",
+                ja: "コマンドを実行しようとしています"
+            },
+            "aiAsk_look": {
+                ro: "Vrea să citească",
+                en: "Wants to read",
+                ja: "読み取ろうとしています"
+            },
+            "aiAsk_edit": {
+                ro: "Vrea să schimbe un fișier",
+                en: "Wants to change a file",
+                ja: "ファイルを変更しようとしています"
+            },
+            "aiAsk_web": {
+                ro: "Vrea să intre pe internet",
+                en: "Wants to go online",
+                ja: "ネットに接続しようとしています"
+            },
+            "aiAsk_tool": {
+                ro: "Vrea să folosească o unealtă",
+                en: "Wants to use a tool",
+                ja: "ツールを使おうとしています"
+            },
+            "aiAsk_talk": {
+                ro: "Are o întrebare pentru tine",
+                en: "Has a question for you",
+                ja: "質問があります"
+            },
+            "aiTalkThere": {
+                ro: "La asta se răspunde în fereastra lui.",
+                en: "This one is answered in its own window.",
+                ja: "これは元のウィンドウで答えてください。"
+            },
+            "aiFace": {
+                ro: "Deschide Claude",
+                en: "Open Claude",
+                ja: "Claudeを開く"
+            },
+            "aiAllow": {
+                ro: "Acceptă",
+                en: "Allow",
+                ja: "許可"
+            },
+            "aiFree": {
+                ro: "Continuă singur",
+                en: "Carry on alone",
+                ja: "このまま任せる"
+            },
+            "aiDeny": {
+                ro: "Refuză",
+                en: "Refuse",
+                ja: "拒否"
+            },
+            "aiWhy_root": {
+                ro: "Cere drepturi de administrator.",
+                en: "Asks for administrator rights.",
+                ja: "管理者権限を求めています。"
+            },
+            "aiWhy_gone": {
+                ro: "Poate șterge lucruri.",
+                en: "Can delete things.",
+                ja: "削除する可能性があります。"
+            },
+            "aiWhy_system": {
+                ro: "Umblă la sistem.",
+                en: "Touches the system.",
+                ja: "システムに触れます。"
+            },
+            "aiWhy_install": {
+                ro: "Instalează sau scoate programe.",
+                en: "Installs or removes programs.",
+                ja: "プログラムを追加・削除します。"
+            },
+            "aiWhy_out": {
+                ro: "Trimite ceva în afara calculatorului.",
+                en: "Sends something off this computer.",
+                ja: "外部に送信します。"
+            },
+            "aiWhy_net": {
+                ro: "Folosește internetul.",
+                en: "Uses the network.",
+                ja: "ネットを使います。"
+            },
+            "aiWhy_hidden": {
+                ro: "Rulează ceva ce nu se vede din comandă.",
+                en: "Runs something the command does not show.",
+                ja: "コマンドから見えないものを実行します。"
+            },
+            "aiWhy_secret": {
+                ro: "Umblă la chei sau parole.",
+                en: "Touches keys or passwords.",
+                ja: "鍵やパスワードに触れます。"
+            },
+            "aiWhy_outside": {
+                ro: "E în afara folderului în care lucrează.",
+                en: "Is outside the folder it works in.",
+                ja: "作業フォルダーの外です。"
+            },
+            "aiWhy_roots": {
+                ro: "Schimbă fișiere care pornesc singure.",
+                en: "Changes files that run by themselves.",
+                ja: "自動で実行されるファイルを変更します。"
+            },
+            "aiWhy_ruled": {
+                ro: "O regulă a ta din program cere să fii întrebat.",
+                en: "A rule of yours in the program says to ask.",
+                ja: "プログラム側のあなたの規則で確認が必要です。"
+            },
+            "aiWhy_long": {
+                ro: "E prea lungă ca să încapă aici toată.",
+                en: "Is too long to show here in full.",
+                ja: "長すぎて、ここに全文を表示できません。"
+            },
+            "aiWhy_unknown": {
+                ro: "Nu pot judeca ce face.",
+                en: "What it does cannot be judged.",
+                ja: "内容を判断できません。"
+            },
+            "aiAuto": {
+                ro: "Cât poate continua singur",
+                en: "How far it may go alone",
+                ja: "確認なしで許す範囲"
+            },
+            "aiAuto_ask": {
+                ro: "Întreabă mereu",
+                en: "Always ask",
+                ja: "毎回確認"
+            },
+            "aiAuto_look": {
+                ro: "Doar citit",
+                en: "Reading only",
+                ja: "読み取りのみ"
+            },
+            "aiAuto_most": {
+                ro: "Tot ce nu e riscant",
+                en: "All but the risky",
+                ja: "危険なもの以外"
+            },
+            "aiAutoDesc_ask": {
+                ro: "Fiecare cerere vine la tine.",
+                en: "Every request comes to you.",
+                ja: "すべての確認が届きます。"
+            },
+            "aiAutoDesc_look": {
+                ro: "Citește singur în folderul lui; pentru rest te întreabă.",
+                en: "Reads by itself in its folder; asks for the rest.",
+                ja: "作業フォルダー内の読み取りは自動、それ以外は確認します。"
+            },
+            "aiAutoDesc_most": {
+                ro: "Lucrează singur în folderul lui, doar cu comenzi pe care le recunosc. Restul te întreabă. Scripturile proiectului (make, npm) pot face orice.",
+                en: "Works by itself in its folder, with commands known to be plain. Asks for the rest. The project's own scripts (make, npm) can do anything.",
+                ja: "作業フォルダー内で、分かっている単純なコマンドだけ自動。それ以外は確認します。プロジェクト自身のスクリプト（make、npm）は何でも実行できます。"
+            },
+            "aiPassed": {
+                ro: "%1 cereri acceptate singur de la pornire.",
+                en: "%1 requests let through since the start.",
+                ja: "起動後に%1件を自動許可。"
+            },
+            "aiTieAsk": {
+                ro: "Răspunde la cereri din notificări",
+                en: "Answer requests from notifications",
+                ja: "通知から確認に答える"
+            },
+            "aiTie": {
+                ro: "Leagă de shell",
+                en: "Tie to the shell",
+                ja: "シェルにつなぐ"
+            },
+            "aiTieDesc": {
+                ro: "Cererile lui vin ca notificări cu Acceptă și Refuză. Adaugă o linie în setările programului și o scoate când oprești. Merge de la următoarea conversație; Codex îți cere să o aprobi cu /hooks.",
+                en: "Its requests come as notifications with Allow and Refuse. Adds a line to the program's settings and takes it out when turned off. Works from the next session; Codex asks you to approve it with /hooks.",
+                ja: "確認が「許可」「拒否」付きの通知で届きます。プログラムの設定に1行追加し、オフで取り除きます。次のセッションから有効。Codexでは /hooks で承認が必要です。"
+            },
+            "aiTieNone": {
+                ro: "Nu e instalat",
+                en: "Not installed",
+                ja: "未インストール"
+            },
+            "aiTieBroken": {
+                ro: "Setările lui nu se pot citi",
+                en: "Its settings cannot be read",
+                ja: "設定を読めません"
+            },
+            "aiTell": {
+                ro: "Ce te anunță",
+                en: "What you are told",
+                ja: "通知する内容"
+            },
+            "aiTellDesc": {
+                ro: "Sunetul e cel de la Anunțuri, din pagina Pe ecran.",
+                en: "The sound is the one under Notices, on the On screen page.",
+                ja: "音は「画面」ページの通知と同じです。"
+            },
+            "aiTell_ask": {
+                ro: "Cere voie",
+                en: "Asks for leave",
+                ja: "確認"
+            },
+            "aiTell_done": {
+                ro: "A terminat",
+                en: "Finished",
+                ja: "完了"
+            },
+            "aiTell_near": {
+                ro: "Limita e aproape gata",
+                en: "A limit is nearly spent",
+                ja: "上限間近"
+            },
+            "aiTell_new": {
+                ro: "Limita s-a reînnoit",
+                en: "A limit has renewed",
+                ja: "上限の更新"
+            },
+            "aiAdd": {
+                ro: "Adaugă altul",
+                en: "Add another",
+                ja: "ほかを追加"
+            },
+            "aiAddDesc": {
+                ro: "Scrie numele unei aplicații sau o comandă de terminal.",
+                en: "Type the name of an app or a terminal command.",
+                ja: "アプリ名かターミナルのコマンドを入力。"
+            },
+            "aiAddHint": {
+                ro: "Aplicație sau comandă",
+                en: "App or command",
+                ja: "アプリ名またはコマンド"
+            },
+            "aiAddCmd": {
+                ro: "Ca o comandă",
+                en: "As a command",
+                ja: "コマンドとして"
+            },
+            "barAi": {
+                ro: "Butonul AI din bară",
+                en: "AI button in the bar",
+                ja: "バーのAIボタン"
+            },
+            "barAiDesc": {
+                ro: "Arată AI-ul pe care îl folosești și deschide lista lor.",
+                en: "Shows the AI you use and opens their list.",
+                ja: "使っているAIを表示し、一覧を開きます。"
+            },
+            "barAiPct": {
+                ro: "Procentul lângă el",
+                en: "The percentage beside it",
+                ja: "使用率の表示"
+            },
+            "barAiPctDesc": {
+                ro: "Cât ai folosit din limita cea mai plină, pe ore sau pe săptămână.",
+                en: "How much of the fullest limit is used, hourly or weekly.",
+                ja: "時間・週のうち、より使っている上限の割合。"
             }
         })
 }
